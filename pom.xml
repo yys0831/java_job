@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  聚合 POM（packaging=pom）—— 只为让 IDE 能"一打开就认出这是个 Maven 工程"。
+
+  背景：真正的业务工程在 server/ 子目录里（server/pom.xml）。IntelliJ IDEA 打开
+  仓库根目录时，只会在**根目录**找 pom.xml；根目录没有，它就把整个仓库当成
+  "普通 Java 项目"导入 —— 结果是零依赖、Spring 全红、跑不起来。
+
+  有了这个文件，IDEA 打开根目录时能立刻识别为 Maven 聚合工程，自动导入
+  server 模块并拉齐依赖，不需要任何手动操作。
+
+  它不改变任何构建行为：
+    - server/pom.xml 仍然是独立的、可直接构建的工程；
+    - start-backend.bat 用 `mvn -f server\pom.xml` 显式指定，不受影响；
+    - 在根目录执行 `mvn clean package` 会构建 server 模块（顺带方便）。
+
+  如果后续把 server 提升为真正的多模块结构，这个文件可以直接复用。
+  ============================================================================
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.gk</groupId>
+    <artifactId>java-job-aggregator</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>java-job</name>
+    <description>岗位智能推荐求职招聘系统 —— 仓库聚合工程（后端在 server 模块，前端在 web 目录）</description>
+
+    <modules>
+        <module>server</module>
+    </modules>
+</project>

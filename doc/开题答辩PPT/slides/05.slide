@@ -1,0 +1,112 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'column', width: 1280, height: 720 }}>
+
+    <Box style={{ height: 64, background: '#0E3F8C', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 15, color: '#8FB6EA', letterSpacing: 2 }}>01</Text>
+        <Box style={{ width: 1, height: 16, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 15, color: '#DCE7F6', letterSpacing: 1 }}>选题背景与研究现状</Text>
+      </Box>
+      <Text style={{ fontSize: 13, color: '#8FB6EA', letterSpacing: 1 }}>本科毕业设计开题报告</Text>
+    </Box>
+
+    <Box style={{ height: 76, paddingLeft: 40, paddingRight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ width: 5, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>把求职流程收进一个系统，把推荐依据讲清楚</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#8B97A8' }}>选题意义</Text>
+    </Box>
+
+    <Box style={{ height: 520, paddingLeft: 40, paddingRight: 40, paddingTop: 6, flexDirection: 'row', gap: 24 }}>
+
+      {/* 左 60% */}
+      <Box style={{ width: 712, height: 512, flexDirection: 'column', gap: 22 }}>
+
+        <Box style={{ flexDirection: 'column', gap: 10 }}>
+          <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#1E4FA8' }}>应用价值：把求职过程收进一个系统</Text>
+          <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.8 }}>
+            岗位检索、查看详情、收藏、投递简历、在线沟通与投递状态查看均在同一站点完成；企业可发布岗位、查阅收到的简历并回复消息；管理员可管理用户、岗位与企业信息。与仅提供信息展示的招聘页面相比，求职者无需在多个网站之间反复切换，企业也能更快筛选出与岗位要求相符的简历。
+          </Text>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Box style={{ paddingLeft: 13, paddingRight: 13, paddingTop: 8, paddingBottom: 8, background: '#E8EFF8', borderRadius: 3 }}>
+            <Text style={{ fontSize: 15, color: '#0E3F8C' }}>筛选岗位</Text>
+          </Box>
+          <FAIcon name='chevron-right' style={{ fill: '#8B97A8', width: 13, height: 13 }} />
+          <Box style={{ paddingLeft: 13, paddingRight: 13, paddingTop: 8, paddingBottom: 8, background: '#E8EFF8', borderRadius: 3 }}>
+            <Text style={{ fontSize: 15, color: '#0E3F8C' }}>查看详情</Text>
+          </Box>
+          <FAIcon name='chevron-right' style={{ fill: '#8B97A8', width: 13, height: 13 }} />
+          <Box style={{ paddingLeft: 13, paddingRight: 13, paddingTop: 8, paddingBottom: 8, background: '#E8EFF8', borderRadius: 3 }}>
+            <Text style={{ fontSize: 15, color: '#0E3F8C' }}>收藏</Text>
+          </Box>
+          <FAIcon name='chevron-right' style={{ fill: '#8B97A8', width: 13, height: 13 }} />
+          <Box style={{ paddingLeft: 13, paddingRight: 13, paddingTop: 8, paddingBottom: 8, background: '#E8EFF8', borderRadius: 3 }}>
+            <Text style={{ fontSize: 15, color: '#0E3F8C' }}>投递简历</Text>
+          </Box>
+          <FAIcon name='chevron-right' style={{ fill: '#8B97A8', width: 13, height: 13 }} />
+          <Box style={{ paddingLeft: 13, paddingRight: 13, paddingTop: 8, paddingBottom: 8, background: '#E8EFF8', borderRadius: 3 }}>
+            <Text style={{ fontSize: 15, color: '#0E3F8C' }}>在线沟通</Text>
+          </Box>
+          <FAIcon name='chevron-right' style={{ fill: '#8B97A8', width: 13, height: 13 }} />
+          <Box style={{ paddingLeft: 13, paddingRight: 13, paddingTop: 8, paddingBottom: 8, background: '#0E3F8C', borderRadius: 3 }}>
+            <Text style={{ fontSize: 15, color: '#FFFFFF' }}>结果反馈</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ width: 712, height: 1, background: '#E5E7EB' }} />
+
+        <Box style={{ flexDirection: 'column', gap: 10 }}>
+          <Text style={{ fontSize: 23, fontWeight: 'bold', color: '#1E4FA8' }}>推荐功能：不仅给出排序，也说明依据</Text>
+          <Text style={{ fontSize: 18, color: '#1A2230', lineHeight: 1.8 }}>
+            首页"为你推荐"依据期望职位、技能标签与浏览收藏记录对岗位排序，每条结果下附一句简要理由，例如"与你关注的 Java 标签匹配"。用户既能了解推荐了哪些岗位，也能理解推荐依据，与单纯按发布时间排序相比更易被接受；刚注册的用户按热门程度展示，保证首页有可用结果。
+          </Text>
+        </Box>
+
+      </Box>
+
+      {/* 右 40% */}
+      <Box style={{ width: 424, height: 512, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6, padding: 24, flexDirection: 'column', justifyContent: 'space-between' }}>
+
+        <Box style={{ flexDirection: 'column', gap: 6 }}>
+          <Text style={{ fontSize: 15, color: '#8B97A8', letterSpacing: 2 }}>适用对象</Text>
+          <Box style={{ width: 40, height: 2, background: '#1E4FA8' }} />
+        </Box>
+
+        <Box style={{ flexDirection: 'column', gap: 8 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>求职者</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.7 }}>减少筛选时间，投递后可以看到处理状态。</Text>
+        </Box>
+
+        <Box style={{ width: 376, height: 1, background: '#D6DCE5' }} />
+
+        <Box style={{ flexDirection: 'column', gap: 8 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>招聘企业</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.7 }}>岗位可触达标签匹配的求职者，简历筛选量下降。</Text>
+        </Box>
+
+        <Box style={{ width: 376, height: 1, background: '#D6DCE5' }} />
+
+        <Box style={{ flexDirection: 'column', gap: 8 }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>高校与中小企业</Text>
+          <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.7 }}>基于开源技术实现，部署与维护成本较低；三路加权规则不依赖大规模训练数据，岗位规模有限时同样可用。</Text>
+        </Box>
+
+        <Box style={{ background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 4, padding: 14 }}>
+          <Text style={{ fontSize: 16, color: '#1E4FA8', lineHeight: 1.6, fontWeight: 'bold' }}>可为同类中小型招聘平台的建设提供参考。</Text>
+        </Box>
+
+      </Box>
+
+    </Box>
+
+    <Box style={{ height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Text style={{ fontSize: 13, color: '#8B97A8' }}>泉州信息工程学院 · 软件学院</Text>
+      <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>05 / 18</Text>
+    </Box>
+    <Box style={{ height: 20 }} />
+
+  </Box>
+</Slide>

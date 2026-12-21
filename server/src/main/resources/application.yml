@@ -1,0 +1,123 @@
+server:
+  # 注意：9100 曾被 Windows 的系统保留端口段占用（bind 报 WinError 10013），
+  # 因此改用 9200。如后续要换端口，先确认该端口不在
+  # `netsh int ipv4 show excludedportrange protocol=tcp` 的输出区间内。
+  port: 9200
+  servlet:
+    context-path: /api
+  tomcat:
+    # 单机演示够用；配合连接池上限 20，避免线程数远超数据库承受能力
+    threads:
+      max: 200
+      min-spare: 10
+
+spring:
+  config:
+    import:
+      - optional:file:./application-local.yml
+      - optional:file:./server/application-local.yml
+  application:
+    name: java-job
+  # ---------------- 数据源 ----------------
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: "${DB_URL:jdbc:mysql://127.0.0.1:3306/java_job?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true}"
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    # Druid 连接池
+    druid:
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+  # ---------------- 文件上传 ----------------
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+  # ---------------- springfox/knife4j 兼容 ----------------
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  jackson:
+    time-zone: Asia/Shanghai
+
+# ---------------- 项目路径 ----------------
+# BASE_LOCATION 指向本项目根目录（即 server、web 的上一级）
+BASE_LOCATION: ${BASE_LOCATION:.}
+DB_NAME: java_job
+
+File:
+  # 上传文件的落盘目录，对应 b_thing.cover / b_user.avatar 等字段保存的文件名
+  uploadPath: ${BASE_LOCATION}/server/upload
+
+# ---------------- MyBatis-Plus ----------------
+mybatis-plus:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: com.gk.study.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    # 交给 SLF4J 输出，由 logback 控制"打不打、打到哪"。
+    # 原来的 StdOutImpl 是无条件 System.out 打印，生产环境会拖慢接口。
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+# 兼容原项目的 mybatis 命名（MyBatis-Plus 不读这段，保留无副作用）
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+# ---------------- 项目自定义配置 ----------------
+app:
+  auth:
+    # 接口鉴权总开关。
+    #   true  -> 带 @Access 的接口按注解校验身份（管理员 / 登录用户）
+    #   false -> 全部放行（演示兜底，改完重启即刻生效，无需改代码）
+    enabled: true
+    # 单点登录：true 时同一账号在新位置登录，旧 token 立即失效（可演示"踢下线"）。
+    # 演示阶段默认关闭，避免前后台用同一账号登录时互相顶掉。
+    single-session: false
+
+  jwt:
+    # HS256 的对称密钥，长度至少 32 字节。正式部署务必换掉本示例值。
+    secret: ${JWT_SECRET:java-job-local-demo-secret-please-change-before-deployment}
+    # token 有效期（分钟）。10080 = 7 天
+    expire-minutes: 10080
+
+  login:
+    # 连续登录失败几次后锁定（按「用户名 + 客户端 IP」计数）
+    max-fail: 5
+    # 锁定时长（分钟）
+    lock-minutes: 15
+
+  log:
+    # 是否把接口调用写入 b_op_log。压测/高并发场景可关闭，减少数据库写入
+    op-log-enabled: true
+    # 是否打印接口访问日志（method / uri / 当前用户 / HTTP 状态 / 耗时）。
+    # 与上面的 op-log-enabled 相互独立：关掉落库仍然保留文件日志，
+    # 否则出问题时连"哪个接口被调过、耗时多少"都无从查起。
+    access-log-enabled: true
+
+  list:
+    # 列表类接口单次返回的最大条数。当前实现是"查全表再前端过滤"，
+    # 数据量上来后必须改分页；这个上限是过渡期的兜底。
+    max-size: 500
+
+  swagger:
+    # 接口文档开关（/api/doc.html）。
+    # 生产环境建议设为 false —— 接口文档会把全部接口、参数结构暴露出去
+    enabled: true
+
+# ---------------- 日志 ----------------
+logging:
+  level:
+    root: info
+    # 想看每一条执行的 SQL 时，把下面这行改成 debug
+    com.gk.study.mapper: info
+    # 项目自身的业务日志（接口访问、登录、投递、聊天、推荐、简历）默认 info；
+    # 需要更细的内部步骤时改成 debug。日志同时输出到控制台与
+    # server/logs/java-job.log（滚动归档，见 logback-spring.xml）。
+    com.gk.study: info

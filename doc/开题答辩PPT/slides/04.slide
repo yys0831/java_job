@@ -1,0 +1,104 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'column', width: 1280, height: 720 }}>
+
+    {/* A 页眉 */}
+    <Box style={{ height: 64, background: '#0E3F8C', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 15, color: '#8FB6EA', letterSpacing: 2 }}>01</Text>
+        <Box style={{ width: 1, height: 16, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 15, color: '#DCE7F6', letterSpacing: 1 }}>选题背景与研究现状</Text>
+      </Box>
+      <Text style={{ fontSize: 13, color: '#8FB6EA', letterSpacing: 1 }}>本科毕业设计开题报告</Text>
+    </Box>
+
+    {/* B 标题块 */}
+    <Box style={{ height: 76, paddingLeft: 40, paddingRight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ width: 5, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>岗位很多，但没有人替求职者排一次序</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#8B97A8' }}>选题背景</Text>
+    </Box>
+
+    {/* C 内容区 */}
+    <Box style={{ height: 520, paddingLeft: 40, paddingRight: 40, paddingTop: 8, flexDirection: 'column' }}>
+
+      <Box style={{ flexDirection: 'row', gap: 20, height: 372 }}>
+
+        <Box style={{ width: 386, height: 372, border: '1px solid #D6DCE5', borderRadius: 6, background: '#FFFFFF', padding: 22, justifyContent: 'space-between' }}>
+          <Box style={{ flexDirection: 'column', gap: 12 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Box style={{ width: 38, height: 38, borderRadius: 6, background: '#E8EFF8', justifyContent: 'center', alignItems: 'center' }}>
+                <FAIcon name='user' style={{ fill: '#1E4FA8', width: 20, height: 20 }} />
+              </Box>
+              <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#0E3F8C' }}>求职者</Text>
+            </Box>
+            <Text style={{ fontSize: 18, color: '#1E4FA8', lineHeight: 1.55, fontWeight: 'bold' }}>岗位众多，难以确定投递方向</Text>
+            <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.75 }}>
+              关键词检索可以得到大量岗位，但岗位描述详略不一，需要逐条阅读才能判断是否符合条件；投递后往往得不到反馈，了解进展只能依靠电话或邮件。
+            </Text>
+          </Box>
+          <Box style={{ flexDirection: 'column', gap: 6, borderTop: '1px solid #E5E7EB', paddingTop: 12 }}>
+            <Text style={{ fontSize: 15, color: '#8B97A8' }}>核心诉求</Text>
+            <Text style={{ fontSize: 17, color: '#D9534F', fontWeight: 'bold' }}>告诉我哪些岗位值得投</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ width: 386, height: 372, border: '1px solid #D6DCE5', borderRadius: 6, background: '#FFFFFF', padding: 22, justifyContent: 'space-between' }}>
+          <Box style={{ flexDirection: 'column', gap: 12 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Box style={{ width: 38, height: 38, borderRadius: 6, background: '#E8EFF8', justifyContent: 'center', alignItems: 'center' }}>
+                <FAIcon name='briefcase' style={{ fill: '#1E4FA8', width: 20, height: 20 }} />
+              </Box>
+              <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#0E3F8C' }}>中小企业</Text>
+            </Box>
+            <Text style={{ fontSize: 18, color: '#1E4FA8', lineHeight: 1.55, fontWeight: 'bold' }}>岗位发出去，合适的人看不到</Text>
+            <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.75 }}>
+              岗位曝光有限，收到的简历与岗位要求偏差较大，筛选成本高、招聘周期拉长；企业也没有渠道主动触达符合条件的人。
+            </Text>
+          </Box>
+          <Box style={{ flexDirection: 'column', gap: 6, borderTop: '1px solid #E5E7EB', paddingTop: 12 }}>
+            <Text style={{ fontSize: 15, color: '#8B97A8' }}>核心诉求</Text>
+            <Text style={{ fontSize: 17, color: '#D9534F', fontWeight: 'bold' }}>让岗位触达匹配的求职者</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ width: 386, height: 372, border: '1px solid #D6DCE5', borderRadius: 6, background: '#FFFFFF', padding: 22, justifyContent: 'space-between' }}>
+          <Box style={{ flexDirection: 'column', gap: 12 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Box style={{ width: 38, height: 38, borderRadius: 6, background: '#E8EFF8', justifyContent: 'center', alignItems: 'center' }}>
+                <FAIcon name='building' style={{ fill: '#1E4FA8', width: 20, height: 20 }} />
+              </Box>
+              <Text style={{ fontSize: 25, fontWeight: 'bold', color: '#0E3F8C' }}>平台运营</Text>
+            </Box>
+            <Text style={{ fontSize: 18, color: '#1E4FA8', lineHeight: 1.55, fontWeight: 'bold' }}>信息靠人工，排序也靠人工</Text>
+            <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.75 }}>
+              用户、企业、岗位信息都需人工维护，岗位真实性、企业资质与评论内容需要有人审核；岗位不能按人排序，求职者只能自行逐条查找。
+            </Text>
+          </Box>
+          <Box style={{ flexDirection: 'column', gap: 6, borderTop: '1px solid #E5E7EB', paddingTop: 12 }}>
+            <Text style={{ fontSize: 15, color: '#8B97A8' }}>核心诉求</Text>
+            <Text style={{ fontSize: 17, color: '#D9534F', fontWeight: 'bold' }}>可管、可控、可统计</Text>
+          </Box>
+        </Box>
+
+      </Box>
+
+      <Box style={{ height: 84, marginTop: 20, background: '#0E3F8C', borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 24, gap: 16 }}>
+        <FAIcon name='info-circle' style={{ fill: '#8FB6EA', width: 22, height: 22 }} />
+        <Text style={{ fontSize: 20, color: '#FFFFFF', lineHeight: 1.5 }}>
+          三个视角指向同一需求：对岗位信息进行有效组织，并依据求职者个人条件对岗位排序。
+        </Text>
+      </Box>
+
+    </Box>
+
+    {/* D 页脚 */}
+    <Box style={{ height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Text style={{ fontSize: 13, color: '#8B97A8' }}>泉州信息工程学院 · 软件学院</Text>
+      <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>04 / 18</Text>
+    </Box>
+    <Box style={{ height: 20 }} />
+
+  </Box>
+</Slide>

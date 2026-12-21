@@ -1,0 +1,77 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'column', width: 1280, height: 720 }}>
+
+    <Box style={{ height: 64, background: '#0E3F8C', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 15, color: '#8FB6EA', letterSpacing: 2 }}>03</Text>
+        <Box style={{ width: 1, height: 16, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 15, color: '#DCE7F6', letterSpacing: 1 }}>进度安排与预期成果</Text>
+      </Box>
+      <Text style={{ fontSize: 13, color: '#8FB6EA', letterSpacing: 1 }}>进度安排</Text>
+    </Box>
+
+    <Box style={{ height: 76, paddingLeft: 40, paddingRight: 40, flexDirection: 'row', alignItems: 'center' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ width: 5, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>五个阶段，从 12 月走到 5 月</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ height: 520, paddingLeft: 40, paddingRight: 40, paddingTop: 2, flexDirection: 'row', gap: 28 }}>
+
+      <Box style={{ width: 280, height: 512, background: '#F7F9FC', borderRadius: 6, padding: 22, flexDirection: 'column', justifyContent: 'space-between' }}>
+        <Box style={{ flexDirection: 'column', gap: 12 }}>
+          <Text style={{ fontSize: 14, color: '#1E4FA8', letterSpacing: 2 }}>时间安排</Text>
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#0E3F8C', lineHeight: 1.5 }}>开发在前，<br />写作与测试交替</Text>
+          <Box style={{ width: 40, height: 3, background: '#1E4FA8' }} />
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.85 }}>
+            系统设计与开发安排在最前面，留出两个月的集中开发时间；论文初稿、测试优化、定稿三段与系统迭代交替推进，避免最后集中赶工。
+          </Text>
+        </Box>
+        <Box style={{ background: '#FFFFFF', borderRadius: 4, padding: 14, border: '1px solid #D6DCE5' }}>
+          <Text style={{ fontSize: 15, color: '#1E4FA8', lineHeight: 1.6 }}>任务书起止：2026.11.01 — 2027.05.20，五个阶段均落在此区间内。</Text>
+        </Box>
+      </Box>
+
+      <Box style={{ width: 912, height: 512 }}>
+        <svg width={912} height={500} viewBox='0 0 912 500'>
+          <line x1='16' y1='40' x2='16' y2='432' stroke='#D6DCE5' strokeWidth='2' />
+
+          <circle cx='16' cy='40' r='9' fill='#0E3F8C' />
+          <circle cx='16' cy='40' r='16' fill='none' stroke='#3D7BD9' strokeWidth='1.2' opacity='0.5' />
+          <text x='52' y='30' fontSize='15' fill='#8B97A8' fontFamily='Microsoft YaHei'>2026.12.16 — 2027.02.05</text>
+          <text x='52' y='60' fontSize='21' fontWeight='bold' fill='#0E3F8C' fontFamily='Microsoft YaHei'>完成系统的设计和开发</text>
+          <text x='52' y='84' fontSize='15' fill='#4A5568' fontFamily='Microsoft YaHei'>需求分析、数据库设计、五个模块编码，先跑通主流程再补推荐与沟通</text>
+
+          <circle cx='16' cy='136' r='7' fill='#1E4FA8' />
+          <text x='52' y='126' fontSize='15' fill='#8B97A8' fontFamily='Microsoft YaHei'>2027.02.06 — 2027.02.28</text>
+          <text x='52' y='156' fontSize='21' fontWeight='bold' fill='#0E3F8C' fontFamily='Microsoft YaHei'>撰写毕业设计论文初稿</text>
+          <text x='52' y='180' fontSize='15' fill='#4A5568' fontFamily='Microsoft YaHei'>按学院格式完成章节初稿，同步整理系统结构图、用例图与数据表设计</text>
+
+          <circle cx='16' cy='232' r='7' fill='#1E4FA8' />
+          <text x='52' y='222' fontSize='15' fill='#8B97A8' fontFamily='Microsoft YaHei'>2027.03.01 — 2027.04.05</text>
+          <text x='52' y='252' fontSize='21' fontWeight='bold' fill='#0E3F8C' fontFamily='Microsoft YaHei'>系统测试优化与论文修改</text>
+          <text x='52' y='276' fontSize='15' fill='#4A5568' fontFamily='Microsoft YaHei'>按功能清单逐项测试，修缺陷；论文随系统改动同步修订</text>
+
+          <circle cx='16' cy='328' r='7' fill='#1E4FA8' />
+          <text x='52' y='318' fontSize='15' fill='#8B97A8' fontFamily='Microsoft YaHei'>2027.04.06 — 2027.04.30</text>
+          <text x='52' y='348' fontSize='21' fontWeight='bold' fill='#0E3F8C' fontFamily='Microsoft YaHei'>论文定稿并上交</text>
+          <text x='52' y='372' fontSize='15' fill='#4A5568' fontFamily='Microsoft YaHei'>查重、格式校对、指导教师审阅意见落实</text>
+
+          <circle cx='16' cy='424' r='7' fill='#D9534F' />
+          <text x='52' y='414' fontSize='15' fill='#8B97A8' fontFamily='Microsoft YaHei'>2027.05.01 — 2027.05.20</text>
+          <text x='52' y='444' fontSize='21' fontWeight='bold' fill='#0E3F8C' fontFamily='Microsoft YaHei'>毕业设计答辩</text>
+          <text x='52' y='468' fontSize='15' fill='#4A5568' fontFamily='Microsoft YaHei'>演示系统、汇报设计与实现过程，回答答辩组提问</text>
+        </svg>
+      </Box>
+
+    </Box>
+
+    <Box style={{ height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Text style={{ fontSize: 13, color: '#8B97A8' }}>泉州信息工程学院 · 软件学院</Text>
+      <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>17 / 18</Text>
+    </Box>
+    <Box style={{ height: 20 }} />
+
+  </Box>
+</Slide>

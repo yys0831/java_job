@@ -1,0 +1,266 @@
+// ============================================================
+//  全局样式 & 品牌主题变量
+//  品牌主色参考主流招聘平台（BOSS直聘）的青绿体系
+// ============================================================
+
+:root {
+  // 品牌
+  --brand: #00a6a7;
+  --brand-hover: #008c8d;
+  --brand-soft: #e6f7f7;
+  --brand-gradient: linear-gradient(120deg, #00c2bd 0%, #00a6a7 55%, #008b96 100%);
+
+  // 语义色
+  --salary: #ff6000;      // 薪资
+  --text-1: #1a1a1a;      // 主文字
+  --text-2: #5a5a5a;      // 次文字
+  --text-3: #9a9a9a;      // 辅助文字
+  --line: #ebebeb;        // 分割线
+  --page-bg: #f6f7f9;     // 页面底色
+
+  --radius: 8px;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, .04);
+  --shadow-hover: 0 8px 24px rgba(0, 166, 167, .14);
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--brand-hover);
+  }
+}
+
+// -------------------- 通用容器 --------------------
+.page-container {
+  width: 1200px;
+  margin: 0 auto;
+}
+
+// -------------------- 职位卡片（BOSS 风） --------------------
+.job-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: box-shadow .22s ease, transform .22s ease, border-color .22s ease;
+
+  &:hover {
+    border-color: rgba(0, 166, 167, .35);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+
+    .job-card__title {
+      color: var(--brand);
+    }
+  }
+}
+
+.job-card__logo {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  margin-right: 16px;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.job-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.job-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.job-card__title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-1);
+  line-height: 24px;
+  margin-right: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color .2s;
+}
+
+.job-card__salary {
+  flex: none;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--salary);
+  line-height: 24px;
+}
+
+.job-card__company {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.job-card__tags {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  span {
+    padding: 2px 10px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--text-2);
+    background: #f5f6f8;
+    border-radius: 4px;
+  }
+}
+
+// 标签关键词（技能）
+.job-card__skills {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  span {
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #7a8b99;
+    background: #f5f6f8;
+    border-radius: 4px;
+  }
+}
+
+// 推荐理由条
+.job-card__reason {
+  margin-top: 10px;
+  padding: 5px 10px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-radius: 4px;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// 匹配度角标
+.match-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--brand-gradient);
+  border-radius: 0 var(--radius) 0 10px;
+}
+
+// -------------------- 筛选栏 --------------------
+.filter-bar {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 6px 20px;
+  box-shadow: var(--shadow-card);
+
+  .filter-row {
+    display: flex;
+    align-items: baseline;
+    padding: 10px 0;
+
+    & + .filter-row {
+      border-top: 1px dashed var(--line);
+    }
+  }
+
+  .filter-label {
+    flex: 0 0 68px;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+
+  .filter-options {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+
+    a {
+      padding: 3px 10px;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--text-2);
+      border-radius: 4px;
+      cursor: pointer;
+
+      &:hover {
+        color: var(--brand);
+        background: var(--brand-soft);
+      }
+
+      &.active {
+        color: #fff;
+        background: var(--brand);
+      }
+    }
+  }
+}
+
+// -------------------- 空状态 --------------------
+.empty-box {
+  padding: 60px 0;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+// -------------------- ant-design 主题色适配 --------------------
+.ant-pagination-item-active {
+  border-color: var(--brand) !important;
+
+  a {
+    color: var(--brand) !important;
+  }
+}
+
+.ant-pagination-item:hover {
+  border-color: var(--brand);
+
+  a {
+    color: var(--brand);
+  }
+}
+
+.ant-spin-dot-item {
+  background-color: var(--brand) !important;
+}

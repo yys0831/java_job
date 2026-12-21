@@ -1,0 +1,38 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'row', width: 1280, height: 720 }}>
+
+    <Box style={{ width: 760, height: 720, paddingLeft: 80, paddingRight: 60, paddingTop: 150, justifyContent: 'center' }}>
+      <Box style={{ flexDirection: 'column', gap: 0 }}>
+        <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 4, marginBottom: 14 }}>PART TWO</Text>
+        <Text style={{ fontSize: 46, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 2, marginBottom: 26 }}>研究内容与实现方案</Text>
+        <Box style={{ width: 88, height: 3, background: '#D6DCE5', marginBottom: 32 }} />
+
+        <Box style={{ flexDirection: 'column', gap: 18 }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
+            <Box style={{ width: 7, height: 7, background: '#1E4FA8', marginTop: 10 }} />
+            <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.6 }}>三层架构与五个功能模块</Text>
+          </Box>
+          <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
+            <Box style={{ width: 7, height: 7, background: '#1E4FA8', marginTop: 10 }} />
+            <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.6 }}>推荐怎么算：三路打分加一句理由</Text>
+          </Box>
+          <Box style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 14 }}>
+            <Box style={{ width: 7, height: 7, background: '#1E4FA8', marginTop: 10 }} />
+            <Text style={{ fontSize: 21, color: '#1A2230', lineHeight: 1.6 }}>五个关键问题，每个都有对应措施</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12, marginTop: 40 }}>
+          <Text style={{ fontSize: 14, color: '#8B97A8' }}>对应开题报告</Text>
+          <Text style={{ fontSize: 14, color: '#4A5568' }}>三、研究的内容、研究思路、研究方法、拟解决的主要问题及措施</Text>
+        </Box>
+      </Box>
+    </Box>
+
+    <Box style={{ width: 520, height: 720, background: '#F7F9FC', justifyContent: 'center', alignItems: 'center', position: 'relative' }}>
+      <Text style={{ fontSize: 240, fontWeight: 'bold', color: '#E8EFF8', letterSpacing: -6 }}>02</Text>
+      <Box style={{ position: 'absolute', left: 200, top: 505, width: 120, height: 6, background: '#1E4FA8' }} />
+    </Box>
+
+  </Box>
+</Slide>

@@ -1,0 +1,36 @@
+# ---- IDE ----
+.idea
+*.iml
+*.iws
+*.ipr
+
+# ---- 构建产物 ----
+target/
+dist/
+build/
+
+# ---- 依赖 ----
+node_modules/
+
+# ---- 运行期 / 日志 ----
+*.log
+logs/
+my-log
+
+# ---- 工作目录（分析记录、调试脚本等，不随项目提交）----
+.workbuddy/
+
+# ---- 本机配置与运行时上传文件 ----
+.env
+server/application-local.yml
+server/upload/*
+!server/upload/company/
+!server/upload/image/
+server/upload/company/*
+!server/upload/company/company-logo-*.png
+server/upload/image/*
+!server/upload/image/company-logo-*.png
+web/dist2/
+doc/**/.cache/
+doc/**/*.bak
+doc/**/.slidep/

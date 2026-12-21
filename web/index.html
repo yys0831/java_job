@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN" id="html">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>智聘 · 岗位智能推荐求职招聘系统</title>
+    <!--
+      antd 样式与 echarts 已改为本地依赖（见 src/main.ts 与 views/admin/overview.vue）。
+      原来这里用 cdn.staticfile.org 同步加载这两个资源：
+        <link rel="stylesheet" href="https://cdn.staticfile.org/ant-design-vue/3.2.20/antd.min.css">
+        <script src="https://cdn.staticfile.org/echarts/4.3.0/echarts.min.js"></script>
+      CSS 会阻塞首屏渲染、JS 会阻塞 HTML 解析；CDN 不可达时浏览器要等到连接超时才继续执行，
+      表现为「打开任何页面都很慢、甚至长时间白屏」。改为本地打包后不再依赖外网。
+    -->
+  </head>
+
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

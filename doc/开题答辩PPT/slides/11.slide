@@ -1,0 +1,133 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'column', width: 1280, height: 720 }}>
+
+    <Box style={{ height: 64, background: '#0E3F8C', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 15, color: '#8FB6EA', letterSpacing: 2 }}>02</Text>
+        <Box style={{ width: 1, height: 16, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 15, color: '#DCE7F6', letterSpacing: 1 }}>研究内容与实现方案</Text>
+      </Box>
+      <Text style={{ fontSize: 13, color: '#8FB6EA', letterSpacing: 1 }}>功能模块</Text>
+    </Box>
+
+    <Box style={{ height: 76, paddingLeft: 40, paddingRight: 40, flexDirection: 'row', alignItems: 'center' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ width: 5, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>五个模块，构成一条完整的求职链路</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ height: 520, paddingLeft: 40, paddingRight: 40, paddingTop: 4, flexDirection: 'column' }}>
+
+      <Box style={{ flexDirection: 'row', gap: 18, height: 196 }}>
+        <Box style={{ width: 388, height: 196, border: '1px solid #3D7BD9', borderRadius: 6, padding: 18, flexDirection: 'column', gap: 8, background: '#F7F9FC' }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Box style={{ width: 30, height: 30, background: '#1E4FA8', borderRadius: 3, justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' }}>01</Text>
+            </Box>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>岗位检索与智能推荐</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.65 }}>列表、关键词搜索、条件筛选与排序；首页“为你推荐”按三路得分排序，每条附一句理由，新用户按热度展示。</Text>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Box style={{ width: 3, height: 12, background: '#3D7BD9' }} />
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>产出：三路排序规则 + 一句推荐理由</Text>
+          </Box>
+        </Box>
+        <Box style={{ width: 388, height: 196, border: '1px solid #D6DCE5', borderRadius: 6, padding: 18, flexDirection: 'column', gap: 8, justifyContent: 'space-between' }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Box style={{ width: 30, height: 30, background: '#E8EFF8', borderRadius: 3, justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1E4FA8' }}>02</Text>
+            </Box>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>简历投递与业务闭环</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.65 }}>在线简历（意向、城市薪资、经历）与附件上传预览；浏览—收藏—投递—状态反馈闭环，企业可标记已查看、邀面试。</Text>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Box style={{ width: 3, height: 12, background: '#3D7BD9' }} />
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>产出：在线简历 + 投递状态记录</Text>
+          </Box>
+        </Box>
+        <Box style={{ width: 388, height: 196, border: '1px solid #D6DCE5', borderRadius: 6, padding: 18, flexDirection: 'column', gap: 8, justifyContent: 'space-between' }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Box style={{ width: 30, height: 30, background: '#E8EFF8', borderRadius: 3, justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1E4FA8' }}>03</Text>
+            </Box>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>站内即时沟通</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.65 }}>围绕岗位一对一聊天，连接时校验身份，消息落库、刷新可见；投递时自动建会话并写入提示消息。</Text>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Box style={{ width: 3, height: 12, background: '#3D7BD9' }} />
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>产出：会话与消息表 + 未读提醒</Text>
+          </Box>
+        </Box>
+      </Box>
+
+      <Box style={{ flexDirection: 'row', gap: 18, height: 196, marginTop: 18 }}>
+        <Box style={{ width: 388, height: 196, border: '1px solid #D6DCE5', borderRadius: 6, padding: 18, flexDirection: 'column', gap: 8, justifyContent: 'space-between' }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Box style={{ width: 30, height: 30, background: '#E8EFF8', borderRadius: 3, justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1E4FA8' }}>04</Text>
+            </Box>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>数据统计与可视化</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.65 }}>ECharts 后台看板，展示岗位数量、类别分布、投递记录与用户增长，给管理员一个整体视图。</Text>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Box style={{ width: 3, height: 12, background: '#3D7BD9' }} />
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>产出：后台统计看板</Text>
+          </Box>
+        </Box>
+        <Box style={{ width: 388, height: 196, border: '1px solid #D6DCE5', borderRadius: 6, padding: 18, flexDirection: 'column', gap: 8, justifyContent: 'space-between' }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Box style={{ width: 30, height: 30, background: '#E8EFF8', borderRadius: 3, justifyContent: 'center', alignItems: 'center' }}>
+              <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1E4FA8' }}>05</Text>
+            </Box>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>权限控制与后台管理</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.65 }}>JWT 三角色认证，后端统一校验接口权限，防止改他人岗位、看他人简历；后台负责企业与岗位的维护与审核。</Text>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Box style={{ width: 3, height: 12, background: '#3D7BD9' }} />
+            <Text style={{ fontSize: 14, color: '#8B97A8' }}>产出：接口权限矩阵 + 审核流程</Text>
+          </Box>
+        </Box>
+        <Box style={{ width: 388, height: 196, background: '#0E3F8C', borderRadius: 6, padding: 18, flexDirection: 'column', justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#FFFFFF', letterSpacing: 1 }}>一条链路，五个环节</Text>
+          <Box style={{ flexDirection: 'column', gap: 7 }}>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Box style={{ width: 4, height: 4, background: '#8FB6EA' }} />
+              <Text style={{ fontSize: 14, color: '#DCE7F6' }}>企业发布与维护岗位</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Box style={{ width: 4, height: 4, background: '#8FB6EA' }} />
+              <Text style={{ fontSize: 14, color: '#DCE7F6' }}>求职者检索与查看推荐</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Box style={{ width: 4, height: 4, background: '#8FB6EA' }} />
+              <Text style={{ fontSize: 14, color: '#DCE7F6' }}>投递简历并收到反馈</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Box style={{ width: 4, height: 4, background: '#8FB6EA' }} />
+              <Text style={{ fontSize: 14, color: '#DCE7F6' }}>双方围绕岗位沟通</Text>
+            </Box>
+            <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Box style={{ width: 4, height: 4, background: '#8FB6EA' }} />
+              <Text style={{ fontSize: 14, color: '#DCE7F6' }}>管理员汇总与审核</Text>
+            </Box>
+          </Box>
+          <Text style={{ fontSize: 13, color: '#8FB6EA', lineHeight: 1.45 }}>五个模块覆盖链路上的每一环。</Text>
+        </Box>
+      </Box>
+
+      <Box style={{ height: 56, marginTop: 18, background: '#E8EFF8', borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 20, gap: 12 }}>
+        <FAIcon name='arrow-right' style={{ fill: '#1E4FA8', width: 16, height: 16 }} />
+        <Text style={{ fontSize: 18, color: '#0E3F8C' }}>按业务环节排列：检索推荐 → 投递反馈 → 站内沟通 → 数据统计 → 权限管理。</Text>
+      </Box>
+
+    </Box>
+
+    <Box style={{ height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Text style={{ fontSize: 13, color: '#8B97A8' }}>泉州信息工程学院 · 软件学院</Text>
+      <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>11 / 18</Text>
+    </Box>
+    <Box style={{ height: 20 }} />
+
+  </Box>
+</Slide>

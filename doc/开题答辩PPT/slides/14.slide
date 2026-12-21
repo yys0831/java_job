@@ -1,0 +1,101 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'column', width: 1280, height: 720 }}>
+
+    <Box style={{ height: 64, background: '#0E3F8C', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 15, color: '#8FB6EA', letterSpacing: 2 }}>02</Text>
+        <Box style={{ width: 1, height: 16, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 15, color: '#DCE7F6', letterSpacing: 1 }}>研究内容与实现方案</Text>
+      </Box>
+      <Text style={{ fontSize: 13, color: '#8FB6EA', letterSpacing: 1 }}>方法与技术路线</Text>
+    </Box>
+
+    <Box style={{ height: 76, paddingLeft: 40, paddingRight: 40, flexDirection: 'row', alignItems: 'center' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ width: 5, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>四条研究方法，一套熟悉的技术栈</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ height: 520, paddingLeft: 40, paddingRight: 40, paddingTop: 2, flexDirection: 'column' }}>
+
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 28 }}>
+        <Text style={{ fontSize: 15, color: '#8B97A8', letterSpacing: 2 }}>研究方法</Text>
+        <Box style={{ height: 1, background: '#E5E7EB', flex: 1 }} />
+      </Box>
+
+      <Box style={{ flexDirection: 'row', height: 168, marginTop: 8 }}>
+        <Box style={{ width: 288, paddingRight: 18, flexDirection: 'column', gap: 8 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#3D7BD9' }}>01</Text>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>文献研究法</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.7 }}>查阅招聘系统与人岗推荐方面的期刊论文和学位论文，确定功能划分与推荐做法。</Text>
+        </Box>
+        <Box style={{ width: 1, height: 130, background: '#E5E7EB', marginTop: 4 }} />
+        <Box style={{ width: 288, paddingLeft: 18, paddingRight: 18, flexDirection: 'column', gap: 8 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#3D7BD9' }}>02</Text>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>需求分析法</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.7 }}>用用例图和时序图描述三类角色的业务过程，归纳出功能需求和非功能要求。</Text>
+        </Box>
+        <Box style={{ width: 1, height: 130, background: '#E5E7EB', marginTop: 4 }} />
+        <Box style={{ width: 288, paddingLeft: 18, paddingRight: 18, flexDirection: 'column', gap: 8 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#3D7BD9' }}>03</Text>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>原型迭代法</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.7 }}>先做出能运行的最小版本，再按模块逐步补充推荐、简历、沟通和后台。</Text>
+        </Box>
+        <Box style={{ width: 1, height: 130, background: '#E5E7EB', marginTop: 4 }} />
+        <Box style={{ width: 288, paddingLeft: 18, flexDirection: 'column', gap: 8 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#3D7BD9' }}>04</Text>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>功能测试法</Text>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.7 }}>针对主要功能设计测试用例，正常与异常情况均进行测试，记录结果并据此修改。</Text>
+        </Box>
+      </Box>
+
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 28, marginTop: 14 }}>
+        <Text style={{ fontSize: 15, color: '#8B97A8', letterSpacing: 2 }}>技术路线</Text>
+        <Box style={{ height: 1, background: '#E5E7EB', flex: 1 }} />
+      </Box>
+
+      <Box style={{ flexDirection: 'column', gap: 12, marginTop: 10 }}>
+
+        <Box style={{ height: 78, flexDirection: 'row', alignItems: 'center', gap: 16, background: '#F7F9FC', borderRadius: 4, paddingLeft: 16, paddingRight: 18 }}>
+          <Box style={{ width: 116, paddingTop: 6, paddingBottom: 6, background: '#0E3F8C', borderRadius: 3, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 15, color: '#FFFFFF' }}>前端</Text>
+          </Box>
+          <Box style={{ width: 660, flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>Vue 3 · TypeScript · Ant Design Vue · Pinia</Text>
+            <Text style={{ fontSize: 15, color: '#4A5568' }}>组件库完整，表单与表格场景较多，可减少重复的界面代码。</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ height: 78, flexDirection: 'row', alignItems: 'center', gap: 16, background: '#F7F9FC', borderRadius: 4, paddingLeft: 16, paddingRight: 18 }}>
+          <Box style={{ width: 116, paddingTop: 6, paddingBottom: 6, background: '#0E3F8C', borderRadius: 3, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 15, color: '#FFFFFF' }}>后端</Text>
+          </Box>
+          <Box style={{ width: 660, flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>Java · Spring Boot · MyBatis-Plus · JWT</Text>
+            <Text style={{ fontSize: 15, color: '#4A5568' }}>生态成熟、资料丰富；接口、事务与权限拦截均有成熟做法。</Text>
+          </Box>
+        </Box>
+
+        <Box style={{ height: 78, flexDirection: 'row', alignItems: 'center', gap: 16, background: '#F7F9FC', borderRadius: 4, paddingLeft: 16, paddingRight: 18 }}>
+          <Box style={{ width: 116, paddingTop: 6, paddingBottom: 6, background: '#0E3F8C', borderRadius: 3, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 15, color: '#FFFFFF' }}>数据与图表</Text>
+          </Box>
+          <Box style={{ width: 660, flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#1A2230' }}>MySQL · ECharts · Spring WebSocket</Text>
+            <Text style={{ fontSize: 15, color: '#4A5568' }}>投递与会话需要事务支持，关系型数据库更合适；看板图表由 ECharts 渲染。</Text>
+          </Box>
+        </Box>
+
+      </Box>
+
+    </Box>
+
+    <Box style={{ height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Text style={{ fontSize: 13, color: '#8B97A8' }}>泉州信息工程学院 · 软件学院</Text>
+      <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>14 / 18</Text>
+    </Box>
+    <Box style={{ height: 20 }} />
+
+  </Box>
+</Slide>

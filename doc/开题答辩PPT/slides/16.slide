@@ -1,0 +1,75 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'column', width: 1280, height: 720 }}>
+
+    <Box style={{ width: 1280, height: 8, background: '#1E4FA8' }} />
+
+    <Box style={{ width: 1280, height: 292, background: '#F7F9FC', paddingLeft: 80, paddingRight: 80, paddingTop: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <Box style={{ flexDirection: 'column', gap: 16 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Text style={{ fontSize: 15, color: '#1E4FA8', letterSpacing: 4 }}>PART THREE</Text>
+          <Box style={{ width: 48, height: 1, background: '#3D7BD9' }} />
+          <Text style={{ fontSize: 15, color: '#8B97A8', letterSpacing: 2 }}>03</Text>
+        </Box>
+        <Text style={{ fontSize: 54, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 3 }}>进度安排与预期成果</Text>
+        <Text style={{ fontSize: 17, color: '#4A5568', letterSpacing: 1 }}>2026 年 12 月 — 2027 年 5 月　·　五个阶段，一条线走到答辩</Text>
+      </Box>
+      <Text style={{ fontSize: 180, fontWeight: 'bold', color: '#E8EFF8', letterSpacing: -8, marginTop: -20 }}>03</Text>
+    </Box>
+
+    <Box style={{ width: 1280, height: 380, paddingLeft: 80, paddingRight: 80, flexDirection: 'column', justifyContent: 'center', gap: 34 }}>
+
+    <Box style={{ flexDirection: 'row', gap: 28 }}>
+
+      <Box style={{ width: 330, flexDirection: 'column', gap: 10 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Box style={{ width: 26, height: 26, background: '#1E4FA8', borderRadius: 2, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>1</Text>
+          </Box>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>时间节点</Text>
+        </Box>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.75 }}>
+          设计与开发、论文初稿、测试优化、定稿上交、答辩五个阶段，每段有明确的起止时间。
+        </Text>
+      </Box>
+
+      <Box style={{ width: 1, height: 120, background: '#E5E7EB', marginTop: 4 }} />
+
+      <Box style={{ width: 330, flexDirection: 'column', gap: 10 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Box style={{ width: 26, height: 26, background: '#1E4FA8', borderRadius: 2, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>2</Text>
+          </Box>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>两项交付</Text>
+        </Box>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.75 }}>
+          一套能在本机完整演示的业务流程，一份按学院格式撰写的毕业设计论文。
+        </Text>
+      </Box>
+
+      <Box style={{ width: 1, height: 120, background: '#E5E7EB', marginTop: 4 }} />
+
+      <Box style={{ width: 330, flexDirection: 'column', gap: 10 }}>
+        <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Box style={{ width: 26, height: 26, background: '#1E4FA8', borderRadius: 2, justifyContent: 'center', alignItems: 'center' }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>3</Text>
+          </Box>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#0E3F8C' }}>答辩准备</Text>
+        </Box>
+        <Text style={{ fontSize: 16, color: '#4A5568', lineHeight: 1.75 }}>
+          预留时间做演示脚本和问题预演，重点准备推荐规则与权限设计两处提问。
+        </Text>
+      </Box>
+
+    </Box>
+
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 14, borderTop: '1px solid #E5E7EB', paddingTop: 22 }}>
+        <Text style={{ fontSize: 14, color: '#8B97A8', letterSpacing: 1 }}>任务书起止</Text>
+        <Text style={{ fontSize: 17, color: '#1E4FA8', fontWeight: 'bold' }}>2026 年 11 月 1 日 — 2027 年 5 月 20 日</Text>
+        <Box style={{ width: 1, height: 16, background: '#D6DCE5' }} />
+        <Text style={{ fontSize: 14, color: '#8B97A8' }}>五个阶段与开题报告"四、课题研究进度安排"一致</Text>
+      </Box>
+
+    </Box>
+
+  </Box>
+</Slide>

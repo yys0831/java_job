@@ -1,0 +1,446 @@
+<template>
+  <div class="content-list">
+    <div class="list-title">投递管理</div>
+    <a-spin :spinning="loading" style="min-height: 200px;">
+    <div v-if="companyMissing" class="company-missing">
+      <div class="missing-title">暂未绑定企业</div>
+      <p>企业招聘账号需要先完善企业资料，完成后才能查看投递记录和下载简历附件。</p>
+      <a-button type="primary" @click="goCompany">去完善企业资料</a-button>
+    </div>
+    <div v-else class="list-content">
+      <div class="order-item-view" v-for="(item, index) in postData" :key="index">
+        <div class="header flex-view">
+          <div class="left">
+            <span class="text">投递编号</span>
+            <span class="num mg-4">#</span>
+            <span class="num">{{item.id}}</span>
+          </div>
+          <div class="right">
+            <span class="text">投递状态</span>
+            <span class="state">正常</span>
+          </div>
+        </div>
+        <div class="bottom flex-view">
+          <div class="left">
+            <span class="open" @click="handleDetail(item.thingId)">岗位详情</span>
+          </div>
+          <div class="right flex-view">
+            <span class="text">投递人</span>
+            <span class="num">{{item.name}}</span>
+            <span class="open" @click="handleChat(item)">联系求职者</span>
+            <span class="open" @click="handleResume(item)">在线简历</span>
+            <span class="open" v-if="item.raw" @click="handleRaw(item)">附件</span>
+            <span class="text">投递时间</span>
+            <span class="money">{{item.createTime}}</span>
+          </div>
+        </div>
+      </div>
+      <template v-if="!postData || postData.length <= 0">
+        <a-empty style="width: 100%;margin-top: 200px;"/>
+      </template>
+    </div>
+    </a-spin>
+
+    <!-- 在线简历弹窗（Boss 风格）：点「在线简历」打开 -->
+    <resume-preview v-model:open="previewOpen" :resume-id="previewResumeId"/>
+  </div>
+</template>
+
+<script setup>
+import {message} from "ant-design-vue";
+import {listCompanyPostApi} from '/@/api/post'
+import {listUserCompanyApi} from '/@/api/company'
+import {useChatStore, useUserStore} from "/@/store";
+import {getFormatTime} from "/@/utils";
+import {downloadAttachmentApi} from '/@/api/resume';
+import ResumePreview from './resume-preview.vue'
+import {createLogger} from '/@/utils/logger';
+
+const log = createLogger('hr-post');
+
+const router = useRouter();
+const route = useRoute();
+const userStore = useUserStore();
+const chatStore = useChatStore();
+
+const loading = ref(false)
+const postData = ref([])
+const orderStatus = ref('')
+
+// 在线简历弹窗
+const previewOpen = ref(false)
+const previewResumeId = ref('')
+const companyMissing = ref(false)
+
+onMounted(()=>{
+  getList()
+})
+
+
+const getList= ()=> {
+  loading.value = true
+
+  let userId = userStore.user_id
+
+  log.debug('加载投递管理列表 userId=%s', userId)
+  listUserCompanyApi({userId: userId}).then(res=>{
+    if(res.data && res.data.length>0){
+      companyMissing.value = false
+      let company = res.data[0]
+      listCompanyPostApi({companyId: company.id}).then(res => {
+        postData.value = res.data
+        loading.value = false
+        log.info('投递管理加载完成 companyId=%s 共 %s 条投递', company.id, postData.value.length)
+      }).catch(err => {
+        log.warn('投递列表加载失败 companyId=%s : %s', company.id, err && err.msg, err)
+        loading.value = false
+      })
+    }else {
+      log.warn('当前账号未绑定公司资料，无法展示投递管理 userId=%s', userId)
+      companyMissing.value = true
+      loading.value = false
+    }
+  }).catch(err=>{
+    // 原来这里的 catch 是空的：出错了页面只会一直转圈，什么线索都没有
+    log.error('公司信息加载失败 userId=%s', userId, err)
+    loading.value = false
+  })
+
+
+}
+/**
+ * 查看在线简历：打开 Boss 直聘风格的简历弹窗。
+ *
+ * 传的是投递记录里的 resumeId —— 后端会校验"这份简历是否投递到我发布的岗位"，
+ * 因此 HR 只能看到真正投到自己岗位上的简历，拿别人的 resumeId 查不到。
+ */
+const handleResume = (item) => {
+  if (!item || !item.resumeId) {
+    log.warn('该投递记录没有关联的在线简历 postId=%s', item && item.id)
+    message.warn('该投递记录没有关联的在线简历')
+    return
+  }
+  log.info('查看在线简历 resumeId=%s 投递人=%s', item.resumeId, item.name)
+  previewResumeId.value = item.resumeId
+  previewOpen.value = true
+}
+
+/**
+ * 打开求职者上传的简历附件。
+ * pdf / 图片在浏览器里直接预览，doc / docx 会走下载；文件通过后端
+ * /resume/download 接口返回，接口会校验 HR 与投递记录的关系。
+ */
+const handleRaw = async (item) => {
+  if (!item || !item.raw) {
+    log.warn('该投递记录没有简历附件 postId=%s', item && item.id)
+    message.warn('该投递记录没有简历附件')
+    return
+  }
+  const previewWindow = window.open('', '_blank')
+  try {
+    const file = await downloadAttachmentApi(item.resumeId)
+    const url = URL.createObjectURL(file.blob)
+    log.info('打开受保护的简历附件 resumeId=%s', item.resumeId)
+    if (previewWindow) {
+      previewWindow.location.href = url
+    } else {
+      window.open(url, '_blank')
+    }
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (err) {
+    previewWindow?.close()
+    log.warn('简历附件下载失败 resumeId=%s : %s', item.resumeId, err && err.msg, err)
+    message.error(err?.msg || '简历附件下载失败')
+  }
+}
+
+const goCompany = () => {
+  router.push({name: 'myCompanyView'})
+}
+
+const handleDetail =(thingId) =>{
+  // 路由内跳转，避免新标签整页重载
+  router.push({name: 'detail', query: {id: thingId}})
+}
+
+/**
+ * 联系求职者：打开（或创建）与投递人的站内会话。
+ *
+ * 这里是"招聘方主动发起"的场景 —— 后端会根据我的角色把 hr_id 记为我、
+ * user_id 记为对方，所以和求职者点「立即沟通」调用的是同一个接口。
+ * 一并把 thingId 带过去，会话里就能显示对方投的是哪个岗位。
+ */
+const handleChat = async (item) => {
+  const peerId = item.userId
+  if (!peerId) {
+    log.warn('该投递记录缺少投递人信息 postId=%s', item && item.id)
+    message.warn('该投递记录缺少投递人信息')
+    return
+  }
+  log.info('HR 主动发起沟通 peerId=%s thingId=%s', peerId, item.thingId)
+  try {
+    const conversationId = await chatStore.openConversation(peerId, item.thingId)
+    if (!conversationId) {
+      log.warn('打开会话失败（后端未返回会话）peerId=%s', peerId)
+      message.error('打开会话失败，请重试')
+      return
+    }
+    router.push({name: 'chat', query: {conversationId}})
+  } catch (err) {
+    log.error('打开会话异常 peerId=%s', peerId, err)
+    message.error(err?.msg || '打开会话失败')
+  }
+}
+
+
+</script>
+<style scoped lang="less">
+.flex-view {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+}
+
+.content-list {
+  -webkit-box-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+
+  .list-title {
+    color: #152844;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 24px;
+    height: 24px;
+    margin-bottom: 4px;
+  }
+}
+
+.company-missing {
+  padding: 96px 24px;
+  text-align: center;
+  background: #fff;
+  border-radius: 8px;
+
+  .missing-title {
+    color: #152844;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 12px 0 20px;
+    color: #6f6f6f;
+    font-size: 14px;
+  }
+}
+
+.order-item-view {
+  background: #f7f9fb;
+  border-radius: 4px;
+  padding: 16px;
+  margin-top: 12px;
+
+  .header {
+    border-bottom: 1px solid #cedce4;
+    padding-bottom: 12px;
+    -webkit-box-pack: justify;
+    -ms-flex-pack: justify;
+    justify-content: space-between;
+    font-size: 14px;
+
+    .text {
+      color: #6f6f6f;
+    }
+
+    .mg-4 {
+      margin-left: 4px;
+    }
+
+    .num {
+      font-weight: 500;
+      color: #152844;
+    }
+
+    .num {
+      font-weight: 500;
+      color: #152844;
+    }
+
+    .time {
+      margin-left: 16px;
+      color: #a1adc5;
+    }
+
+    .state {
+      color: #ff7b31;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+  }
+
+  .content {
+    padding: 12px 0;
+    overflow: hidden;
+
+    .left-list {
+      overflow: hidden;
+      height: 132px;
+      -webkit-box-flex: 2;
+      -ms-flex: 2;
+      flex: 2;
+      padding-right: 16px;
+
+      .list-item {
+        height: 60px;
+        margin-bottom: 12px;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .thing-img {
+        width: 48px;
+        height: 100%;
+        margin-right: 12px;
+      }
+
+      .detail {
+        -webkit-box-flex: 1;
+        -ms-flex: 1;
+        flex: 1;
+        -webkit-box-orient: vertical;
+        -webkit-box-direction: normal;
+        -ms-flex-direction: column;
+        flex-direction: column;
+      }
+
+      .flex-between {
+        -webkit-box-pack: justify;
+        -ms-flex-pack: justify;
+        justify-content: space-between;
+      }
+
+      .flex-between {
+        -webkit-box-pack: justify;
+        -ms-flex-pack: justify;
+        justify-content: space-between;
+      }
+
+      .flex-top {
+        -webkit-box-align: start;
+        -ms-flex-align: start;
+        align-items: flex-start;
+      }
+
+      .name {
+        color: #152844;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 18px;
+      }
+
+      .count {
+        color: #484848;
+        font-size: 12px;
+      }
+
+      .flex-between {
+        -webkit-box-pack: justify;
+        -ms-flex-pack: justify;
+        justify-content: space-between;
+      }
+
+      .flex-center {
+        -webkit-box-align: center;
+        -ms-flex-align: center;
+        align-items: center;
+      }
+
+      .type {
+        color: #6f6f6f;
+        font-size: 12px;
+      }
+
+      .price {
+        color: #ff7b31;
+        font-weight: 600;
+        font-size: 14px;
+      }
+    }
+
+    .right-info {
+      -webkit-box-flex: 1;
+      -ms-flex: 1;
+      flex: 1;
+      border-left: 1px solid #cedce4;
+      padding-left: 12px;
+      line-height: 22px;
+      font-size: 14px;
+
+      .title {
+        color: #6f6f6f;
+      }
+
+      .name {
+        color: #152844;
+      }
+
+      .text {
+        color: #484848;
+      }
+
+      .mg {
+        margin-bottom: 4px;
+      }
+    }
+  }
+
+  .bottom {
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: justify;
+    -ms-flex-pack: justify;
+    justify-content: space-between;
+    font-size: 14px;
+    padding-top: 14px;
+
+    .text {
+      color: #6f6f6f;
+    }
+
+    .open {
+      margin-right: 16px;
+      color: #4684e2;
+      cursor: pointer;
+    }
+
+    .right {
+      -webkit-box-align: center;
+      -ms-flex-align: center;
+      align-items: center;
+    }
+
+    .text {
+      color: #6f6f6f;
+    }
+
+    .num {
+      color: #152844;
+      margin: 0 8px 0 8px;
+    }
+
+    .money {
+      font-size: 14px;
+      color: #6f6f6f;
+      margin-left: 8px;
+    }
+  }
+
+}
+
+.order-item-view:first-child {
+  margin-top: 16px;
+}
+
+</style>

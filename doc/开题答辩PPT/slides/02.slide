@@ -1,0 +1,63 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'row', width: 1280, height: 720 }}>
+
+    {/* 左栏 */}
+    <Box style={{ width: 380, height: 720, background: '#0E3F8C', paddingLeft: 56, paddingTop: 82, paddingRight: 40, justifyContent: 'space-between' }}>
+      <Box style={{ flexDirection: 'column', gap: 18 }}>
+        <Text style={{ fontSize: 62, fontWeight: 'bold', color: '#FFFFFF', letterSpacing: 2 }}>汇报提纲</Text>
+        <Box style={{ width: 64, height: 4, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 16, color: '#8FB6EA', fontFamily: 'Times New Roman', letterSpacing: 3 }}>CONTENTS</Text>
+      </Box>
+      <Box style={{ flexDirection: 'column', gap: 10, paddingBottom: 96 }}>
+        <Text style={{ fontSize: 15, color: '#8FB6EA', lineHeight: 1.9 }}>
+          三章内容对应开题报告的研究现状、研究方案与进度安排，汇报约 8 分钟。
+        </Text>
+      </Box>
+    </Box>
+
+    {/* 右栏条目 */}
+    <Box style={{ width: 900, height: 720, paddingLeft: 72, paddingRight: 64, paddingTop: 96, paddingBottom: 64, justifyContent: 'center' }}>
+
+      <Box style={{ flexDirection: 'row', alignItems: 'flex-start', paddingBottom: 28, borderBottom: '1px solid #E5E7EB' }}>
+        <Box style={{ width: 54, height: 54, background: '#E8EFF8', borderRadius: 4, justifyContent: 'center', alignItems: 'center', marginRight: 26 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E4FA8' }}>01</Text>
+        </Box>
+        <Box style={{ width: 640, flexDirection: 'column', gap: 10 }}>
+          <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>选题背景与研究现状</Text>
+          <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.65 }}>
+            从求职者、中小企业、平台三方的实际问题出发，梳理国外两条经典技术路线与国内两类研究，说明本课题为什么选一条"简单、可解释、能落地"的路。
+          </Text>
+        </Box>
+        <Text style={{ fontSize: 15, color: '#8B97A8', marginTop: 14 }}>P03 – P08</Text>
+      </Box>
+
+      <Box style={{ flexDirection: 'row', alignItems: 'flex-start', paddingTop: 28, paddingBottom: 28, borderBottom: '1px solid #E5E7EB' }}>
+        <Box style={{ width: 54, height: 54, background: '#E8EFF8', borderRadius: 4, justifyContent: 'center', alignItems: 'center', marginRight: 26 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E4FA8' }}>02</Text>
+        </Box>
+        <Box style={{ width: 640, flexDirection: 'column', gap: 10 }}>
+          <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>研究内容与实现方案</Text>
+          <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.65 }}>
+            三层架构与五个功能模块的划分，重点讲清推荐是怎么算的、效果用哪种方式说明、五个关键问题各自怎么解决。
+          </Text>
+        </Box>
+        <Text style={{ fontSize: 15, color: '#8B97A8', marginTop: 14 }}>P09 – P15</Text>
+      </Box>
+
+      <Box style={{ flexDirection: 'row', alignItems: 'flex-start', paddingTop: 28 }}>
+        <Box style={{ width: 54, height: 54, background: '#E8EFF8', borderRadius: 4, justifyContent: 'center', alignItems: 'center', marginRight: 26 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E4FA8' }}>03</Text>
+        </Box>
+        <Box style={{ width: 640, flexDirection: 'column', gap: 10 }}>
+          <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>进度安排与预期成果</Text>
+          <Text style={{ fontSize: 17, color: '#4A5568', lineHeight: 1.65 }}>
+            设计与开发、论文初稿、测试优化、定稿上交、答辩五个阶段的时间节点，以及最终提交的系统与论文。
+          </Text>
+        </Box>
+        <Text style={{ fontSize: 15, color: '#8B97A8', marginTop: 14 }}>P16 – P17</Text>
+      </Box>
+
+    </Box>
+
+  </Box>
+</Slide>

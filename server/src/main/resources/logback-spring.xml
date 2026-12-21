@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+scan：当此属性设置为true时，配置文件如果发生改变，将会被重新加载，默认值为true。
+scanPeriod：设置监测配置文件是否有修改的时间间隔，如果没有给出时间单位，默认单位是毫秒当scan为true时，此属性生效。默认的时间间隔为1分钟。
+debug：当此属性设置为true时，将打印出logback内部日志信息，实时查看logback运行状态。默认值为false。
+
+【本次修正】
+1. 原配置里 <logger name="org.springframework" level="debug" additivity="false"/> 只设了
+   additivity=false 却没有挂任何 appender-ref，导致 Spring 框架/Spring Boot 自身的全部日志
+   （Tomcat 监听端口、数据源初始化、框架级 WARN/ERROR）被静默丢弃 —— 排查问题时
+   "什么都看不到"的元凶。现改为 level=info 并继承 root 的 appender。
+2. 日志格式加入 %X{traceId}，与 TraceIdFilter 打通：一个请求产生的所有日志都带同一个链路 ID。
+3. 去掉文件格式里的 %line：获取行号要抓取调用栈（callerData），在高频日志下开销明显，
+   定位问题时用类名 + traceId 已经够用。
+-->
+<configuration scan="false" scanPeriod="60 seconds" debug="false">
+    <!-- 定义日志的根目录 -->
+    <property name="LOG_HOME" value="E:/毕业项目设计/java_job/server/logs" />
+    <!-- 定义日志文件名称 -->
+    <property name="appName" value="java-job"></property>
+
+    <!-- 控制台：带 traceId，便于开发期对照接口返回的 X-Trace-Id 排查 -->
+    <appender name="stdout" class="ch.qos.logback.core.ConsoleAppender">
+        <layout class="ch.qos.logback.classic.PatternLayout">
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-}] %logger{40} - %msg%n</pattern>
+        </layout>
+    </appender>
+
+    <!-- 滚动记录文件，先将日志记录到指定文件，当符合某个条件时，将日志记录到其他文件 -->
+    <appender name="appLogAppender" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_HOME}/${appName}.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_HOME}/${appName}-%d{yyyy-MM-dd}-%i.log</fileNamePattern>
+            <!-- 日志保留天数 -->
+            <MaxHistory>365</MaxHistory>
+            <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+                <maxFileSize>100MB</maxFileSize>
+            </timeBasedFileNamingAndTriggeringPolicy>
+        </rollingPolicy>
+        <layout class="ch.qos.logback.classic.PatternLayout">
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [ %thread ] - [ %-5level ] [ %X{traceId:-} ] [ %logger{50} ] - %msg%n</pattern>
+        </layout>
+    </appender>
+
+    <!--
+        logger 用于定义某个包/类的日志类型与级别
+        name：匹配的 logger 前缀，也就是包的前半部分
+        level：TRACE < DEBUG < INFO < WARN < ERROR
+        additivity：是否同时使用父 logger 的 appender 输出
+    -->
+
+    <!-- Spring 框架日志：保持 info 级别并继承 root，避免框架级异常被静默吞掉 -->
+    <logger name="org.springframework" level="info" />
+
+    <!--
+        项目自身的 SQL 打印：默认关闭（level=info 时 MyBatis 不会输出 SQL）。
+        调试时把 application.yml 里 logging.level.com.gk.study.mapper 改成 debug 即可，
+        不用改本文件、也不用重启后重新打包。
+    -->
+
+    <!-- root 兜底：没有专门配置的 logger 都走这里 -->
+    <root level="info">
+        <appender-ref ref="stdout" />
+        <appender-ref ref="appLogAppender" />
+    </root>
+</configuration>

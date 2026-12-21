@@ -1,0 +1,106 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'column', width: 1280, height: 720 }}>
+
+    <Box style={{ height: 64, background: '#0E3F8C', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 15, color: '#8FB6EA', letterSpacing: 2 }}>01</Text>
+        <Box style={{ width: 1, height: 16, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 15, color: '#DCE7F6', letterSpacing: 1 }}>选题背景与研究现状</Text>
+      </Box>
+      <Text style={{ fontSize: 13, color: '#8FB6EA', letterSpacing: 1 }}>研究现状 · 国内外</Text>
+    </Box>
+
+    <Box style={{ height: 76, paddingLeft: 40, paddingRight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ width: 5, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>国外两条路线，国内两条线，缺口在中间</Text>
+      </Box>
+      <Text style={{ fontSize: 15, color: '#8B97A8' }}>研究现状</Text>
+    </Box>
+
+    <Box style={{ height: 520, paddingLeft: 40, paddingRight: 40, flexDirection: 'column' }}>
+
+      <Box style={{ flexDirection: 'row', gap: 22, height: 440 }}>
+
+        <Box style={{ width: 578, height: 440, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6, padding: 20, flexDirection: 'column' }}>
+          <Text style={{ fontSize: 13, color: '#1E4FA8', letterSpacing: 3 }}>国 外</Text>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C', marginTop: 8 }}>两条经典路线，汇成混合推荐</Text>
+          <Box style={{ width: 40, height: 3, background: '#1E4FA8', marginTop: 10 }} />
+
+          <Box style={{ flexDirection: 'column', gap: 16, marginTop: 18 }}>
+            <Box style={{ flexDirection: 'column', gap: 2 }}>
+              <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C' }}>协同过滤</Text>
+              <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.6 }}>找兴趣相近的用户，或找相似的岗位</Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 2 }}>
+              <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C' }}>基于内容</Text>
+              <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.6 }}>给岗位打标签，按已关注的标签找相近岗位</Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 2 }}>
+              <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C' }}>混合推荐</Text>
+              <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.6 }}>两路结合，是本课题借鉴的思路；Wang 等用共同注意网络比较简历与岗位</Text>
+            </Box>
+            <Box style={{ flexDirection: 'column', gap: 2 }}>
+              <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C' }}>落地门槛</Text>
+              <Text style={{ fontSize: 14.5, color: '#4A5568', lineHeight: 1.6 }}>工业界先粗选一批候选再精排，依赖海量行为数据，学校环境不具备这个条件</Text>
+            </Box>
+          </Box>
+        </Box>
+
+        <Box style={{ width: 600, height: 440, background: '#FFFFFF', border: '1px solid #D6DCE5', borderRadius: 6, padding: 20, flexDirection: 'column' }}>
+          <Text style={{ fontSize: 13, color: '#1E4FA8', letterSpacing: 3 }}>国 内</Text>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#0E3F8C', marginTop: 8 }}>系统与算法两条线，都在推进</Text>
+          <Box style={{ width: 40, height: 3, background: '#1E4FA8', marginTop: 10 }} />
+
+          <Box style={{ flexDirection: 'column', gap: 16, marginTop: 18 }}>
+            <Box style={{ flexDirection: 'row', gap: 12 }}>
+              <Box style={{ width: 26, height: 26, background: '#0E3F8C', borderRadius: 3, justifyContent: 'center', alignItems: 'center', marginTop: 2 }}>
+                <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>01</Text>
+              </Box>
+              <Box style={{ width: 518, flexDirection: 'column', gap: 3 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C' }}>系统实现</Text>
+                <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.6 }}>招聘、岗位管理系统功能齐全、能直接运行，推荐部分多为分类、时间或浏览量排序。</Text>
+              </Box>
+            </Box>
+            <Box style={{ flexDirection: 'row', gap: 12 }}>
+              <Box style={{ width: 26, height: 26, background: '#0E3F8C', borderRadius: 3, justifyContent: 'center', alignItems: 'center', marginTop: 2 }}>
+                <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>02</Text>
+              </Box>
+              <Box style={{ width: 518, flexDirection: 'column', gap: 3 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C' }}>推荐方法</Text>
+                <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.6 }}>标签聚类结合协同过滤、粗糙集匹配、简历文本建模、动态画像，算法研究本身并不浅。</Text>
+              </Box>
+            </Box>
+            <Box style={{ flexDirection: 'row', gap: 12 }}>
+              <Box style={{ width: 26, height: 26, background: '#D9534F', borderRadius: 3, justifyContent: 'center', alignItems: 'center', marginTop: 2 }}>
+                <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>03</Text>
+              </Box>
+              <Box style={{ width: 518, flexDirection: 'column', gap: 3 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: '#0E3F8C' }}>共同短板</Text>
+                <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.6 }}>多依赖行为数据或离线数据集，解释成本高，少有嵌进完整的招聘流程。</Text>
+              </Box>
+            </Box>
+          </Box>
+
+          <Box style={{ marginTop: 'auto', background: '#F0F5FC', borderRadius: 4, padding: 12 }}>
+            <Text style={{ fontSize: 13, color: '#1E4FA8', lineHeight: 1.6 }}>高校就业信息网仍以通知发布与关键词检索为主，个性化推荐有现实需求。</Text>
+          </Box>
+        </Box>
+
+      </Box>
+
+      <Box style={{ height: 62, marginTop: 18, background: '#E8EFF8', borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, gap: 14 }}>
+        <Box style={{ width: 4, height: 30, background: '#1E4FA8' }} />
+        <Text style={{ fontSize: 18, color: '#0E3F8C', fontWeight: 'bold' }}>缺口：推荐结果能不能直接收藏、投递、沟通，两类研究都少有回答。</Text>
+      </Box>
+
+    </Box>
+
+    <Box style={{ height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Text style={{ fontSize: 13, color: '#8B97A8' }}>泉州信息工程学院 · 软件学院</Text>
+      <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>06 / 16</Text>
+    </Box>
+    <Box style={{ height: 20 }} />
+
+  </Box>
+</Slide>

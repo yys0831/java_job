@@ -1,0 +1,96 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'column', width: 1280, height: 720 }}>
+
+    <Box style={{ height: 64, background: '#0E3F8C', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 15, color: '#8FB6EA', letterSpacing: 2 }}>02</Text>
+        <Box style={{ width: 1, height: 16, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 15, color: '#DCE7F6', letterSpacing: 1 }}>研究内容与实现方案</Text>
+      </Box>
+      <Text style={{ fontSize: 13, color: '#8FB6EA', letterSpacing: 1 }}>效果说明方式</Text>
+    </Box>
+
+    <Box style={{ height: 76, paddingLeft: 40, paddingRight: 40, flexDirection: 'row', alignItems: 'center' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ width: 5, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>效果怎么说明：三种列表，同一批岗位</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ height: 520, paddingLeft: 40, paddingRight: 40, paddingTop: 4, flexDirection: 'column' }}>
+
+      <Box style={{ width: 1200, height: 340 }}>
+        <Table
+          style={{ width: '100%', height: '100%' }}
+          defaultTextStyle={{ fontSize: 16, textAlign: 'center', color: '#1A2230' }}
+          defaultCellStyle={{ border: { left: { width: 1, color: '#D6DCE5' }, right: { width: 1, color: '#D6DCE5' }, top: { width: 1, color: '#D6DCE5' }, bottom: { width: 1, color: '#D6DCE5' } } }}
+          cells={[
+            [
+              { text: '对比维度', textStyle: { bold: true, color: '#FFFFFF', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+              { text: '系统推荐列表', textStyle: { bold: true, color: '#FFFFFF', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+              { text: '按发布时间排序', textStyle: { bold: true, color: '#FFFFFF', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+              { text: '随机抽取', textStyle: { bold: true, color: '#FFFFFF', fontSize: 17 }, cellStyle: { background: { color: '#0E3F8C' } } },
+            ],
+            [
+              { text: '是否贴合期望职位', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '前几条以同类岗位为主', textStyle: { color: '#1E4FA8', bold: true } },
+              '只反映发布先后，与意向无关',
+              '没有规律，可能完全不相关',
+            ],
+            [
+              { text: '是否覆盖期望城市与薪资', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '计入排序，可优先看到', textStyle: { color: '#1E4FA8', bold: true } },
+              '不体现',
+              '不体现',
+            ],
+            [
+              { text: '是否与技能标签吻合', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '逐项对比标签，可说明吻合项', textStyle: { color: '#1E4FA8', bold: true } },
+              '不比较标签',
+              '不比较标签',
+            ],
+            [
+              { text: '能否说明推荐原因', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '每条附一句理由', textStyle: { color: '#1E4FA8', bold: true } },
+              '无',
+              '无',
+            ],
+            [
+              { text: '同一用户重复查看', textStyle: { bold: true }, cellStyle: { background: { color: '#F7F9FC' } } },
+              { text: '结果稳定，可复现', textStyle: { color: '#1E4FA8', bold: true } },
+              '稳定',
+              '每次不同',
+            ],
+          ]}
+        />
+      </Box>
+
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16 }}>
+        <Text style={{ fontSize: 15, color: '#8B97A8' }}>演示对象</Text>
+        <Box style={{ paddingLeft: 12, paddingRight: 12, paddingTop: 6, paddingBottom: 6, background: '#E8EFF8', borderRadius: 3 }}>
+          <Text style={{ fontSize: 15, color: '#0E3F8C' }}>有明确意向的用户</Text>
+        </Box>
+        <Box style={{ paddingLeft: 12, paddingRight: 12, paddingTop: 6, paddingBottom: 6, background: '#E8EFF8', borderRadius: 3 }}>
+          <Text style={{ fontSize: 15, color: '#0E3F8C' }}>行为记录较多的用户</Text>
+        </Box>
+        <Box style={{ paddingLeft: 12, paddingRight: 12, paddingTop: 6, paddingBottom: 6, background: '#E8EFF8', borderRadius: 3 }}>
+          <Text style={{ fontSize: 15, color: '#0E3F8C' }}>刚注册、没有任何记录的用户</Text>
+        </Box>
+      </Box>
+
+      <Box style={{ height: 74, marginTop: 16, background: '#0E3F8C', borderRadius: 4, flexDirection: 'row', alignItems: 'center', paddingLeft: 22, paddingRight: 22, gap: 14 }}>
+        <Text style={{ fontSize: 14, color: '#8FB6EA', letterSpacing: 1 }}>结论</Text>
+        <Box style={{ width: 1, height: 22, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 17, color: '#FFFFFF', lineHeight: 1.5 }}>同一批岗位、同一位用户在三种列表下各看前几条：推荐列表更贴近期望职位、城市与标签，且每条都能说明理由。</Text>
+      </Box>
+
+    </Box>
+
+    <Box style={{ height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Text style={{ fontSize: 13, color: '#8B97A8' }}>泉州信息工程学院 · 软件学院</Text>
+      <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>13 / 18</Text>
+    </Box>
+    <Box style={{ height: 20 }} />
+
+  </Box>
+</Slide>

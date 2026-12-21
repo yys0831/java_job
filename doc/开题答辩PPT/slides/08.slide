@@ -1,0 +1,94 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'column', width: 1280, height: 720 }}>
+
+    <Box style={{ height: 64, background: '#0E3F8C', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 15, color: '#8FB6EA', letterSpacing: 2 }}>01</Text>
+        <Box style={{ width: 1, height: 16, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 15, color: '#DCE7F6', letterSpacing: 1 }}>选题背景与研究现状</Text>
+      </Box>
+      <Text style={{ fontSize: 13, color: '#8FB6EA', letterSpacing: 1 }}>文献述评与研究定位</Text>
+    </Box>
+
+    <Box style={{ height: 76, paddingLeft: 40, paddingRight: 40, flexDirection: 'row', alignItems: 'center' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ width: 5, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>不追求算法改进，取一条折中的技术路线</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ height: 520, paddingLeft: 40, paddingRight: 40, paddingTop: 2, flexDirection: 'row', gap: 24 }}>
+
+      {/* 左 65% 定位图 */}
+      <Box style={{ width: 760, height: 512, background: '#F7F9FC', border: '1px solid #D6DCE5', borderRadius: 6, padding: 16, flexDirection: 'column' }}>
+        <Text style={{ fontSize: 16, color: '#4A5568', paddingLeft: 8 }}>现有研究在"推荐深度 × 系统完整度"上的分布</Text>
+        <svg width={728} height={456} viewBox='0 0 728 456'>
+          <line x1='70' y1='390' x2='706' y2='390' stroke='#D6DCE5' strokeWidth='1.6' />
+          <line x1='70' y1='30' x2='70' y2='390' stroke='#D6DCE5' strokeWidth='1.6' />
+          <polygon points='706,390 696,385 696,395' fill='#D6DCE5' />
+          <polygon points='70,30 65,40 75,40' fill='#D6DCE5' />
+          <text x='700' y='414' fontSize='14' fill='#8B97A8' textAnchor='end' fontFamily='Microsoft YaHei'>系统完整度</text>
+          <text x='56' y='34' fontSize='14' fill='#8B97A8' textAnchor='end' fontFamily='Microsoft YaHei'>推荐深度</text>
+
+          <line x1='70' y1='210' x2='706' y2='210' stroke='#E5E7EB' strokeWidth='1' strokeDasharray='6 6' />
+          <line x1='390' y1='30' x2='390' y2='390' stroke='#E5E7EB' strokeWidth='1' strokeDasharray='6 6' />
+
+          <ellipse cx='230' cy='120' rx='108' ry='58' fill='#E8EFF8' stroke='#3D7BD9' strokeWidth='1.2' strokeDasharray='5 4' />
+          <text x='230' y='104' fontSize='17' fontWeight='bold' fill='#1E4FA8' textAnchor='middle' fontFamily='Microsoft YaHei'>算法路线研究</text>
+          <text x='230' y='130' fontSize='14' fill='#4A5568' textAnchor='middle' fontFamily='Microsoft YaHei'>匹配准，但依赖大数据集</text>
+          <text x='230' y='150' fontSize='14' fill='#4A5568' textAnchor='middle' fontFamily='Microsoft YaHei'>与复杂模型</text>
+
+          <ellipse cx='570' cy='312' rx='112' ry='58' fill='#F0F5FC' stroke='#3D7BD9' strokeWidth='1.2' strokeDasharray='5 4' />
+          <text x='570' y='300' fontSize='17' fontWeight='bold' fill='#1E4FA8' textAnchor='middle' fontFamily='Microsoft YaHei'>系统实现类研究</text>
+          <text x='570' y='326' fontSize='14' fill='#4A5568' textAnchor='middle' fontFamily='Microsoft YaHei'>功能齐全，推荐多为</text>
+          <text x='570' y='346' fontSize='14' fill='#4A5568' textAnchor='middle' fontFamily='Microsoft YaHei'>按时间或浏览量排序</text>
+
+          <circle cx='400' cy='210' r='26' fill='none' stroke='#1E4FA8' strokeWidth='1.2' opacity='0.45' />
+          <circle cx='400' cy='210' r='13' fill='#0E3F8C' />
+          <line x1='414' y1='210' x2='432' y2='210' stroke='#1E4FA8' strokeWidth='1.4' />
+          <rect x='432' y='190' width='198' height='40' rx='4' fill='#0E3F8C' />
+          <text x='531' y='216' fontSize='17' fontWeight='bold' fill='#FFFFFF' textAnchor='middle' fontFamily='Microsoft YaHei'>本课题：折中位置</text>
+
+          <text x='300' y='262' fontSize='14' fill='#1E4FA8' fontFamily='Microsoft YaHei'>规则简单、可解释、能跑通完整流程</text>
+        </svg>
+      </Box>
+
+      {/* 右 35% 三个重点 */}
+      <Box style={{ width: 392, height: 512, flexDirection: 'column', gap: 20 }}>
+
+        <Box style={{ height: 140, border: '1px solid #D6DCE5', borderRadius: 6, padding: 16, flexDirection: 'column', gap: 6 }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#3D7BD9' }}>1</Text>
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C' }}>一条讲得清的规则</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.65 }}>以岗位标签、浏览与投递记录、热门程度组合成排序规则，不做算法改进。</Text>
+        </Box>
+
+        <Box style={{ height: 140, border: '1px solid #D6DCE5', borderRadius: 6, padding: 16, flexDirection: 'column', gap: 6 }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#3D7BD9' }}>2</Text>
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C' }}>嵌进完整求职流程</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.65 }}>推荐结果可直接收藏、投递与发起沟通，而非仅提供一个列表。</Text>
+        </Box>
+
+        <Box style={{ height: 140, border: '1px solid #D6DCE5', borderRadius: 6, padding: 16, flexDirection: 'column', gap: 6 }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#3D7BD9' }}>3</Text>
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C' }}>同时处理工程细节</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.65 }}>简历查看权限、聊天身份校验、投递与会话数据一致性，文献少有讨论但必须实现。</Text>
+        </Box>
+
+      </Box>
+
+    </Box>
+
+    <Box style={{ height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Text style={{ fontSize: 13, color: '#8B97A8' }}>泉州信息工程学院 · 软件学院</Text>
+      <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>08 / 18</Text>
+    </Box>
+    <Box style={{ height: 20 }} />
+
+  </Box>
+</Slide>

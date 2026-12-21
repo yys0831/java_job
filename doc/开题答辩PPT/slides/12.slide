@@ -1,0 +1,104 @@
+<Slide style={{ padding: 0, background: '#FFFFFF', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ flexDirection: 'column', width: 1280, height: 720 }}>
+
+    <Box style={{ height: 64, background: '#0E3F8C', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={{ fontSize: 15, color: '#8FB6EA', letterSpacing: 2 }}>02</Text>
+        <Box style={{ width: 1, height: 16, background: '#3D7BD9' }} />
+        <Text style={{ fontSize: 15, color: '#DCE7F6', letterSpacing: 1 }}>研究内容与实现方案</Text>
+      </Box>
+      <Text style={{ fontSize: 13, color: '#8FB6EA', letterSpacing: 1 }}>推荐机制</Text>
+    </Box>
+
+    <Box style={{ height: 76, paddingLeft: 40, paddingRight: 40, flexDirection: 'row', alignItems: 'center' }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Box style={{ width: 5, height: 32, background: '#1E4FA8', borderRadius: 2 }} />
+        <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#0E3F8C', letterSpacing: 1 }}>推荐不是黑盒：三路打分，再加一句理由</Text>
+      </Box>
+    </Box>
+
+    <Box style={{ height: 520, paddingLeft: 40, paddingRight: 40, paddingTop: 0, flexDirection: 'column' }}>
+
+      <svg width={1200} height={332} viewBox='0 0 1200 332'>
+        <rect x='4' y='88' width='196' height='156' rx='5' fill='#F7F9FC' stroke='#D6DCE5' />
+        <text x='22' y='116' fontSize='17' fontWeight='bold' fill='#0E3F8C' fontFamily='Microsoft YaHei'>输入</text>
+        <text x='22' y='146' fontSize='14' fill='#4A5568' fontFamily='Microsoft YaHei'>期望职位 / 城市 / 薪资</text>
+        <text x='22' y='172' fontSize='14' fill='#4A5568' fontFamily='Microsoft YaHei'>技能标签</text>
+        <text x='22' y='198' fontSize='14' fill='#4A5568' fontFamily='Microsoft YaHei'>浏览 / 收藏 / 投递记录</text>
+        <line x1='22' y1='212' x2='182' y2='212' stroke='#E5E7EB' />
+        <text x='22' y='232' fontSize='13' fill='#8B97A8' fontFamily='Microsoft YaHei'>每条岗位也带标签与类别</text>
+
+        <path d='M200 166 C250 166 250 52 300 52' fill='none' stroke='#3D7BD9' strokeWidth='1.8' />
+        <path d='M200 166 L300 166' fill='none' stroke='#3D7BD9' strokeWidth='1.8' />
+        <path d='M200 166 C250 166 250 280 300 280' fill='none' stroke='#3D7BD9' strokeWidth='1.8' />
+        <polygon points='300,52 289,47 289,57' fill='#3D7BD9' />
+        <polygon points='300,166 289,161 289,171' fill='#3D7BD9' />
+        <polygon points='300,280 289,275 289,285' fill='#3D7BD9' />
+
+        <rect x='302' y='12' width='336' height='80' rx='4' fill='#FFFFFF' stroke='#3D7BD9' strokeWidth='1.3' />
+        <text x='320' y='40' fontSize='16' fontWeight='bold' fill='#1E4FA8' fontFamily='Microsoft YaHei'>① 标签重合度</text>
+        <text x='320' y='66' fontSize='14' fill='#4A5568' fontFamily='Microsoft YaHei'>岗位标签与求职意向逐项对比，算重合程度</text>
+
+        <rect x='302' y='126' width='336' height='80' rx='4' fill='#FFFFFF' stroke='#3D7BD9' strokeWidth='1.3' />
+        <text x='320' y='154' fontSize='16' fontWeight='bold' fill='#1E4FA8' fontFamily='Microsoft YaHei'>② 行为相似度</text>
+        <text x='320' y='180' fontSize='14' fill='#4A5568' fontFamily='Microsoft YaHei'>候选岗位与看过、投过的岗位是否相似</text>
+
+        <rect x='302' y='240' width='336' height='80' rx='4' fill='#FFFFFF' stroke='#3D7BD9' strokeWidth='1.3' />
+        <text x='320' y='268' fontSize='16' fontWeight='bold' fill='#1E4FA8' fontFamily='Microsoft YaHei'>③ 岗位热度</text>
+        <text x='320' y='294' fontSize='14' fill='#4A5568' fontFamily='Microsoft YaHei'>浏览量、投递量的相对高低，兜住没有偏好的人</text>
+
+        <path d='M638 52 C680 52 680 166 716 166' fill='none' stroke='#3D7BD9' strokeWidth='1.8' />
+        <path d='M638 166 L716 166' fill='none' stroke='#3D7BD9' strokeWidth='1.8' />
+        <path d='M638 280 C680 280 680 166 716 166' fill='none' stroke='#3D7BD9' strokeWidth='1.8' />
+        <polygon points='716,166 705,161 705,171' fill='#3D7BD9' />
+
+        <rect x='718' y='106' width='196' height='120' rx='4' fill='#0E3F8C' />
+        <text x='816' y='142' fontSize='17' fontWeight='bold' fill='#FFFFFF' textAnchor='middle' fontFamily='Microsoft YaHei'>三部分按比例相加</text>
+        <text x='816' y='172' fontSize='14' fill='#8FB6EA' textAnchor='middle' fontFamily='Microsoft YaHei'>合并成一个总得分</text>
+        <text x='816' y='198' fontSize='14' fill='#8FB6EA' textAnchor='middle' fontFamily='Microsoft YaHei'>按得分从高到低排序</text>
+
+        <line x1='914' y1='166' x2='948' y2='166' stroke='#3D7BD9' strokeWidth='2' />
+        <polygon points='956,166 946,161 946,171' fill='#3D7BD9' />
+
+        <rect x='958' y='106' width='236' height='120' rx='4' fill='#E8EFF8' stroke='#3D7BD9' strokeWidth='1.3' />
+        <text x='1076' y='140' fontSize='17' fontWeight='bold' fill='#0E3F8C' textAnchor='middle' fontFamily='Microsoft YaHei'>首页"为你推荐"</text>
+        <text x='1076' y='168' fontSize='14' fill='#4A5568' textAnchor='middle' fontFamily='Microsoft YaHei'>取排在前面的一批岗位</text>
+        <text x='1076' y='196' fontSize='14' fill='#D9534F' textAnchor='middle' fontFamily='Microsoft YaHei'>每条附一句推荐理由</text>
+      </svg>
+
+      <Box style={{ flexDirection: 'row', gap: 20, height: 152, marginTop: 14 }}>
+
+        <Box style={{ width: 590, height: 152, border: '1px solid #D6DCE5', borderRadius: 6, padding: 18, flexDirection: 'column', gap: 8, background: '#FFFFFF' }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <FAIcon name='user-plus' style={{ fill: '#1E4FA8', width: 18, height: 18 }} />
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C' }}>冷启动：新用户不能空场</Text>
+          </Box>
+          <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.7 }}>
+            注册时引导选择感兴趣的求职方向，结合简历里填的期望职位与技能标签生成初始推荐；完全没有信息的用户，直接按热门程度展示，保证首页有内容。
+          </Text>
+        </Box>
+
+        <Box style={{ width: 590, height: 152, border: '1px solid #D6DCE5', borderRadius: 6, padding: 18, flexDirection: 'column', gap: 8, background: '#FFFFFF' }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <FAIcon name='comment' style={{ fill: '#1E4FA8', width: 18, height: 18 }} />
+            <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#0E3F8C' }}>理由由得分最高的维度生成</Text>
+          </Box>
+          <Box style={{ flexDirection: 'column', gap: 4 }}>
+            <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.6 }}>· 标签维度："与你关注的 Java、MySQL 标签匹配"</Text>
+            <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.6 }}>· 行为维度："与你投递过的后端开发岗位相似"</Text>
+            <Text style={{ fontSize: 15, color: '#4A5568', lineHeight: 1.6 }}>· 热度维度："近期浏览量较高的岗位"</Text>
+          </Box>
+        </Box>
+
+      </Box>
+
+    </Box>
+
+    <Box style={{ height: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 40, paddingRight: 40 }}>
+      <Text style={{ fontSize: 13, color: '#8B97A8' }}>泉州信息工程学院 · 软件学院</Text>
+      <Text style={{ fontSize: 14, color: '#0E3F8C', fontWeight: 'bold' }}>12 / 18</Text>
+    </Box>
+    <Box style={{ height: 20 }} />
+
+  </Box>
+</Slide>

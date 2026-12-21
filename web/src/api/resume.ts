@@ -1,0 +1,70 @@
+// 权限问题后期增加
+import { get, post } from '/@/utils/http/axios';
+import { BASE_URL, USER_TOKEN, ADMIN_USER_TOKEN } from '/@/store/constants';
+import { UserState } from '/@/store/modules/user/types';
+// import axios from 'axios';
+enum URL {
+    list = '/api/resume/list',
+    detail = '/api/resume/detail',
+    view = '/api/resume/view',
+    download = '/api/resume/download',
+    create = '/api/resume/create',
+    update = '/api/resume/update',
+    delete = '/api/resume/delete',
+}
+
+const detailApi = async (params: any) => get<any>({ url: URL.detail, params: params, data: {}, headers: {} });
+// HR 查看投递者在线简历（后端会校验"这份简历是否投递到我发布的岗位"）
+const viewApi = async (params: any) => get<any>({ url: URL.view, params: params, data: {}, headers: {} });
+
+/**
+ * 使用登录凭证下载简历附件。附件接口返回文件流，不能走统一的 JSON 响应拦截器，
+ * 所以这里用 fetch 单独处理，并把后端返回的业务错误转换成可提示的对象。
+ */
+const downloadAttachmentApi = async (resumeId: string | number) => {
+    const query = encodeURIComponent(String(resumeId || ''));
+    const response = await fetch(`${BASE_URL}${URL.download}?resumeId=${query}`, {
+        method: 'GET',
+        headers: {
+            TOKEN: localStorage.getItem(USER_TOKEN) || '',
+            ADMINTOKEN: localStorage.getItem(ADMIN_USER_TOKEN) || '',
+        },
+    });
+    const contentType = response.headers.get('content-type') || '';
+    if (!response.ok || contentType.toLowerCase().includes('application/json')) {
+        let body: any = null;
+        try {
+            body = await response.json();
+        } catch (e) {
+            // 非 JSON 错误响应保持下面的通用提示。
+        }
+        throw body || { msg: '简历附件下载失败' };
+    }
+    return {
+        blob: await response.blob(),
+        fileName: getFileName(response.headers.get('content-disposition')),
+    };
+};
+
+const getFileName = (contentDisposition: string | null) => {
+    if (!contentDisposition) {
+        return 'resume-attachment';
+    }
+    const encoded = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i);
+    if (encoded && encoded[1]) {
+        return decodeURIComponent(encoded[1].replace(/["']/g, ''));
+    }
+    const normal = contentDisposition.match(/filename="?([^";]+)"?/i);
+    return normal && normal[1] ? normal[1] : 'resume-attachment';
+};
+
+const listApi = async (params: any) => get<any>({ url: URL.list, params: params, data: {}, headers: {} });
+const createApi = async (data: any) =>
+    // FormData 的 Content-Type 必须让浏览器/axios 自动生成，里面要包含 boundary。
+    // 手动写死 multipart/form-data 会导致 Spring 收不到 rawFile 文件字段。
+    post<any>({ url: URL.create, params: {}, data: data, headers: {} });
+const updateApi = async (data: any) =>
+    post<any>({ url: URL.update, params: {}, data: data, headers: {} });
+const deleteApi = async (params: any) => post<any>({ url: URL.delete, params: params, headers: {} });
+
+export { listApi, createApi, updateApi, deleteApi , detailApi, viewApi, downloadAttachmentApi };
