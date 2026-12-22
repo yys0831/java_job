@@ -25,6 +25,11 @@ router.beforeEach(async (to, from, next) => {
   // __logger.setLevel('debug') 即可打开）。
   log.debug('路由 %s → %s（from=%s to=%s）', from.path, to.path, from.name, to.name)
 
+  if (to.matched.length === 0) {
+    next({ path: '/' })
+    return
+  }
+
   /** 后台路由 **/
   if (to.path.startsWith('/admin')) {
     if (localStorage.getItem(ADMIN_USER_TOKEN)) {
