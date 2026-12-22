@@ -98,43 +98,45 @@
         </div>
 
         <!-- ==================== 经历段落 ==================== -->
-        <div class="group-title" v-for="group in sectionGroups" :key="group.type">
-          <span>{{group.label}}</span>
-          <button class="add-btn" @click="addSection(group.type)">+ 添加{{group.label}}</button>
-        </div>
-        <div class="section-list" v-for="group in sectionGroups" :key="'list-' + group.type">
-          <div class="section-empty" v-if="listByType(group.type).length <= 0">
-            还没有{{group.label}}，点上面的按钮添加
+        <div class="section-group" v-for="group in sectionGroups" :key="group.type">
+          <div class="group-title">
+            <span>{{group.label}}</span>
+            <button class="add-btn" type="button" @click="addSection(group.type)">+ 添加{{group.label}}</button>
           </div>
-          <div class="section-card" v-for="section in listByType(group.type)" :key="section._key">
-            <div class="row">
-              <div class="field">
-                <div class="field-label">{{group.titleLabel}}</div>
-                <input type="text" v-model="section.title" :placeholder="group.titlePlaceholder" maxlength="128">
-              </div>
-              <div class="field">
-                <div class="field-label">{{group.subtitleLabel}}</div>
-                <input type="text" v-model="section.subtitle" :placeholder="group.subtitlePlaceholder" maxlength="128">
-              </div>
+          <div class="section-list">
+            <div class="section-empty" v-if="listByType(group.type).length <= 0">
+              还没有{{group.label}}，点上面的按钮添加
             </div>
-            <div class="row">
-              <div class="field">
-                <div class="field-label">开始时间</div>
-                <input type="text" v-model="section.startDate" placeholder="如：2024-07" maxlength="32">
+            <div class="section-card" v-for="section in listByType(group.type)" :key="section._key">
+              <div class="row">
+                <div class="field">
+                  <div class="field-label">{{group.titleLabel}}</div>
+                  <input type="text" v-model="section.title" :placeholder="group.titlePlaceholder" maxlength="128">
+                </div>
+                <div class="field">
+                  <div class="field-label">{{group.subtitleLabel}}</div>
+                  <input type="text" v-model="section.subtitle" :placeholder="group.subtitlePlaceholder" maxlength="128">
+                </div>
               </div>
-              <div class="field">
-                <div class="field-label">结束时间</div>
-                <input type="text" v-model="section.endDate" placeholder="留空表示至今" maxlength="32">
+              <div class="row">
+                <div class="field">
+                  <div class="field-label">开始时间</div>
+                  <input type="text" v-model="section.startDate" placeholder="如：2024-07" maxlength="32">
+                </div>
+                <div class="field">
+                  <div class="field-label">结束时间</div>
+                  <input type="text" v-model="section.endDate" placeholder="留空表示至今" maxlength="32">
+                </div>
+                <div class="field-btn">
+                  <span class="del-btn" @click="removeSection(section._key)">删除</span>
+                </div>
               </div>
-              <div class="field-btn">
-                <span class="del-btn" @click="removeSection(section._key)">删除</span>
-              </div>
-            </div>
-            <div class="row">
-              <div class="field">
-                <div class="field-label">描述</div>
-                <textarea v-model="section.description" maxlength="1000"
-                          placeholder="职责与成果，建议用数字量化，如：接口响应时间从 800ms 降到 120ms"></textarea>
+              <div class="row">
+                <div class="field">
+                  <div class="field-label">描述</div>
+                  <textarea v-model="section.description" maxlength="1000"
+                            placeholder="职责与成果，建议用数字量化，如：接口响应时间从 800ms 降到 120ms"></textarea>
+                </div>
               </div>
             </div>
           </div>
@@ -467,6 +469,9 @@ input, textarea {
     border-bottom: 1px solid #cedce4;
 
     .add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       height: 26px;
       padding: 0 12px;
       border: 1px solid #4684e2;
@@ -474,6 +479,8 @@ input, textarea {
       background: #fff;
       color: #4684e2;
       font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
       cursor: pointer;
       outline: none;
 
@@ -487,6 +494,7 @@ input, textarea {
     padding: 12px 0;
     color: #a1adc5;
     font-size: 13px;
+    line-height: 20px;
   }
 
   .section-card {
