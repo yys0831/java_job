@@ -100,7 +100,12 @@ const getUserInfo =()=> {
   detailApi({userId: userId}).then(res => {
     tData.form = res.data
     if (tData.form.avatar) {
+      window.dispatchEvent(new CustomEvent('user-avatar-updated', {
+        detail: {avatar: tData.form.avatar},
+      }))
       tData.form.avatar = BASE_URL + '/api/staticfiles/avatar/' + tData.form.avatar
+    } else {
+      window.dispatchEvent(new CustomEvent('user-avatar-updated', {detail: {avatar: ''}}))
     }
     loading.value = false
   }).catch(err => {

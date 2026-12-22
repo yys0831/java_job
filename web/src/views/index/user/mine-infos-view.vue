@@ -1,7 +1,7 @@
 <template>
   <div class="mine-infos-view">
     <div class="info-box flex-view">
-      <img :src="AvatarImg" class="avatar-img">
+      <img :src="avatarUrl" class="avatar-img" @error="handleAvatarLoadError">
       <div class="name-box">
         <h2 class="nick">{{ userStore.user_name }}</h2>
         <div class="age">
@@ -104,6 +104,9 @@ import MessageIconImage from '/@/assets/images/setting-msg-icon.svg'
 
 import {userCollectListApi} from '/@/api/thingCollect'
 import {userWishListApi} from '/@/api/thingWish'
+import {detailApi as userDetailApi} from '/@/api/user'
+import {detailApi as resumeDetailApi} from '/@/api/resume'
+import {BASE_URL, USER_ID} from '/@/store/constants'
 import {useUserStore} from '/@/store';
 const userStore = useUserStore();
 const router = useRouter();
@@ -111,11 +114,64 @@ const router = useRouter();
 
 let collectCount = ref(0)
 let wishCount = ref(0)
+const avatarUrl = ref(AvatarImg)
 
 onMounted(()=>{
   getCollectThingList()
   getWishThingList()
+  loadAvatar()
+  window.addEventListener('user-avatar-updated', handleUserAvatarUpdated)
+  window.addEventListener('resume-avatar-updated', handleResumeAvatarUpdated)
 })
+onBeforeUnmount(() => {
+  window.removeEventListener('user-avatar-updated', handleUserAvatarUpdated)
+  window.removeEventListener('resume-avatar-updated', handleResumeAvatarUpdated)
+})
+
+let avatarLoadVersion = 0
+const loadAvatar = async () => {
+  const currentLoad = ++avatarLoadVersion
+  const userId = userStore.user_id || localStorage.getItem(USER_ID)
+  if (!userId) return
+  try {
+    const resume = await resumeDetailApi({userId})
+    if (currentLoad !== avatarLoadVersion) return
+    if (resume.data && resume.data.cover) {
+      avatarUrl.value = BASE_URL + '/api/staticfiles/resume-cover/' + resume.data.cover
+      return
+    }
+  } catch (err) {
+    // A missing resume is normal; use the account avatar below.
+  }
+  try {
+    const user = await userDetailApi({userId})
+    if (currentLoad !== avatarLoadVersion) return
+    avatarUrl.value = user.data && user.data.avatar
+      ? BASE_URL + '/api/staticfiles/avatar/' + user.data.avatar
+      : AvatarImg
+  } catch (err) {
+    avatarUrl.value = AvatarImg
+  }
+}
+
+const handleUserAvatarUpdated = (event) => {
+  // Resume photo is the profile-card avatar when available; otherwise use account photo.
+  loadAvatar()
+}
+
+const handleResumeAvatarUpdated = (event) => {
+  const cover = event && event.detail && event.detail.cover
+  if (cover) {
+    avatarLoadVersion++
+    avatarUrl.value = BASE_URL + '/api/staticfiles/resume-cover/' + cover
+  } else {
+    loadAvatar()
+  }
+}
+
+const handleAvatarLoadError = () => {
+  avatarUrl.value = AvatarImg
+}
 
 const clickMenu =(name)=> {
   router.push({name: name})

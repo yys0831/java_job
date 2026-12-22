@@ -56,7 +56,8 @@
         <template v-if="userStore.user_token">
           <a-dropdown placement="bottomRight">
             <div class="user-entry">
-              <div class="self-avatar">{{ avatarText }}</div>
+              <img v-if="avatarUrl" :src="avatarUrl" class="self-avatar-image" alt="用户头像" @error="clearAvatar">
+              <div v-else class="self-avatar">{{ avatarText }}</div>
               <span class="nickname">{{ userStore.user_name }}</span>
             </div>
             <template #overlay>
@@ -119,8 +120,10 @@ import {createLogger} from '/@/utils/logger';
 const log = createLogger('index:components:header');
 
 import {listApi} from '/@/api/notice'
+import {detailApi as resumeDetailApi} from '/@/api/resume'
+import {detailApi as userDetailApi} from '/@/api/user'
 import {useChatStore, useUserStore} from "/@/store";
-import {USER_TOKEN} from '/@/store/constants';
+import {BASE_URL, USER_ID, USER_TOKEN} from '/@/store/constants';
 import SearchIcon from '/@/assets/images/search-icon.svg';
 import MessageIcon from '/@/assets/images/message-icon.svg';
 
@@ -130,6 +133,7 @@ const userStore = useUserStore();
 const chatStore = useChatStore();
 
 const keywordRef = ref()
+const avatarUrl = ref('')
 
 let loading = ref(false)
 let msgVisible = ref(false)
@@ -150,7 +154,62 @@ const avatarText = computed(() => {
 onMounted(() => {
   chatStore.ensureConnected()
   chatStore.refreshUnread()
+  loadUserAvatar()
+  window.addEventListener('user-avatar-updated', handleUserAvatarUpdated)
+  window.addEventListener('resume-avatar-updated', handleResumeAvatarUpdated)
 })
+
+onBeforeUnmount(() => {
+  window.removeEventListener('user-avatar-updated', handleUserAvatarUpdated)
+  window.removeEventListener('resume-avatar-updated', handleResumeAvatarUpdated)
+})
+
+let avatarLoadVersion = 0
+const loadUserAvatar = async () => {
+  const currentLoad = ++avatarLoadVersion
+  const userId = userStore.user_id || localStorage.getItem(USER_ID)
+  if (!userId) {
+    avatarUrl.value = ''
+    return
+  }
+  try {
+    const resume = await resumeDetailApi({userId})
+    if (currentLoad !== avatarLoadVersion) return
+    if (resume.data && resume.data.cover) {
+      avatarUrl.value = `${BASE_URL}/api/staticfiles/resume-cover/${resume.data.cover}`
+      return
+    }
+  } catch (err) {
+    // A missing resume is normal; fall back to the account avatar below.
+  }
+  try {
+    const user = await userDetailApi({userId})
+    if (currentLoad !== avatarLoadVersion) return
+    const avatar = user.data && user.data.avatar
+    avatarUrl.value = avatar ? `${BASE_URL}/api/staticfiles/avatar/${avatar}` : ''
+  } catch (err) {
+    avatarUrl.value = ''
+  }
+}
+
+const handleUserAvatarUpdated = (event) => {
+  // Prefer the resume photo where set, then fall back to the account photo.
+  loadUserAvatar()
+}
+
+const handleResumeAvatarUpdated = (event) => {
+  const cover = event && event.detail && event.detail.cover
+  if (cover) {
+    avatarLoadVersion++
+    avatarUrl.value = `${BASE_URL}/api/staticfiles/resume-cover/${cover}`
+  } else {
+    loadUserAvatar()
+  }
+}
+
+const clearAvatar = () => {
+  avatarUrl.value = ''
+}
 
 /** 进入聊天页；未登录先去登录（与「我的收藏」等入口的处理保持一致） */
 const goChat = () => {
@@ -457,6 +516,13 @@ const onClose = () => {
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .self-avatar-image {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
   }
 
   .nickname {
