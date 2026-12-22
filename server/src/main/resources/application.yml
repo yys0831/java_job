@@ -38,7 +38,7 @@ spring:
   servlet:
     multipart:
       max-file-size: 50MB
-      max-request-size: 100MB
+      max-request-size: 160MB
   # ---------------- springfox/knife4j 兼容 ----------------
   mvc:
     pathmatch:

@@ -49,6 +49,9 @@ public interface ChatService {
      */
     Message send(String fromUserId, String conversationId, String content);
 
+    /** Send a private snapshot of one attachment from the current job seeker's resume. */
+    Message shareResumeAttachment(String fromUserId, String conversationId, String resumeId, String attachmentId);
+
     /**
      * 把会话里"发给我"的消息标记为已读，并把我在该会话的未读数清零。
      *

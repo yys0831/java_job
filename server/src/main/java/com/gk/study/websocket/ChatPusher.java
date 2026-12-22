@@ -50,7 +50,22 @@ public class ChatPusher {
         Map<String, Object> payload = new HashMap<>(4);
         payload.put("type", "message");
         payload.put("conversationId", msg.getConversationId());
-        payload.put("data", msg);
+        // Broadcast only client-facing fields. In particular, never send the private
+        // copied filename used by the protected resume download endpoint.
+        Map<String, Object> data = new HashMap<>(12);
+        data.put("id", msg.getId());
+        data.put("conversationId", msg.getConversationId());
+        data.put("fromUserId", msg.getFromUserId());
+        data.put("toUserId", msg.getToUserId());
+        data.put("content", msg.getContent());
+        data.put("messageType", msg.getMessageType());
+        data.put("resumeId", msg.getResumeId());
+        data.put("attachmentId", msg.getAttachmentId());
+        data.put("attachmentName", msg.getAttachmentName());
+        data.put("isRead", msg.getIsRead());
+        data.put("createTime", msg.getCreateTime());
+        data.put("fromName", msg.getFromName());
+        payload.put("data", data);
         String text = GSON.toJson(payload);
 
         registry.sendToUser(msg.getFromUserId(), text);

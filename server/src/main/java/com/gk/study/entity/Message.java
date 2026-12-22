@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -35,6 +36,26 @@ public class Message implements Serializable {
 
     @TableField
     public String content;
+
+    /** text or resume_attachment */
+    @TableField
+    public String messageType;
+
+    /** Resume and attachment identifiers are present only on resume share messages. */
+    @TableField
+    public String resumeId;
+
+    @TableField
+    public String attachmentId;
+
+    /** User-facing uploaded filename (not the generated server filename). */
+    @TableField
+    public String attachmentName;
+
+    /** Private copied filename used to preserve the file that was actually sent. */
+    @JsonIgnore
+    @TableField
+    public String attachmentStoredName;
 
     /** '0' 未读 / '1' 已读 */
     @TableField

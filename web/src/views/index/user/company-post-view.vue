@@ -29,7 +29,6 @@
             <span class="num">{{item.name}}</span>
             <span class="open" @click="handleChat(item)">联系求职者</span>
             <span class="open" @click="handleResume(item)">在线简历</span>
-            <span class="open" v-if="item.raw" @click="handleRaw(item)">附件</span>
             <span class="text">投递时间</span>
             <span class="money">{{item.createTime}}</span>
           </div>
@@ -52,7 +51,7 @@ import {listCompanyPostApi} from '/@/api/post'
 import {listUserCompanyApi} from '/@/api/company'
 import {useChatStore, useUserStore} from "/@/store";
 import {getFormatTime} from "/@/utils";
-import {downloadAttachmentApi} from '/@/api/resume';
+import {viewApi} from '/@/api/resume';
 import ResumePreview from './resume-preview.vue'
 import {createLogger} from '/@/utils/logger';
 
@@ -123,35 +122,6 @@ const handleResume = (item) => {
   log.info('查看在线简历 resumeId=%s 投递人=%s', item.resumeId, item.name)
   previewResumeId.value = item.resumeId
   previewOpen.value = true
-}
-
-/**
- * 打开求职者上传的简历附件。
- * pdf / 图片在浏览器里直接预览，doc / docx 会走下载；文件通过后端
- * /resume/download 接口返回，接口会校验 HR 与投递记录的关系。
- */
-const handleRaw = async (item) => {
-  if (!item || !item.raw) {
-    log.warn('该投递记录没有简历附件 postId=%s', item && item.id)
-    message.warn('该投递记录没有简历附件')
-    return
-  }
-  const previewWindow = window.open('', '_blank')
-  try {
-    const file = await downloadAttachmentApi(item.resumeId)
-    const url = URL.createObjectURL(file.blob)
-    log.info('打开受保护的简历附件 resumeId=%s', item.resumeId)
-    if (previewWindow) {
-      previewWindow.location.href = url
-    } else {
-      window.open(url, '_blank')
-    }
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
-  } catch (err) {
-    previewWindow?.close()
-    log.warn('简历附件下载失败 resumeId=%s : %s', item.resumeId, err && err.msg, err)
-    message.error(err?.msg || '简历附件下载失败')
-  }
 }
 
 const goCompany = () => {

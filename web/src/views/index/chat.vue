@@ -53,7 +53,15 @@
                    v-for="m in chatStore.messages" :key="m.id">
                 <div class="avatar small">{{ firstChar(m.fromName, m.fromUserId) }}</div>
                 <div class="bubble-wrap">
-                  <div class="bubble">{{ m.content }}</div>
+                  <div v-if="m.messageType === 'resume_attachment'" class="resume-file-card">
+                    <div class="resume-file-icon"><paper-clip-outlined /></div>
+                    <div class="resume-file-main">
+                      <div class="resume-file-title">{{ m.attachmentName || '简历附件' }}</div>
+                      <div class="resume-file-subtitle">{{ isMine(m) ? '已发送给招聘方' : '对方分享的简历附件' }}</div>
+                    </div>
+                    <button class="resume-file-open" @click="openSharedAttachment(m)">查看</button>
+                  </div>
+                  <div v-else class="bubble">{{ m.content }}</div>
                   <div class="msg-time">{{ fullTime(m.createTime) }}</div>
                 </div>
               </div>
@@ -70,6 +78,10 @@
                       :maxlength="1000"
                       placeholder="请输入消息，Enter 发送，Shift + Enter 换行"
                       @keydown.enter.exact.prevent="doSend"></textarea>
+            <button v-if="activeConv && activeConv.myRole === 'user'" class="resume-send-btn"
+                    :disabled="resumeShareLoading" @click="openResumeShare">
+              <paper-clip-outlined /> 发送简历
+            </button>
             <button class="send-btn" :disabled="!draft.trim()" @click="doSend">发送</button>
           </footer>
         </template>
@@ -80,6 +92,22 @@
         </div>
       </section>
     </div>
+
+    <a-modal :visible="resumeShareOpen" title="选择要发送的简历附件" :confirm-loading="resumeShareSending"
+             ok-text="发送给对方" cancel-text="取消" @ok="shareSelectedResume" @cancel="closeResumeShare">
+      <div v-if="resumeShareLoading" class="resume-share-loading">正在读取已保存的简历附件…</div>
+      <a-radio-group v-else v-model:value="selectedAttachmentId" class="resume-share-list">
+        <a-radio v-for="attachment in shareableAttachments" :key="String(attachment.id)"
+                 :value="String(attachment.id)" class="resume-share-option">
+          <paper-clip-outlined class="resume-share-icon" />
+          <span class="resume-share-name" :title="attachmentName(attachment)">{{ attachmentName(attachment) }}</span>
+        </a-radio>
+      </a-radio-group>
+      <p v-if="!resumeShareLoading && !shareableAttachments.length" class="resume-share-empty">
+        还没有可发送的附件，请先到“我的简历”上传并保存。
+      </p>
+      <p v-if="shareableAttachments.length" class="resume-share-tip">每次发送一份附件；对方只能查看你主动发送的文件。</p>
+    </a-modal>
 
     <Footer/>
   </div>
@@ -93,6 +121,9 @@ import {useChatStore, useUserStore} from '/@/store'
 import {USER_ID} from '/@/store/constants'
 import {getFormatTime} from '/@/utils'
 import {createLogger} from '/@/utils/logger'
+import {PaperClipOutlined} from '@ant-design/icons-vue'
+import {detailApi, downloadAttachmentApi} from '/@/api/resume'
+import {shareResumeAttachmentApi} from '/@/api/chat'
 
 const log = createLogger('chat-page')
 
@@ -103,6 +134,12 @@ const chatStore = useChatStore()
 
 const draft = ref('')
 const bodyRef = ref()
+const resumeShareOpen = ref(false)
+const resumeShareLoading = ref(false)
+const resumeShareSending = ref(false)
+const shareableAttachments = ref<any[]>([])
+const selectedAttachmentId = ref('')
+const shareableResumeId = ref('')
 
 // 刷新页面后 pinia 里可能没有用户信息，用 localStorage 兜底判断"哪条消息是我发的"
 const myId = computed(() => String(userStore.user_id || localStorage.getItem(USER_ID) || ''))
@@ -192,6 +229,111 @@ const doSend = async () => {
     draft.value = text
     log.error('消息发送失败 conversationId=%s : %s', chatStore.activeId, e?.msg, e)
     message.error(e?.msg || '发送失败，请重试')
+  }
+}
+
+const attachmentName = (attachment: any) => {
+  if (attachment?.originalName && attachment.originalName !== attachment.storedName) {
+    return attachment.originalName
+  }
+  return attachment?.storedName || '简历附件'
+}
+
+const openResumeShare = async () => {
+  if (!chatStore.activeId || !activeConv.value || activeConv.value.myRole !== 'user') {
+    message.warning('请选择与招聘方的会话后再发送简历附件')
+    return
+  }
+  resumeShareOpen.value = true
+  resumeShareLoading.value = true
+  shareableAttachments.value = []
+  selectedAttachmentId.value = ''
+  shareableResumeId.value = ''
+  try {
+    const response: any = await detailApi({})
+    const resume = response?.data
+    shareableResumeId.value = resume?.id ? String(resume.id) : ''
+    const attachments = Array.isArray(resume?.attachments)
+      ? resume.attachments
+      : (resume?.raw ? [{id: 0, storedName: resume.raw, originalName: ''}] : [])
+    shareableAttachments.value = attachments.slice(0, 3)
+    if (shareableAttachments.value.length) {
+      selectedAttachmentId.value = String(shareableAttachments.value[0].id)
+    }
+  } catch (err: any) {
+    log.warn('读取可发送的简历附件失败: %s', err?.msg, err)
+    message.error(err?.msg || '读取简历附件失败，请稍后重试')
+    resumeShareOpen.value = false
+  } finally {
+    resumeShareLoading.value = false
+  }
+}
+
+const closeResumeShare = () => {
+  if (resumeShareSending.value) return
+  resumeShareOpen.value = false
+}
+
+const shareSelectedResume = async () => {
+  const attachment = shareableAttachments.value.find(item => String(item.id) === selectedAttachmentId.value)
+  if (!attachment || !shareableResumeId.value) {
+    message.warning('请先选择一份简历附件')
+    return
+  }
+  if (!chatStore.activeId || !activeConv.value || activeConv.value.myRole !== 'user') {
+    message.warning('当前会话不可发送简历附件')
+    return
+  }
+  resumeShareSending.value = true
+  try {
+    const response: any = await shareResumeAttachmentApi({
+      conversationId: chatStore.activeId,
+      resumeId: shareableResumeId.value,
+      attachmentId: attachment.id,
+    })
+    const sharedMessage = response?.data
+    if (sharedMessage && !chatStore.messages.some((item: any) => String(item.id) === String(sharedMessage.id))) {
+      chatStore.messages.push(sharedMessage)
+    }
+    resumeShareOpen.value = false
+    message.success('简历附件已发送')
+    scrollToBottom()
+  } catch (err: any) {
+    log.warn('发送简历附件失败 conversationId=%s : %s', chatStore.activeId, err?.msg, err)
+    message.error(err?.msg || '发送简历附件失败，请稍后重试')
+  } finally {
+    resumeShareSending.value = false
+  }
+}
+
+const openSharedAttachment = async (item: any) => {
+  if (!item?.resumeId || item?.attachmentId === undefined || !item?.conversationId) {
+    message.warning('附件分享信息不完整，无法打开')
+    return
+  }
+  const previewWindow = window.open('', '_blank')
+  try {
+    const file = await downloadAttachmentApi(item.resumeId, item.attachmentId, item.conversationId)
+    const url = URL.createObjectURL(file.blob)
+    const fileName = file.fileName || item.attachmentName || '简历附件'
+    const extension = fileName.split('.').pop()?.toLowerCase() || ''
+    if (extension === 'pdf' || ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(extension)) {
+      if (previewWindow) previewWindow.location.href = url
+      else window.open(url, '_blank')
+    } else {
+      previewWindow?.close()
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = fileName
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+    }
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (err: any) {
+    previewWindow?.close()
+    log.warn('打开聊天中的简历附件失败 conversationId=%s : %s', item.conversationId, err?.msg, err)
+    message.error(err?.msg || '打开简历附件失败')
   }
 }
 
@@ -511,6 +653,137 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
       cursor: not-allowed;
     }
   }
+
+  .resume-send-btn {
+    flex: none;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    color: var(--text-2);
+    font-size: 13px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    &:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.resume-file-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 240px;
+  max-width: 380px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text-1);
+
+  .resume-file-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 17px;
+    flex: none;
+  }
+
+  .resume-file-main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .resume-file-title {
+    overflow: hidden;
+    color: var(--text-1);
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .resume-file-subtitle {
+    margin-top: 3px;
+    color: var(--text-3);
+    font-size: 11px;
+  }
+
+  .resume-file-open {
+    flex: none;
+    padding: 5px 10px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 12px;
+    cursor: pointer;
+  }
+}
+
+.msg-item.mine .resume-file-card {
+  border-color: rgba(22, 119, 255, .2);
+  background: #f5f9ff;
+}
+
+.resume-share-loading,
+.resume-share-empty {
+  padding: 18px 6px;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.resume-share-list {
+  display: block;
+}
+
+.resume-share-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+
+  & + & {
+    margin-top: 8px;
+  }
+
+  &:hover {
+    border-color: var(--brand);
+  }
+
+  .resume-share-icon {
+    color: var(--brand);
+  }
+
+  .resume-share-name {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-1);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.resume-share-tip {
+  margin: 12px 0 0;
+  color: var(--text-3);
+  font-size: 12px;
 }
 
 // ==================== 头像 / 空态 ====================

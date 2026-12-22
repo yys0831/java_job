@@ -14,6 +14,7 @@ enum URL {
     send = '/api/chat/send',
     read = '/api/chat/read',
     unread = '/api/chat/unread',
+    shareResume = '/api/chat/share-resume',
 }
 
 /** 我的会话列表 */
@@ -32,6 +33,10 @@ const messagesApi = async (params: any) =>
 const sendApi = async (params: any) =>
     post<any>({url: URL.send, params: params, headers: {}});
 
+/** 求职者在会话中主动分享一份已上传的简历附件 */
+const shareResumeAttachmentApi = async (params: any) =>
+    post<any>({url: URL.shareResume, params: params, headers: {}});
+
 /** 标记会话已读 */
 const readApi = async (params: any) =>
     post<any>({url: URL.read, params: params, headers: {}});
@@ -40,4 +45,4 @@ const readApi = async (params: any) =>
 const unreadApi = async (params: any = {}) =>
     get<any>({url: URL.unread, params: params, data: {}, headers: {}});
 
-export {conversationsApi, openApi, messagesApi, sendApi, readApi, unreadApi};
+export {conversationsApi, openApi, messagesApi, sendApi, shareResumeAttachmentApi, readApi, unreadApi};

@@ -25,10 +25,12 @@ public interface MessageMapper extends BaseMapper<Message> {
      * 毕设演示数据量小，一次性取若干条足够；数据量上来了再改成游标分页即可。</p>
      */
     @Select("select t.id, t.conversation_id, t.from_user_id, t.to_user_id, t.content, "
-            + "       t.is_read, t.create_time, t.from_name "
+            + "       t.message_type, t.resume_id, t.attachment_id, t.attachment_name, "
+            + "       t.attachment_stored_name, t.is_read, t.create_time, t.from_name "
             + "from ("
             + "  select m.id, m.conversation_id, m.from_user_id, m.to_user_id, m.content, "
-            + "         m.is_read, m.create_time, "
+            + "         m.message_type, m.resume_id, m.attachment_id, m.attachment_name, "
+            + "         m.attachment_stored_name, m.is_read, m.create_time, "
             + "         coalesce(nullif(u.nickname, ''), u.username) as from_name "
             + "  from b_message m "
             + "  left join b_user u on u.id = cast(m.from_user_id as signed) "
@@ -65,4 +67,20 @@ public interface MessageMapper extends BaseMapper<Message> {
      */
     @Select("select count(*) from b_message where conversation_id = #{conversationId}")
     int countByConversation(@Param("conversationId") String conversationId);
+
+    /** Find the exact attachment snapshot shared by its owner with this HR in this conversation. */
+    @Select("select m.id, m.conversation_id, m.from_user_id, m.to_user_id, m.content, "
+            + "m.message_type, m.resume_id, m.attachment_id, m.attachment_name, "
+            + "m.attachment_stored_name, m.is_read, m.create_time "
+            + "from b_message m join b_conversation c on c.id = m.conversation_id "
+            + "where m.message_type = 'resume_attachment' "
+            + "and m.from_user_id = c.user_id "
+            + "and m.conversation_id = #{conversationId} and m.resume_id = #{resumeId} "
+            + "and m.attachment_id = #{attachmentId} and m.to_user_id = #{recipientId} "
+            + "and c.user_id = m.from_user_id and c.hr_id = m.to_user_id "
+            + "order by m.id desc limit 1")
+    Message findSharedResumeAttachment(@Param("conversationId") String conversationId,
+                                       @Param("resumeId") String resumeId,
+                                       @Param("attachmentId") String attachmentId,
+                                       @Param("recipientId") String recipientId);
 }

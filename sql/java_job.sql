@@ -106,6 +106,7 @@ CREATE TABLE `b_company` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='企业表';
 
+DROP TABLE IF EXISTS `b_resume_attachment`;
 DROP TABLE IF EXISTS `b_resume`;
 CREATE TABLE `b_resume` (
   `id`              BIGINT       NOT NULL AUTO_INCREMENT,
@@ -128,6 +129,17 @@ CREATE TABLE `b_resume` (
   PRIMARY KEY (`id`),
   KEY `idx_resume_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='在线简历表';
+
+-- 一份简历最多三份附件。原 b_resume.raw 保留为兼容字段和首份附件索引。
+CREATE TABLE `b_resume_attachment` (
+  `id`            BIGINT       NOT NULL AUTO_INCREMENT,
+  `resume_id`     BIGINT       NOT NULL COMMENT '简历ID',
+  `stored_name`   VARCHAR(255) NOT NULL COMMENT '服务器随机文件名',
+  `original_name` VARCHAR(255) NOT NULL COMMENT '用户上传时的文件名',
+  `sort_no`       INT          NOT NULL DEFAULT 0 COMMENT '附件顺序',
+  PRIMARY KEY (`id`),
+  KEY `idx_resume_attachment_resume` (`resume_id`, `sort_no`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='简历附件表';
 
 -- 简历经历段落表：一份简历对应多条工作/项目/教育经历（一对多）。
 -- 三类段落的字段高度同构（机构名称 / 角色 / 起止时间 / 描述），

@@ -3,6 +3,7 @@ package com.gk.study.service;
 
 import com.gk.study.entity.Resume;
 import com.gk.study.entity.ResumeSection;
+import com.gk.study.entity.ResumeAttachment;
 
 import java.util.List;
 
@@ -26,4 +27,15 @@ public interface ResumeService {
 
     /** 整体覆盖保存经历段落（先按 resume_id 删除，再逐条插入） */
     void saveSections(String resumeId, List<ResumeSection> sections);
+
+    /** List attachments for a resume, including a legacy raw value when present. */
+    List<ResumeAttachment> getAttachments(String resumeId, String legacyRaw);
+
+    /** Save new attachment rows after files have been stored. */
+    void saveAttachments(String resumeId, List<ResumeAttachment> attachments);
+
+    /** Delete one attachment after a resume-owner permission check. */
+    void deleteAttachment(String attachmentId, String resumeId);
+
+    ResumeAttachment getAttachment(String attachmentId, String resumeId);
 }

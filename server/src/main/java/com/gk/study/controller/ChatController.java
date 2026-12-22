@@ -121,6 +121,16 @@ public class ChatController {
         return new APIResponse(ResponeCode.SUCCESS, "发送成功", msg);
     }
 
+    /** Send one selected resume attachment as a protected chat attachment card. */
+    @Access(level = AccessLevel.LOGIN)
+    @RequestMapping(value = "/share-resume", method = RequestMethod.POST)
+    public APIResponse shareResumeAttachment(String conversationId, String resumeId, String attachmentId) {
+        Message msg = chatService.shareResumeAttachment(
+                AuthContext.userId(), conversationId, resumeId, attachmentId);
+        chatPusher.broadcastMessage(msg);
+        return new APIResponse(ResponeCode.SUCCESS, "简历附件已发送", msg);
+    }
+
     /**
      * 把该会话里发给我、且还未读的消息标记为已读，并实时通知对方与自己的其它标签页。
      *

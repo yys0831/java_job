@@ -8,6 +8,7 @@ enum URL {
     detail = '/api/resume/detail',
     view = '/api/resume/view',
     download = '/api/resume/download',
+    deleteAttachment = '/api/resume/attachment/delete',
     create = '/api/resume/create',
     update = '/api/resume/update',
     delete = '/api/resume/delete',
@@ -21,9 +22,13 @@ const viewApi = async (params: any) => get<any>({ url: URL.view, params: params,
  * 使用登录凭证下载简历附件。附件接口返回文件流，不能走统一的 JSON 响应拦截器，
  * 所以这里用 fetch 单独处理，并把后端返回的业务错误转换成可提示的对象。
  */
-const downloadAttachmentApi = async (resumeId: string | number) => {
+const downloadAttachmentApi = async (resumeId: string | number, attachmentId?: string | number, conversationId?: string | number) => {
     const query = encodeURIComponent(String(resumeId || ''));
-    const response = await fetch(`${BASE_URL}${URL.download}?resumeId=${query}`, {
+    const attachmentQuery = attachmentId === undefined || attachmentId === null
+        ? '' : `&attachmentId=${encodeURIComponent(String(attachmentId))}`;
+    const conversationQuery = conversationId === undefined || conversationId === null
+        ? '' : `&conversationId=${encodeURIComponent(String(conversationId))}`;
+    const response = await fetch(`${BASE_URL}${URL.download}?resumeId=${query}${attachmentQuery}${conversationQuery}`, {
         method: 'GET',
         headers: {
             TOKEN: localStorage.getItem(USER_TOKEN) || '',
@@ -46,6 +51,9 @@ const downloadAttachmentApi = async (resumeId: string | number) => {
     };
 };
 
+const deleteAttachmentApi = async (resumeId: string | number, attachmentId: string | number) =>
+    post<any>({ url: URL.deleteAttachment, params: { resumeId, attachmentId }, data: {}, headers: {} });
+
 const getFileName = (contentDisposition: string | null) => {
     if (!contentDisposition) {
         return 'resume-attachment';
@@ -67,4 +75,4 @@ const updateApi = async (data: any) =>
     post<any>({ url: URL.update, params: {}, data: data, headers: {} });
 const deleteApi = async (params: any) => post<any>({ url: URL.delete, params: params, headers: {} });
 
-export { listApi, createApi, updateApi, deleteApi , detailApi, viewApi, downloadAttachmentApi };
+export { listApi, createApi, updateApi, deleteApi , detailApi, viewApi, downloadAttachmentApi, deleteAttachmentApi };

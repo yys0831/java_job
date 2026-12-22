@@ -60,5 +60,9 @@ public class Resume {
      */
     @TableField(exist = false)
     public List<ResumeSection> sections;
+
+    /** Existing attachments, assembled from b_resume_attachment and legacy raw. */
+    @TableField(exist = false)
+    public List<ResumeAttachment> attachments;
 }
 

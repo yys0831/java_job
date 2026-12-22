@@ -161,11 +161,13 @@
         <div class="group-title">简历附件</div>
         <div class="item flex-view">
           <div class="label">简历附件</div>
-          <div class="right-box" style="display: flex;flex-direction: row;align-items: center;">
+          <div class="right-box attachment-actions">
             <a-upload
                 name="file1"
                 accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.gif,.webp"
-                :multiple="false"
+                :multiple="true"
+                :show-upload-list="false"
+                :disabled="attachmentCount >= 3"
                 :before-upload="beforeUpload1"
             >
               <a-button>
@@ -173,9 +175,29 @@
                 点击选择文件
               </a-button>
             </a-upload>
-            <span class="tip-inline">（支持 pdf / doc / docx / 图片）</span>
-            <span v-if="tData.form.rawFile" class="tip-inline">已选择：{{ tData.form.rawFile.name }}</span>
-            <a v-if="tData.form.raw" href="#" @click.prevent="openCurrentAttachment" class="tip-inline">查看当前附件</a>
+            <span class="tip-inline attachment-support">支持 PDF、DOC、DOCX 或图片，最多 3 份（单份不超过 50 MB）。附件默认仅自己可见，可在聊天中主动发送给招聘方。</span>
+            <div v-if="tData.form.attachments.length" class="attachment-list">
+              <div v-for="attachment in tData.form.attachments" :key="attachment.id + '-' + attachment.storedName" class="attachment-item">
+                <span class="attachment-filename" :title="attachmentName(attachment)">
+                  <paper-clip-outlined />
+                  <span>{{ attachmentName(attachment) }}</span>
+                </span>
+                <a-button class="view-attachment-btn" size="small" @click="openAttachment(attachment)">
+                  <eye-outlined />查看
+                </a-button>
+                <a-button class="remove-attachment-btn" type="link" size="small" @click="removeAttachment(attachment)">删除</a-button>
+              </div>
+            </div>
+            <div v-if="tData.form.rawFiles.length" class="attachment-list pending-list">
+              <div v-for="(file, index) in tData.form.rawFiles" :key="file.name + '-' + index" class="attachment-item">
+                <span class="attachment-filename" :title="file.name">
+                  <paper-clip-outlined />
+                  <span>待保存：{{ file.name }}</span>
+                </span>
+                <a-button class="remove-attachment-btn" type="link" size="small" @click="removeSelectedFile(index)">移除</a-button>
+              </div>
+            </div>
+            <span v-if="attachmentCount >= 3" class="attachment-limit">已达到 3 份上限，可删除已有附件后再上传。</span>
           </div>
         </div>
 
@@ -187,10 +209,10 @@
 </template>
 
 <script setup>
-import {message} from "ant-design-vue";
-import {UploadOutlined} from '@ant-design/icons-vue';
+import {message, Modal} from "ant-design-vue";
+import {EyeOutlined, PaperClipOutlined, UploadOutlined} from '@ant-design/icons-vue';
 import {
-  detailApi, createApi, updateApi, downloadAttachmentApi
+  detailApi, createApi, updateApi, downloadAttachmentApi, deleteAttachmentApi
 } from '/@/api/resume'
 import {BASE_URL} from "/@/store/constants";
 import {useUserStore} from "/@/store";
@@ -228,7 +250,8 @@ let tData = reactive({
     cover: '',
     raw: '',
     avatarFile: undefined,
-    rawFile: undefined,
+    rawFiles: [],
+    attachments: [],
   },
   // 工作 / 项目 / 教育经历段落。_key 仅用于前端 v-for，提交前会剥掉
   sections: []
@@ -261,16 +284,28 @@ const avatarUrl = computed(() => {
   return AvatarIcon
 })
 
-const openCurrentAttachment = async () => {
-  if (!tData.form.id || !tData.form.raw) {
+const attachmentCount = computed(() =>
+  tData.form.attachments.length + tData.form.rawFiles.length
+)
+
+const attachmentName = (attachment) => {
+  if (attachment.originalName && attachment.originalName !== attachment.storedName) {
+    return attachment.originalName
+  }
+  const extension = String(attachment.storedName || '').match(/\.[^.]+$/)?.[0] || ''
+  return extension ? `历史附件（${extension.toUpperCase()}）` : '历史附件'
+}
+
+const openAttachment = async (attachment) => {
+  if (!tData.form.id || !attachment) {
     message.warn('当前没有简历附件')
     return
   }
   const previewWindow = window.open('', '_blank')
   try {
-    const file = await downloadAttachmentApi(tData.form.id)
+    const file = await downloadAttachmentApi(tData.form.id, attachment.id)
     const url = URL.createObjectURL(file.blob)
-    log.info('打开自己的简历附件 resumeId=%s', tData.form.id)
+    log.info('打开自己的简历附件 resumeId=%s attachmentId=%s', tData.form.id, attachment.id)
     if (previewWindow) {
       previewWindow.location.href = url
     } else {
@@ -279,7 +314,7 @@ const openCurrentAttachment = async () => {
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
   } catch (err) {
     previewWindow?.close()
-    log.warn('打开自己的简历附件失败 resumeId=%s : %s', tData.form.id, err && err.msg, err)
+    log.warn('打开自己的简历附件失败 resumeId=%s attachmentId=%s : %s', tData.form.id, attachment.id, err && err.msg, err)
     message.error(err?.msg || '简历附件打开失败')
   }
 }
@@ -317,16 +352,42 @@ const beforeUpload1 =(file)=> {
   const allowed = /\.(pdf|doc|docx|png|jpg|jpeg|gif|webp)$/i.test(name)
   if (!allowed) {
     message.error('简历附件仅支持 PDF、DOC、DOCX 或图片格式')
-    tData.form.rawFile = undefined
     return false
   }
   if (file.size > 50 * 1024 * 1024) {
     message.error('简历附件不能超过 50MB')
-    tData.form.rawFile = undefined
     return false
   }
-  tData.form.rawFile = file
+  if (attachmentCount.value >= 3) {
+    message.warning('每份简历最多上传 3 份附件')
+    return false
+  }
+  tData.form.rawFiles.push(file)
   return false
+}
+
+const removeSelectedFile = (index) => {
+  tData.form.rawFiles.splice(index, 1)
+}
+
+const removeAttachment = async (attachment) => {
+  if (!tData.form.id || !attachment) return
+  Modal.confirm({
+    title: '删除这份附件？',
+    content: '删除后无法恢复。',
+    okText: '删除',
+    cancelText: '取消',
+    okButtonProps: {danger: true},
+    onOk: async () => {
+      try {
+        await deleteAttachmentApi(tData.form.id, attachment.id)
+        tData.form.attachments = tData.form.attachments.filter(item => item.id !== attachment.id)
+        message.success('附件已删除')
+      } catch (err) {
+        message.error(err?.msg || '删除附件失败，请重试')
+      }
+    },
+  })
 }
 
 const getDetail =()=> {
@@ -345,7 +406,12 @@ const getDetail =()=> {
         ...section,
         _key: section.type + '-' + (section.id || Date.now() + '-' + Math.floor(Math.random() * 1000)),
       }))
+      tData.form.attachments = detail.attachments || []
+      tData.form.rawFiles = []
       avatarPreview.value = ''
+      window.dispatchEvent(new CustomEvent('resume-avatar-updated', {
+        detail: {cover: detail.cover || ''},
+      }))
     }
 
     loading.value = false
@@ -367,9 +433,7 @@ const submit =()=> {
   if (tData.form.avatarFile) {
     formData.append('coverFile', tData.form.avatarFile)
   }
-  if (tData.form.rawFile) {
-    formData.append('rawFile', tData.form.rawFile)
-  }
+  tData.form.rawFiles.forEach(file => formData.append('rawFiles', file))
 
   // 文本字段统一遍历提交（空串也提交，这样用户才能把填错的内容清空）
   const textFields = ['name', 'sex', 'birthday', 'education', 'school', 'email', 'mobile',
@@ -593,6 +657,83 @@ input, textarea {
         margin-left: 10px;
         color: #6f6f6f;
         font-size: 13px;
+      }
+
+      .attachment-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+
+        .tip-inline {
+          margin-left: 0;
+        }
+
+        .attachment-support {
+          color: #8792a3;
+        }
+
+        .attachment-filename {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          max-width: 280px;
+          padding: 6px 10px;
+          border-radius: 6px;
+          background: #f5f8fa;
+          color: #596579;
+          font-size: 13px;
+
+          span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+
+        .attachment-list {
+          display: flex;
+          flex: 1 1 100%;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .attachment-item {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+
+        .attachment-limit {
+          flex-basis: 100%;
+          color: #b7791f;
+          font-size: 12px;
+        }
+
+        :deep(.remove-attachment-btn) {
+          padding: 0 4px;
+          color: #8b95a5;
+
+          &:hover {
+            color: #d35b58;
+          }
+        }
+
+        :deep(.view-attachment-btn) {
+          height: 32px;
+          padding: 0 12px;
+          border-color: #cde6e4;
+          border-radius: 6px;
+          color: #168b88;
+          box-shadow: none;
+
+          &:hover {
+            border-color: #168b88;
+            background: #f1fbfa;
+            color: #117875;
+          }
+        }
       }
 
       .input-dom {

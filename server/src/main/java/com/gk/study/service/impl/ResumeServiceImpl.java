@@ -4,8 +4,10 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gk.study.entity.Resume;
 import com.gk.study.entity.ResumeSection;
+import com.gk.study.entity.ResumeAttachment;
 import com.gk.study.mapper.ResumeMapper;
 import com.gk.study.mapper.ResumeSectionMapper;
+import com.gk.study.mapper.ResumeAttachmentMapper;
 import com.gk.study.service.ResumeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,6 +36,9 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeMapper, Resume> impleme
     @Autowired
     ResumeSectionMapper sectionMapper;
 
+    @Autowired
+    ResumeAttachmentMapper attachmentMapper;
+
     @Override
     public List<Resume> getResumeList() {
         return mapper.selectList(new QueryWrapper<>());
@@ -53,6 +58,9 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeMapper, Resume> impleme
         QueryWrapper<ResumeSection> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("resume_id", id);
         int removed = sectionMapper.delete(queryWrapper);
+        QueryWrapper<ResumeAttachment> attachmentQuery = new QueryWrapper<>();
+        attachmentQuery.eq("resume_id", id);
+        attachmentMapper.delete(attachmentQuery);
         logger.info("删除简历 resumeId={}（同时清理经历段落 {} 条）", id, removed);
     }
 
@@ -68,11 +76,13 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeMapper, Resume> impleme
         QueryWrapper<Resume> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("user_id", userId).orderByDesc("id").last("limit 1");
         Resume resume = mapper.selectOne(queryWrapper);
-        fillSections(resume);
         if (resume == null) {
             // 用户还没有简历是常见情况（首次投递前必须先去填），用 debug 级别
             logger.debug("用户 {} 尚未创建简历", userId);
+            return null;
         }
+        fillSections(resume);
+        resume.setAttachments(getAttachments(String.valueOf(resume.getId()), resume.getRaw()));
         return resume;
     }
 
@@ -83,6 +93,9 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeMapper, Resume> impleme
         }
         Resume resume = mapper.selectById(resumeId);
         fillSections(resume);
+        if (resume != null) {
+            resume.setAttachments(getAttachments(String.valueOf(resume.getId()), resume.getRaw()));
+        }
         return resume;
     }
 
@@ -132,6 +145,56 @@ public class ResumeServiceImpl extends ServiceImpl<ResumeMapper, Resume> impleme
         // 前端显示"保存成功"但内容对不上时，这条日志能立刻定位是解析问题还是过滤问题
         logger.info("简历 {} 保存经历段落：写入 {} 条，跳过空标题 {} 条（原 {} 条已覆盖）",
                 resumeId, index, skipped, removed);
+    }
+
+    @Override
+    public List<ResumeAttachment> getAttachments(String resumeId, String legacyRaw) {
+        QueryWrapper<ResumeAttachment> query = new QueryWrapper<>();
+        query.eq("resume_id", resumeId).orderByAsc("sort_no", "id");
+        List<ResumeAttachment> attachments = attachmentMapper.selectList(query);
+        if (attachments == null) {
+            attachments = new ArrayList<>();
+        }
+        // Keep old single-file resumes readable even before the optional migration
+        // has copied b_resume.raw into the new attachment table.
+        boolean legacyAlreadyMigrated = !StringUtils.isEmpty(legacyRaw) && attachments.stream()
+                .anyMatch(item -> legacyRaw.equals(item.getStoredName()));
+        if (!StringUtils.isEmpty(legacyRaw) && !legacyAlreadyMigrated) {
+            ResumeAttachment legacy = new ResumeAttachment();
+            legacy.setId(0L);
+            legacy.setResumeId(Long.valueOf(resumeId));
+            legacy.setStoredName(legacyRaw);
+            legacy.setOriginalName(legacyRaw);
+            legacy.setSortNo(-1);
+            attachments.add(0, legacy);
+        }
+        return attachments;
+    }
+
+    @Override
+    public void saveAttachments(String resumeId, List<ResumeAttachment> attachments) {
+        if (attachments == null || attachments.isEmpty()) {
+            return;
+        }
+        for (ResumeAttachment attachment : attachments) {
+            attachment.setId(null);
+            attachment.setResumeId(Long.valueOf(resumeId));
+            attachmentMapper.insert(attachment);
+        }
+    }
+
+    @Override
+    public void deleteAttachment(String attachmentId, String resumeId) {
+        QueryWrapper<ResumeAttachment> query = new QueryWrapper<>();
+        query.eq("id", attachmentId).eq("resume_id", resumeId);
+        attachmentMapper.delete(query);
+    }
+
+    @Override
+    public ResumeAttachment getAttachment(String attachmentId, String resumeId) {
+        QueryWrapper<ResumeAttachment> query = new QueryWrapper<>();
+        query.eq("id", attachmentId).eq("resume_id", resumeId);
+        return attachmentMapper.selectOne(query);
     }
 
     /** 给简历装配经历段落；简历为空时直接返回，前端无需判空 */

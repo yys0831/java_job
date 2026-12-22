@@ -4,12 +4,16 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.gk.study.common.BizException;
 import com.gk.study.entity.Conversation;
 import com.gk.study.entity.Message;
+import com.gk.study.entity.Resume;
+import com.gk.study.entity.ResumeAttachment;
 import com.gk.study.entity.Thing;
 import com.gk.study.mapper.ConversationMapper;
 import com.gk.study.mapper.MessageMapper;
 import com.gk.study.mapper.ThingMapper;
 import com.gk.study.security.AuthContext;
 import com.gk.study.service.ChatService;
+import com.gk.study.service.ResumeService;
+import org.springframework.beans.factory.annotation.Value;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -17,6 +21,11 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.UUID;
 import java.util.List;
 
 /**
@@ -53,12 +62,17 @@ public class ChatServiceImpl implements ChatService {
     private final ConversationMapper conversationMapper;
     private final MessageMapper messageMapper;
     private final ThingMapper thingMapper;
+    private final ResumeService resumeService;
+
+    @Value("${File.uploadPath}")
+    private String uploadPath;
 
     public ChatServiceImpl(ConversationMapper conversationMapper, MessageMapper messageMapper,
-                           ThingMapper thingMapper) {
+                           ThingMapper thingMapper, ResumeService resumeService) {
         this.conversationMapper = conversationMapper;
         this.messageMapper = messageMapper;
         this.thingMapper = thingMapper;
+        this.resumeService = resumeService;
     }
 
     @Override
@@ -147,6 +161,7 @@ public class ChatServiceImpl implements ChatService {
         msg.setFromUserId(fromUserId);
         msg.setToUserId(toUserId);
         msg.setContent(text);
+        msg.setMessageType("text");
         msg.setIsRead("0");
         msg.setCreateTime(now);
         messageMapper.insert(msg);
@@ -157,6 +172,72 @@ public class ChatServiceImpl implements ChatService {
         conversationMapper.touchOnSend(conv.getId(), text, now, userDelta, hrDelta);
 
         return msg;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Message shareResumeAttachment(String fromUserId, String conversationId, String resumeId, String attachmentId) {
+        if (isBlank(resumeId) || !resumeId.trim().matches("\\d+")
+                || isBlank(attachmentId) || !attachmentId.trim().matches("\\d+")) {
+            throw new BizException("简历附件参数不合法");
+        }
+        Conversation conv = requireParticipant(fromUserId, conversationId);
+        if (!fromUserId.equals(conv.getUserId())) {
+            throw new BizException("只有求职者可以发送自己的简历附件");
+        }
+        Resume resume = resumeService.getByIdWithSections(resumeId.trim());
+        if (resume == null || !fromUserId.equals(resume.getUserId())) {
+            throw new BizException("只能发送自己简历中的附件");
+        }
+        ResumeAttachment attachment = resumeService.getAttachments(resumeId.trim(), resume.getRaw()).stream()
+                .filter(item -> item != null && String.valueOf(item.getId()).equals(attachmentId.trim()))
+                .findFirst().orElse(null);
+        if (attachment == null || isBlank(attachment.getStoredName())) {
+            throw new BizException("这份简历附件不存在，请刷新后重试");
+        }
+
+        File sourceDir = new File(uploadPath, "resume");
+        File source = new File(sourceDir, attachment.getStoredName());
+        File shareDir = new File(uploadPath, "resume-share");
+        String copiedName = UUID.randomUUID().toString().replace("-", "") + safeExtension(attachment.getStoredName());
+        File copied = new File(shareDir, copiedName);
+        try {
+            String sourceBase = sourceDir.getCanonicalPath() + File.separator;
+            if (!source.getCanonicalPath().startsWith(sourceBase) || !source.isFile()) {
+                throw new BizException("简历附件文件不存在");
+            }
+            Files.createDirectories(shareDir.toPath());
+            Files.copy(source.toPath(), copied.toPath(), StandardCopyOption.REPLACE_EXISTING);
+
+            String filename = isBlank(attachment.getOriginalName())
+                    ? attachment.getStoredName() : attachment.getOriginalName().trim();
+            String now = String.valueOf(System.currentTimeMillis());
+            Message msg = new Message();
+            msg.setConversationId(conversationId);
+            msg.setFromUserId(fromUserId);
+            msg.setToUserId(conv.getHrId());
+            msg.setContent("发送了简历附件：" + filename);
+            msg.setMessageType("resume_attachment");
+            msg.setResumeId(resumeId.trim());
+            msg.setAttachmentId(attachmentId.trim());
+            msg.setAttachmentName(filename);
+            msg.setAttachmentStoredName(copiedName);
+            msg.setIsRead("0");
+            msg.setCreateTime(now);
+            messageMapper.insert(msg);
+            conversationMapper.touchOnSend(conv.getId(), msg.getContent(), now, 0, 1);
+            logger.info("求职者发送简历附件 conversationId={} resumeId={} attachmentId={} messageId={}",
+                    conversationId, resumeId, attachmentId, msg.getId());
+            return msg;
+        } catch (BizException e) {
+            deleteQuietly(copied);
+            throw e;
+        } catch (IOException | RuntimeException e) {
+            deleteQuietly(copied);
+            logger.warn("发送简历附件失败 conversationId={} resumeId={} attachmentId={}",
+                    conversationId, resumeId, attachmentId, e);
+            throw new BizException("发送简历附件失败，请稍后重试");
+        }
     }
 
     @Override
@@ -302,5 +383,19 @@ public class ChatServiceImpl implements ChatService {
 
     private boolean isBlank(String s) {
         return s == null || s.trim().isEmpty();
+    }
+
+    private String safeExtension(String filename) {
+        if (filename == null) return "";
+        int dot = filename.lastIndexOf('.');
+        if (dot < 0 || dot == filename.length() - 1) return "";
+        String extension = filename.substring(dot).toLowerCase();
+        return extension.matches("\\.[a-z0-9]{1,8}") ? extension : "";
+    }
+
+    private void deleteQuietly(File file) {
+        if (file != null && file.exists() && !file.delete()) {
+            logger.debug("清理未发送简历附件副本失败 path={}", file.getAbsolutePath());
+        }
     }
 }

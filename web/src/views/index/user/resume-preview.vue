@@ -25,10 +25,6 @@
           <span class="rp-tip">招聘方视角 · 仅供本次求职沟通使用</span>
         </div>
         <div class="rp-header-right">
-          <a v-if="resume.raw" href="#" @click.prevent="handleRaw" class="rp-file-btn" :title="resume.raw">
-            <file-pdf-outlined/> 附件简历
-          </a>
-          <span v-else class="rp-file-none">未上传附件</span>
           <a-button type="text" @click="handleClose">
             <close-outlined/>
           </a-button>
@@ -140,9 +136,9 @@
 <script setup>
 import {message} from "ant-design-vue";
 import {
-  CloseOutlined, FilePdfOutlined, MailOutlined, MobileOutlined
+  CloseOutlined, MailOutlined, MobileOutlined
 } from '@ant-design/icons-vue';
-import {viewApi, downloadAttachmentApi} from '/@/api/resume';
+import {viewApi} from '/@/api/resume';
 import {BASE_URL} from "/@/store/constants";
 import DefaultAvatar from '/@/assets/images/avatar.jpg'
 import {createLogger} from '/@/utils/logger';
@@ -208,29 +204,6 @@ const avatarUrl = computed(() => {
   }
   return DefaultAvatar
 })
-
-const handleRaw = async () => {
-  if (!resume.value || !resume.value.raw || !resume.value.id) {
-    message.warn('该简历没有可下载的附件')
-    return
-  }
-  const previewWindow = window.open('', '_blank')
-  try {
-    const file = await downloadAttachmentApi(resume.value.id)
-    const url = URL.createObjectURL(file.blob)
-    log.info('打开受保护的简历附件 resumeId=%s', resume.value.id)
-    if (previewWindow) {
-      previewWindow.location.href = url
-    } else {
-      window.open(url, '_blank')
-    }
-    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
-  } catch (err) {
-    previewWindow?.close()
-    log.warn('简历附件下载失败 resumeId=%s : %s', resume.value.id, err && err.msg, err)
-    message.error(err?.msg || '简历附件下载失败')
-  }
-}
 
 /** 出生日期换算年龄；格式不对就返回空，避免显示出奇怪的数字 */
 const ageText = computed(() => {
@@ -321,32 +294,6 @@ const dateRange = (item) => {
     align-items: center;
   }
 
-  .rp-file-btn {
-    display: inline-flex;
-    align-items: center;
-    height: 30px;
-    padding: 0 14px;
-    margin-right: 8px;
-    border: 1px solid #4684e2;
-    border-radius: 15px;
-    color: #4684e2;
-    font-size: 13px;
-    line-height: 30px;
-
-    &:hover {
-      background: #f2f7fe;
-    }
-
-    .anticon {
-      margin-right: 4px;
-    }
-  }
-
-  .rp-file-none {
-    margin-right: 12px;
-    color: #a1adc5;
-    font-size: 12px;
-  }
 }
 
 .rp-body {
