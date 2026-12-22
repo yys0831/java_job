@@ -120,7 +120,6 @@ import {createLogger} from '/@/utils/logger';
 const log = createLogger('index:components:header');
 
 import {listApi} from '/@/api/notice'
-import {detailApi as resumeDetailApi} from '/@/api/resume'
 import {detailApi as userDetailApi} from '/@/api/user'
 import {useChatStore, useUserStore} from "/@/store";
 import {BASE_URL, USER_ID, USER_TOKEN} from '/@/store/constants';
@@ -156,12 +155,10 @@ onMounted(() => {
   chatStore.refreshUnread()
   loadUserAvatar()
   window.addEventListener('user-avatar-updated', handleUserAvatarUpdated)
-  window.addEventListener('resume-avatar-updated', handleResumeAvatarUpdated)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('user-avatar-updated', handleUserAvatarUpdated)
-  window.removeEventListener('resume-avatar-updated', handleResumeAvatarUpdated)
 })
 
 let avatarLoadVersion = 0
@@ -171,16 +168,6 @@ const loadUserAvatar = async () => {
   if (!userId) {
     avatarUrl.value = ''
     return
-  }
-  try {
-    const resume = await resumeDetailApi({userId})
-    if (currentLoad !== avatarLoadVersion) return
-    if (resume.data && resume.data.cover) {
-      avatarUrl.value = `${BASE_URL}/api/staticfiles/resume-cover/${resume.data.cover}`
-      return
-    }
-  } catch (err) {
-    // A missing resume is normal; fall back to the account avatar below.
   }
   try {
     const user = await userDetailApi({userId})
@@ -193,18 +180,7 @@ const loadUserAvatar = async () => {
 }
 
 const handleUserAvatarUpdated = (event) => {
-  // Prefer the resume photo where set, then fall back to the account photo.
   loadUserAvatar()
-}
-
-const handleResumeAvatarUpdated = (event) => {
-  const cover = event && event.detail && event.detail.cover
-  if (cover) {
-    avatarLoadVersion++
-    avatarUrl.value = `${BASE_URL}/api/staticfiles/resume-cover/${cover}`
-  } else {
-    loadUserAvatar()
-  }
 }
 
 const clearAvatar = () => {

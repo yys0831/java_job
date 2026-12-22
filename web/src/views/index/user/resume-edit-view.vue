@@ -8,23 +8,6 @@
         <!-- ==================== 基本信息 ==================== -->
         <div class="group-title">基本信息</div>
         <div class="item flex-view">
-          <div class="label">头像</div>
-          <div class="right-box avatar-box flex-view">
-            <img :src="avatarUrl" class="avatar">
-            <div class="change-tips flex-view">
-                <a-upload
-                  name="file"
-                  accept="image/*"
-                  :multiple="false"
-                  :before-upload="beforeUpload"
-                >
-                  <label>点击更换头像</label>
-                </a-upload>
-              <p class="tip">图片格式支持 GIF、PNG、JPEG，尺寸不小于 200 PX，小于 4 MB</p>
-            </div>
-          </div>
-        </div>
-        <div class="item flex-view">
           <div class="label">姓名</div>
           <div class="right-box">
             <input type="text" v-model="tData.form.name" placeholder="请输入姓名" maxlength="20" class="input-dom">
@@ -214,20 +197,14 @@ import {EyeOutlined, PaperClipOutlined, UploadOutlined} from '@ant-design/icons-
 import {
   detailApi, createApi, updateApi, downloadAttachmentApi, deleteAttachmentApi
 } from '/@/api/resume'
-import {BASE_URL} from "/@/store/constants";
 import {useUserStore} from "/@/store";
-import AvatarIcon from '/@/assets/images/avatar.jpg'
 import {createLogger} from '/@/utils/logger'
 
 const log = createLogger('resume-edit')
 
-const router = useRouter();
 const userStore = useUserStore();
 
 let loading = ref(false)
-
-// 头像预览地址：选了新头像但还没点保存时，也能立刻看到效果
-const avatarPreview = ref('')
 
 let tData = reactive({
   form:{
@@ -246,10 +223,8 @@ let tData = reactive({
     workYears: '',
     advantage: '',
     skills: '',
-    // 头像与附件（后端列名分别是 cover / raw）
-    cover: '',
+    // 附件字段（后端列名是 raw）
     raw: '',
-    avatarFile: undefined,
     rawFiles: [],
     attachments: [],
   },
@@ -272,16 +247,6 @@ const sectionGroups = [
 
 onMounted(()=>{
   getDetail()
-})
-
-const avatarUrl = computed(() => {
-  if (avatarPreview.value) {
-    return avatarPreview.value
-  }
-  if (tData.form.cover) {
-    return BASE_URL + '/api/staticfiles/resume-cover/' + tData.form.cover
-  }
-  return AvatarIcon
 })
 
 const attachmentCount = computed(() =>
@@ -338,13 +303,6 @@ const addSection = (type) => {
 
 const removeSection = (key) => {
   tData.sections = tData.sections.filter(s => s._key !== key)
-}
-
-const beforeUpload =(file)=> {
-  // 直接用原文件：后端按扩展名白名单校验，自己重命名反而容易把扩展名弄丢
-  tData.form.avatarFile = file
-  avatarPreview.value = URL.createObjectURL(file)
-  return false
 }
 
 const beforeUpload1 =(file)=> {
@@ -408,10 +366,6 @@ const getDetail =()=> {
       }))
       tData.form.attachments = detail.attachments || []
       tData.form.rawFiles = []
-      avatarPreview.value = ''
-      window.dispatchEvent(new CustomEvent('resume-avatar-updated', {
-        detail: {cover: detail.cover || ''},
-      }))
     }
 
     loading.value = false
@@ -429,9 +383,6 @@ const submit =()=> {
 
   if (tData.form.id) {
     formData.append('id', tData.form.id)
-  }
-  if (tData.form.avatarFile) {
-    formData.append('coverFile', tData.form.avatarFile)
   }
   tData.form.rawFiles.forEach(file => formData.append('rawFiles', file))
 
@@ -617,31 +568,6 @@ input, textarea {
       .right-box {
         -webkit-box-flex: 1;
         flex: 1;
-      }
-
-      .avatar {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        margin-right: 16px;
-        object-fit: cover;
-      }
-
-      .change-tips {
-        -webkit-box-align: center;
-        align-items: center;
-        -ms-flex-wrap: wrap;
-        flex-wrap: wrap;
-      }
-
-      label {
-        color: #4684e2;
-        font-size: 14px;
-        line-height: 22px;
-        height: 22px;
-        cursor: pointer;
-        width: 100px;
-        display: block;
       }
 
       .tip {

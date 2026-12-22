@@ -1,6 +1,6 @@
 <template>
   <div class="content-list">
-    <div class="list-title">设置</div>
+    <div class="list-title">编辑资料</div>
     <a-spin :spinning="loading" style="min-height: 200px;">
       <div class="list-content">
       <div class="edit-view">
