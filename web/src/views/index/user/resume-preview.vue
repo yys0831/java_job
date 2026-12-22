@@ -1,7 +1,7 @@
 <template>
   <a-modal
       :visible="open"
-      :width="920"
+      :width="'min(920px, calc(100vw - 24px))'"
       :footer="null"
       :closable="false"
       :destroyOnClose="true"
@@ -376,7 +376,7 @@ const dateRange = (item) => {
       margin: 0 6px 6px 0;
       border-radius: 12px;
       background: #eaf2fe;
-      color: #4684e2;
+      color: var(--brand);
       font-size: 12px;
     }
   }
@@ -407,7 +407,7 @@ const dateRange = (item) => {
       width: 3px;
       height: 14px;
       border-radius: 2px;
-      background: #4684e2;
+      background: var(--brand);
       content: '';
     }
   }
@@ -439,7 +439,7 @@ const dateRange = (item) => {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: #4684e2;
+        background: var(--brand);
       }
 
       .rp-item-head {
@@ -463,7 +463,7 @@ const dateRange = (item) => {
 
       .rp-item-sub {
         margin-top: 4px;
-        color: #4684e2;
+        color: var(--brand);
         font-size: 13px;
       }
 
@@ -475,6 +475,40 @@ const dateRange = (item) => {
         white-space: pre-wrap;
       }
     }
+  }
+}
+@media (max-width: 760px) {
+  .rp-body {
+    flex-direction: column;
+    max-height: min(78vh, 720px);
+  }
+
+  .rp-side {
+    width: 100%;
+    flex: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rp-header {
+    padding: 0 14px;
+  }
+
+  .rp-header .rp-tip {
+    display: none;
+  }
+
+  .rp-main {
+    padding: 20px 18px 24px;
+  }
+
+  .rp-main .rp-timeline .rp-item .rp-item-head {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .rp-main .rp-timeline .rp-item .rp-item-date {
+    margin-left: 0;
   }
 }
 </style>

@@ -51,8 +51,43 @@ public class ThingServiceImpl extends ServiceImpl<ThingMapper, Thing> implements
     public List<Thing> getThingList(String keyword, String sort, String c, String tag) {
         QueryWrapper<Thing> queryWrapper = new QueryWrapper<>();
 
-        // 搜索
-        queryWrapper.like(StringUtils.isNotBlank(keyword), "title", keyword);
+        // 搜索职位名称、描述、企业名称和技能标签，和前台搜索提示保持一致。
+        if (StringUtils.isNotBlank(keyword)) {
+            String searchKeyword = keyword.trim();
+            List<Long> matchedCompanyIds = companyMapper.selectList(
+                            new QueryWrapper<Company>().like("title", searchKeyword))
+                    .stream()
+                    .map(Company::getId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+
+            List<Long> matchedTagIds = tagMapper.selectList(
+                            new QueryWrapper<Tag>().like("title", searchKeyword))
+                    .stream()
+                    .map(Tag::getId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+            List<Long> matchedThingIds = matchedTagIds.isEmpty()
+                    ? Collections.emptyList()
+                    : thingTagMapper.selectList(new QueryWrapper<ThingTag>().in("tag_id", matchedTagIds))
+                            .stream()
+                            .map(ThingTag::getThingId)
+                            .filter(Objects::nonNull)
+                            .distinct()
+                            .collect(Collectors.toList());
+
+            queryWrapper.and(matches -> {
+                matches.like("title", searchKeyword)
+                        .or()
+                        .like("description", searchKeyword);
+                if (!matchedCompanyIds.isEmpty()) {
+                    matches.or().in("company_id", matchedCompanyIds);
+                }
+                if (!matchedThingIds.isEmpty()) {
+                    matches.or().in("id", matchedThingIds);
+                }
+            });
+        }
 
         // 排序
         if (StringUtils.isNotBlank(sort)) {

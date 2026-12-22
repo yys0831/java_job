@@ -1,10 +1,9 @@
-// 后端地址。
-// 后端 server.port=9200、context-path=/api，所以接口与静态资源的完整地址是
-//   http://127.0.0.1:9200/api/thing/list
-//   http://127.0.0.1:9200/api/staticfiles/image/xxx.jpeg
-// 原值为 'http://127.0.0.1'（依赖生产环境 Nginx 反向代理到 80 端口），本地开发必须带端口。
-// 端口 9200 而非 9100：9100 落在 Windows 的系统保留端口段内，bind 会报 WinError 10013。
-const BASE_URL = 'http://127.0.0.1:9200'
+// API origin 可由 VITE_API_BASE_URL 覆盖。开发环境默认连本机后端，生产环境默认同源，
+// 适用于由 Nginx 把 /api 反向代理到 Spring Boot 的部署方式。
+const configuredBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+const BASE_URL = configuredBaseUrl
+  ? configuredBaseUrl.replace(/\/+$/, '')
+  : import.meta.env.DEV ? 'http://127.0.0.1:9200' : ''
 
 const USER_ID = 'user_id'
 const USER_NAME = 'user_name'

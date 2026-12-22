@@ -53,7 +53,9 @@ const HEARTBEAT_INTERVAL = 25000;
  * 不允许自定义请求头，REST 那套 TOKEN 头在这里用不了。</p>
  */
 function buildWsUrl(token: string) {
-  const wsBase = BASE_URL.replace(/^http/, 'ws');
+  const wsBase = BASE_URL
+    ? BASE_URL.replace(/^http/, 'ws')
+    : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`;
   return `${wsBase}/api/ws/chat?token=${encodeURIComponent(token)}`;
 }
 

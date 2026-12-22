@@ -54,6 +54,7 @@ import {createLogger} from '/@/utils/logger';
 const log = createLogger('login');
 
 const router = useRouter();
+const route = useRoute();
 const userStore = useUserStore();
 
 const pageData = reactive({
@@ -87,8 +88,15 @@ const handleBackHome = () => {
   router.push({name: 'portal'})
 }
 
-const loginSuccess= ()=> {
-  router.push({ name: 'portal' })
+const loginSuccess = () => {
+  const redirect = route.query.redirect
+  if (typeof redirect === 'string' && redirect.startsWith('/index/')) {
+    router.replace(redirect)
+  } else if (typeof redirect === 'string' && router.hasRoute(redirect)) {
+    router.replace({name: redirect})
+  } else {
+    router.replace({name: 'portal'})
+  }
   message.success('登录成功！')
 }
 

@@ -69,7 +69,7 @@
                 </a-form-item>
               </a-col>
               <a-col span="12">
-                <a-form-item label="分类" name="classification">
+                <a-form-item label="分类" name="classificationId">
                   <a-select placeholder="请选择"
                             allowClear
                             :options="modal.cData"

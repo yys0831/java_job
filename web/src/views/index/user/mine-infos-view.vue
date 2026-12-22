@@ -33,15 +33,15 @@
     <div class="order-box">
       <div class="title">招聘中心</div>
       <div class="list">
-        <div class="mine-item flex-view" @click="clickMenu('companyPostView')">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'companyPostView' }" @click="clickMenu('companyPostView')">
           <img :src="CommentIconImg">
           <span>投递管理</span>
         </div>
-        <div class="mine-item flex-view" @click="clickMenu('myThingView')">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'myThingView' }" @click="clickMenu('myThingView')">
           <img :src="CommentIconImg">
           <span>岗位管理</span>
         </div>
-        <div class="mine-item flex-view" @click="clickMenu('myCompanyView')">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'myCompanyView' }" @click="clickMenu('myCompanyView')">
           <img :src="CommentIconImg">
           <span>公司资料</span>
         </div>
@@ -50,15 +50,15 @@
     <div class="order-box">
       <div class="title">求职中心</div>
       <div class="list">
-        <div class="mine-item flex-view" @click="clickMenu('myPostView')">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'myPostView' }" @click="clickMenu('myPostView')">
           <img :src="SettingIconImage" alt="编辑资料">
           <span>我的投递</span>
         </div>
-        <div class="mine-item flex-view" @click="clickMenu('resumeEditView')">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'resumeEditView' }" @click="clickMenu('resumeEditView')">
           <img :src="SettingIconImage" alt="编辑资料">
           <span>我的简历</span>
         </div>
-        <div class="mine-item flex-view" @click="clickMenu('commentView')">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'commentView' }" @click="clickMenu('commentView')">
           <img :src="SettingIconImage">
           <span>我的评论</span>
         </div>
@@ -67,19 +67,19 @@
     <div class="setting-box">
       <div class="title">个人设置</div>
       <div class="list">
-        <div class="mine-item flex-view" @click="clickMenu('userInfoEditView')">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'userInfoEditView' }" @click="clickMenu('userInfoEditView')">
           <img :src="SettingIconImage" alt="编辑资料">
           <span>编辑资料</span>
         </div>
-        <div class="mine-item flex-view" @click="clickMenu('securityView')">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'securityView' }" @click="clickMenu('securityView')">
           <img :src="SafeIconImage" alt="账号安全">
           <span>账号安全</span>
         </div>
-        <div class="mine-item flex-view" @click="clickMenu('pushView')">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'pushView' }" @click="clickMenu('pushView')">
           <img :src="PushIconImage" alt="推送设置">
           <span>推送设置</span>
         </div>
-        <div class="mine-item flex-view" @click="clickMenu('messageView')">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'messageView' }" @click="clickMenu('messageView')">
           <img :src="MessageIconImage" alt="消息管理">
           <span>消息管理</span>
         </div>
@@ -109,6 +109,7 @@ import {BASE_URL, USER_ID} from '/@/store/constants'
 import {useUserStore} from '/@/store';
 const userStore = useUserStore();
 const router = useRouter();
+const route = useRoute();
 
 
 let collectCount = ref(0)
@@ -179,9 +180,13 @@ const getWishThingList =()=> {
 
 .mine-infos-view {
   width: 235px;
-  margin-right: 20px;
-  border: 1px solid #cedce4;
+  margin-right: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
   height: fit-content;
+  overflow: hidden;
 
   .info-box {
     -webkit-box-align: center;
@@ -205,7 +210,7 @@ const getWishThingList =()=> {
     overflow: hidden;
 
     .nick {
-      color: #152844;
+      color: var(--text-1);
       font-weight: 600;
       font-size: 18px;
       line-height: 24px;
@@ -273,7 +278,7 @@ const getWishThingList =()=> {
   }
 
   .intro-box {
-    border-top: 1px solid #cedce4;
+    border-top: 1px solid var(--line);
     padding: 16px;
 
     .title {
@@ -294,7 +299,7 @@ const getWishThingList =()=> {
 
   .create-box {
     cursor: pointer;
-    border-top: 1px solid #cedce4;
+    border-top: 1px solid var(--line);
     padding: 16px;
 
     .title {
@@ -345,9 +350,13 @@ const getWishThingList =()=> {
       padding-left: 16px;
 
       .mine-item {
-        border-top: 1px dashed #cedce4;
+        border-top: 1px dashed var(--line);
         cursor: pointer;
         height: 48px;
+        padding: 0 10px;
+        margin-left: -10px;
+        border-radius: 7px;
+        transition: color .18s, background .18s;
         -webkit-box-align: center;
         -ms-flex-align: center;
         align-items: center;
@@ -362,6 +371,14 @@ const getWishThingList =()=> {
           color: #152844;
           font-size: 14px;
         }
+
+        &:hover, &.active {
+          background: var(--brand-soft);
+
+          span {
+            color: var(--brand);
+          }
+        }
       }
 
       .mine-item:first-child {
@@ -371,7 +388,7 @@ const getWishThingList =()=> {
   }
 
   .setting-box {
-    border-top: 1px solid #cedce4;
+    border-top: 1px solid var(--line);
     padding: 16px;
 
     .title {
@@ -388,9 +405,13 @@ const getWishThingList =()=> {
     }
 
     .mine-item {
-      border-top: 1px dashed #cedce4;
+      border-top: 1px dashed var(--line);
       cursor: pointer;
       height: 48px;
+      padding: 0 10px;
+      margin-left: -10px;
+      border-radius: 7px;
+      transition: color .18s, background .18s;
       -webkit-box-align: center;
       -ms-flex-align: center;
       align-items: center;
@@ -405,10 +426,38 @@ const getWishThingList =()=> {
         color: #152844;
         font-size: 14px;
       }
+
+      &:hover, &.active {
+        background: var(--brand-soft);
+
+        span {
+          color: var(--brand);
+        }
+      }
     }
 
     .mine-item:first-child {
       border: none;
+    }
+  }
+}
+@media (max-width: 820px) {
+  .mine-infos-view {
+    width: 100%;
+    margin-bottom: 16px;
+
+    .order-box .list, .setting-box .list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px 8px;
+      padding-left: 0;
+    }
+
+    .order-box .list .mine-item, .setting-box .mine-item {
+      height: 42px;
+      margin-left: 0;
+      padding: 0 8px;
+      border: 0;
     }
   }
 }

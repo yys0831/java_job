@@ -203,14 +203,12 @@ const modal = reactive({
     classification: undefined,
     tag: [],
     imageFile: undefined,
-    status: undefined,
     birthday: undefined,
     education: undefined,
     school: undefined
   },
   rules: {
-    name: [{ required: true, message: '请输入', trigger: 'change' }],
-    status: [{ required: true, message: '请选择状态', trigger: 'change' }]
+    name: [{ required: true, message: '请输入', trigger: 'change' }]
   },
 });
 
@@ -342,9 +340,6 @@ const handleOk = () => {
           formData.append("coverFile", modal.form.imageFile)
         }
 
-        if (modal.form.status) {
-          formData.append('status', modal.form.status)
-        }
         if (modal.form.name) {
           formData.append('name', modal.form.name)
         }

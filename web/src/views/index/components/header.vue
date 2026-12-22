@@ -1,6 +1,13 @@
 <template>
   <div class="main-bar-view">
     <div class="bar-inner">
+      <button v-if="!['portal', 'login', 'register'].includes(String(route.name))" class="back-button" type="button"
+              aria-label="返回上一页" title="返回上一页" @click="goBack">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+          <path d="M15 5 8 12l7 7M8 12h12" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
       <!-- 品牌 -->
       <div class="brand" @click="goHome">
         <div class="brand-logo">
@@ -16,6 +23,13 @@
           <span>岗位智能推荐</span>
         </div>
       </div>
+
+      <button class="mobile-menu-toggle" type="button" :aria-expanded="mobileMenuVisible"
+              aria-label="打开导航菜单" @click="mobileMenuVisible = !mobileMenuVisible">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
 
       <!-- 导航 -->
       <nav class="nav">
@@ -81,6 +95,21 @@
       </div>
     </div>
 
+    <div v-if="mobileMenuVisible" class="mobile-menu">
+      <nav class="mobile-menu-links" aria-label="主导航">
+        <a @click="goMobile('portal')">首页</a>
+        <a @click="goSearchMobile('')">职位</a>
+        <a @click="goUserCenterMobile('resumeEditView')">我的简历</a>
+        <a @click="goUserCenterMobile('myPostView')">投递记录</a>
+        <a @click="goUserCenterMobile('collectThingView')">我的收藏</a>
+      </nav>
+      <div class="mobile-menu-search">
+        <img :src="SearchIcon" class="search-icon" alt="">
+        <input v-model="mobileKeyword" placeholder="搜索职位或公司" @keyup.enter="goSearchMobile(mobileKeyword)">
+        <button type="button" @click="goSearchMobile(mobileKeyword)">搜索</button>
+      </div>
+    </div>
+
     <!-- 系统公告抽屉（数据来自 b_notice，全站可见，与聊天无关） -->
     <a-drawer
         title="系统公告"
@@ -132,6 +161,8 @@ const userStore = useUserStore();
 const chatStore = useChatStore();
 
 const keywordRef = ref()
+const mobileKeyword = ref('')
+const mobileMenuVisible = ref(false)
 const avatarUrl = ref('')
 
 let loading = ref(false)
@@ -224,8 +255,27 @@ const getMessageList = () => {
 const goHome = () => {
   router.push({name: 'portal'})
 }
+const goBack = () => {
+  if (typeof window !== 'undefined' && typeof window.history.state?.back === 'string') {
+    router.back()
+  } else {
+    router.replace({name: 'portal'})
+  }
+}
 const go = (name: string) => {
   router.push({name})
+}
+const goMobile = (name: string) => {
+  mobileMenuVisible.value = false
+  go(name)
+}
+const goSearchMobile = (keyword: string) => {
+  mobileMenuVisible.value = false
+  goSearch(keyword)
+}
+const goUserCenterMobile = (menuName: string) => {
+  mobileMenuVisible.value = false
+  goUserCenter(menuName)
 }
 const isUserCenter = (menu: string) => {
   return route.name === menu
@@ -275,11 +325,124 @@ const onClose = () => {
 }
 
 .bar-inner {
-  width: 1200px;
+  width: min(1200px, calc(100% - 48px));
   height: 64px;
   margin: 0 auto;
   display: flex;
   align-items: center;
+}
+
+.mobile-menu-toggle {
+  display: none;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-right: 12px;
+  padding: 8px;
+  border: 1px solid var(--line) !important;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text-2);
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+
+  span {
+    display: block;
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+}
+
+.mobile-menu {
+  display: none;
+  position: absolute;
+  top: 64px;
+  left: 0;
+  width: 100%;
+  padding: 14px max(16px, calc((100% - 1200px) / 2));
+  border-top: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 14px 24px rgba(23, 43, 61, .12);
+}
+
+.mobile-menu-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  margin-bottom: 12px;
+
+  a {
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text-2);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+  }
+}
+
+.mobile-menu-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 5px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f7f9fb;
+
+  .search-icon {
+    width: 16px;
+    height: 16px;
+    opacity: .55;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    color: var(--text-1);
+  }
+
+  button {
+    flex: none;
+    height: 32px;
+    padding: 0 14px;
+    border: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    background: var(--brand);
+    color: #fff;
+  }
+}
+
+.back-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 10px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color .18s, border-color .18s, background .18s;
+
+  &:hover {
+    color: var(--brand);
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
 }
 
 // ---------------- 品牌 ----------------
@@ -361,6 +524,7 @@ const onClose = () => {
 .search-entry {
   position: relative;
   flex: 1;
+  min-width: 0;
   max-width: 300px;
   height: 36px;
   margin-left: 20px;
@@ -558,6 +722,99 @@ const onClose = () => {
     color: var(--text-2);
     font-size: 13px;
     line-height: 21px;
+  }
+}
+
+@media (max-width: 980px) {
+  .mobile-menu {
+    display: block;
+  }
+  .nav {
+    display: none;
+  }
+
+  .brand {
+    margin-right: 16px;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .bar-inner {
+    width: calc(100% - 24px);
+  }
+
+  .back-button {
+    width: 30px;
+    height: 30px;
+    margin-right: 8px;
+  }
+
+  .brand {
+    margin-right: 10px;
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      margin-right: 7px;
+    }
+
+    .brand-name {
+      font-size: 17px;
+
+      span {
+        display: none;
+      }
+    }
+  }
+
+  .search-entry {
+    max-width: none;
+    height: 32px;
+    margin-left: 0;
+
+    .search-btn {
+      padding: 0 10px;
+    }
+  }
+
+  .right-view {
+    flex: none;
+    gap: 10px;
+    margin-left: auto;
+
+    .nickname {
+      display: none;
+    }
+
+    .ghost-btn {
+      padding: 0 12px;
+      font-size: 13px;
+    }
+  }
+
+  .mobile-menu-toggle {
+    margin-right: 8px;
+  }
+
+  .search-entry {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .brand .brand-name {
+    display: none;
+  }
+
+  .brand .brand-logo {
+    margin-right: 0;
+  }
+
+  .right-view {
+    gap: 8px;
   }
 }
 </style>

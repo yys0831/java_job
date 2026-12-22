@@ -53,12 +53,13 @@ export default {
 
 .user {
   display: block;
+  min-height: 100vh;
+  background: var(--page-bg);
 }
 
 .user-center {
-  max-width: 1200px;
-  min-width: 800px;
-  margin: 80px auto;
+  width: min(1200px, calc(100% - 48px));
+  margin: 88px auto 48px;
 }
 
 .back-button {
@@ -67,10 +68,10 @@ export default {
   gap: 6px;
   margin-bottom: 12px;
   padding: 7px 12px;
-  border: 1px solid #cedce4;
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: #fff;
-  color: #152844;
+  color: var(--text-2);
   font-size: 14px;
   cursor: pointer;
 
@@ -83,12 +84,41 @@ export default {
 .user-content {
   display: flex;
   flex-direction: row;
+  gap: 20px;
+  align-items: flex-start;
+
   .user-content-left {
-  }
-  .user-content-right{
-     flex: 1;
-    padding-right: 20px;
+    flex: 0 0 235px;
   }
 
+  .user-content-right{
+    flex: 1;
+    min-width: 0;
+    padding: 20px 24px 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: var(--shadow-card);
+  }
+}
+
+@media (max-width: 820px) {
+  .user-center {
+    width: calc(100% - 32px);
+    margin-top: 76px;
+  }
+
+  .user-content {
+    flex-direction: column;
+  }
+
+  .user-content-left, .user-content-right {
+    width: 100%;
+    flex-basis: auto !important;
+  }
+
+  .user-content .user-content-right {
+    padding: 16px 18px 24px;
+  }
 }
 </style>

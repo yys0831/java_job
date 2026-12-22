@@ -51,6 +51,7 @@
 </template>
 
 <script>
+import {message} from 'ant-design-vue'
 import {sysInfoApi} from '/@/api/overview'
 
 export default {
@@ -64,8 +65,11 @@ export default {
     getSysInfo () {
       this.loading = true
       sysInfoApi().then(res => {
-        this.loading = false
         this.data = res.data
+      }).catch(err => {
+        message.error(err?.msg || '系统信息加载失败，请稍后重试')
+      }).finally(() => {
+        this.loading = false
       })
     }
   },

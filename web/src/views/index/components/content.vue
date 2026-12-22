@@ -13,7 +13,7 @@
             <a-select-option v-for="c in cities" :key="c" :value="c">{{ c }}</a-select-option>
           </a-select>
           <span class="divider"></span>
-          <input class="hero-input" v-model="filter.keyword" placeholder="搜索职位、公司或技能，如：Java 后端"
+          <input class="hero-input" v-model="filter.keyword" placeholder="搜索职位名称、公司或技能，如：Java 后端"
                  @keyup.enter="doSearch"/>
           <button class="hero-btn" @click="doSearch">搜索</button>
         </div>
@@ -213,7 +213,11 @@ const reload = () => {
 const doSearch = () => {
   const kw = (filter.keyword || '').trim()
   // 路由内跳转（不开新标签、不整页重载）
-  router.push({name: 'search', query: {keyword: kw}})
+  const searchQuery = {keyword: kw}
+  if (filter.city && filter.city !== '全国') {
+    searchQuery.city = filter.city
+  }
+  router.push({name: 'search', query: searchQuery})
 }
 const doSearchWord = (w) => {
   filter.keyword = w
@@ -299,19 +303,19 @@ watch(() => filter.city, () => applyCityFilter())
   position: relative;
   overflow: hidden;
   background: var(--brand-gradient);
-  padding: 46px 0 54px;
+  padding: 52px 0 58px;
 }
 
 .hero-inner {
   position: relative;
   z-index: 2;
-  width: 1200px;
+  width: min(1200px, calc(100% - 48px));
   margin: 0 auto;
 }
 
 .hero-title {
   margin: 0 0 8px;
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 700;
   color: #fff;
   letter-spacing: 1px;
@@ -330,15 +334,15 @@ watch(() => filter.city, () => applyCityFilter())
   height: 52px;
   padding: 0 6px 0 6px;
   background: #fff;
-  border-radius: 27px;
-  box-shadow: 0 10px 26px rgba(0, 90, 90, .18);
+  border-radius: 16px;
+  box-shadow: 0 14px 32px rgba(0, 72, 78, .2);
 
   .city-select {
     width: 106px;
     margin-right: 2px;
 
     :deep(.ant-select-selector) {
-      border-radius: 22px !important;
+      border-radius: 12px !important;
       box-shadow: none !important;
       background: transparent !important;
     }
@@ -377,7 +381,7 @@ watch(() => filter.city, () => applyCityFilter())
     height: 42px;
     padding: 0 34px;
     border: 0;
-    border-radius: 22px;
+    border-radius: 12px;
     background: var(--brand);
     color: #fff;
     font-size: 15px;
@@ -439,8 +443,8 @@ watch(() => filter.city, () => applyCityFilter())
   display: flex;
   align-items: flex-start;
   gap: 20px;
-  width: 1200px;
-  margin: 24px auto 0;
+  width: min(1200px, calc(100% - 48px));
+  margin: 28px auto 0;
 }
 
 .side {
@@ -453,6 +457,7 @@ watch(() => filter.city, () => applyCityFilter())
   border-radius: var(--radius);
   padding: 16px 18px 20px;
   box-shadow: var(--shadow-card);
+  border: 1px solid var(--line);
 
   & + .side-panel {
     margin-top: 16px;
@@ -530,16 +535,16 @@ watch(() => filter.city, () => applyCityFilter())
 .tab-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 16px;
 
   span {
     position: relative;
-    padding: 7px 16px;
+    padding: 9px 18px;
     font-size: 14px;
     color: var(--text-2);
     background: #fff;
-    border-radius: 18px;
+    border-radius: 12px;
     cursor: pointer;
     transition: all .18s;
 
@@ -595,5 +600,98 @@ watch(() => filter.city, () => applyCityFilter())
 .page-view {
   margin-top: 26px;
   text-align: center;
+}
+
+@media (max-width: 1248px) {
+  .hero-inner, .home-main {
+    width: min(1200px, calc(100% - 48px));
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    padding: 34px 0 38px;
+  }
+
+  .hero-title {
+    font-size: 28px;
+  }
+
+  .hero-search {
+    width: 100%;
+  }
+
+  .hero-search .hero-btn {
+    padding: 0 18px;
+  }
+
+  .hero-search {
+    border-radius: 14px;
+  }
+
+  .home-main {
+    flex-direction: column;
+  }
+
+  .home-main > .side {
+    width: 100%;
+  }
+
+  .side-panel {
+    padding: 12px 14px;
+  }
+
+  .cate-list {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+
+    li {
+      flex: none;
+      margin-left: 0;
+      padding: 7px 10px;
+      white-space: nowrap;
+    }
+  }
+
+  .home-main > .main {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding: 30px 0 34px;
+  }
+
+  .hero-inner, .home-main {
+    width: calc(100% - 32px);
+  }
+
+  .hero-title {
+    font-size: 26px;
+  }
+
+  .hero-sub {
+    max-width: 300px;
+    line-height: 21px;
+  }
+
+  .hero-search .city-select {
+    width: 82px;
+  }
+
+  .hero-search .divider {
+    margin-right: 8px;
+  }
+
+  .hero-search .hero-input {
+    font-size: 13px;
+  }
+
+  .hero-search .hero-btn {
+    padding: 0 13px;
+  }
 }
 </style>

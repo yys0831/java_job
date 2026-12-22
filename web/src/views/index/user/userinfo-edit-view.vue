@@ -162,13 +162,13 @@ input, textarea {
   flex: 1;
 
   .list-title {
-    color: #152844;
+    color: var(--text-1);
     font-weight: 600;
     font-size: 18px;
     line-height: 48px;
     height: 48px;
     margin-bottom: 4px;
-    border-bottom: 1px solid #cedce4;
+    border-bottom: 1px solid var(--line);
   }
 
   .edit-view {
@@ -232,17 +232,24 @@ input, textarea {
       }
 
       .input-dom {
-        width: 400px;
+        width: min(400px, 100%);
       }
 
       .input-dom {
-        background: #f8fafb;
-        border-radius: 4px;
+        background: #f7f9fb;
+        border: 1px solid var(--line);
+        border-radius: 8px;
         height: 40px;
         line-height: 40px;
         font-size: 14px;
         color: #152844;
         padding: 0 12px;
+        transition: border-color .18s, box-shadow .18s;
+
+        &:focus {
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(0, 166, 167, .12);
+        }
       }
 
       .tip {
@@ -262,11 +269,18 @@ input, textarea {
         line-height: 22px;
         font-size: 14px;
         color: #152844;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+
+        &:focus {
+          border-color: var(--brand);
+          box-shadow: 0 0 0 3px rgba(0, 166, 167, .12);
+        }
       }
     }
 
     .save {
-      background: #4684e2;
+      background: var(--brand-gradient);
       border-radius: 32px;
       width: 96px;
       height: 32px;
@@ -276,6 +290,12 @@ input, textarea {
       border: none;
       outline: none;
       cursor: pointer;
+      transition: box-shadow .18s, transform .18s;
+
+      &:hover {
+        box-shadow: 0 5px 14px rgba(0, 166, 167, .22);
+        transform: translateY(-1px);
+      }
     }
 
     .mg {
@@ -284,4 +304,28 @@ input, textarea {
   }
 }
 
+@media (max-width: 640px) {
+  .content-list .edit-view .item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .content-list .edit-view .item .label {
+    width: auto;
+  }
+
+  .content-list .edit-view .item .right-box {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .content-list .edit-view .item .input-dom {
+    width: 100%;
+  }
+
+  .content-list .edit-view .mg {
+    margin-left: 0;
+  }
+}
 </style>

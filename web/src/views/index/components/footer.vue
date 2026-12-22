@@ -37,7 +37,7 @@ export default {
 }
 
 .footer-inner {
-  width: 1200px;
+  width: min(1200px, calc(100% - 48px));
   margin: 0 auto;
   text-align: center;
 }
@@ -77,5 +77,25 @@ export default {
   font-size: 12px;
   line-height: 20px;
   color: var(--text-3);
+}
+
+@media (max-width: 600px) {
+  .footer-view {
+    margin-top: 32px;
+    padding: 24px 0;
+  }
+
+  .footer-inner {
+    width: calc(100% - 32px);
+  }
+
+  .foot-link-box {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .foot-link-box .foot-link {
+    margin: 0 9px;
+  }
 }
 </style>

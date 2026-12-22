@@ -6,7 +6,7 @@
       <div class="search-bar-inner">
         <div class="kw-box">
           <img :src="SearchIcon" class="kw-icon">
-          <input v-model="query.keyword" placeholder="搜索职位、公司或技能" @keyup.enter="doSearch"/>
+          <input v-model="query.keyword" placeholder="搜索职位名称、公司或技能" @keyup.enter="doSearch"/>
           <button class="kw-btn" @click="doSearch">搜索</button>
         </div>
         <div class="hot-words">
@@ -108,6 +108,7 @@
 
 <script setup>
 import {createLogger} from '/@/utils/logger';
+import {message} from 'ant-design-vue'
 const log = createLogger('index:components:search-content-view');
 
 import {listApi as listThingList} from '/@/api/thing'
@@ -144,24 +145,55 @@ const filter = reactive({
 
 onMounted(() => {
   query.keyword = (route.query.keyword || '').toString()
+  const initialCity = (route.query.city || '').toString()
+  filter.city = cities.includes(initialCity) ? initialCity : '全国'
   search()
 })
 
-// 只监听 keyword 而不是整个 route.query：后者在每次路由跳转时都会变成新对象，
+// 只监听搜索关键词和城市，而不是整个 route.query：后者在每次路由跳转时都会变成新对象，
 // 从本页点进职位详情（query 变成 {id: 1}）也会触发一次无意义的搜索请求。
 // 再加路由名与同值守卫，避免"路由正在切走"时的多余请求。
-watch(() => route.query.keyword, (newKeyword, oldKeyword) => {
+watch(() => [route.query.keyword, route.query.city], ([newKeyword, newCity], [oldKeyword, oldCity]) => {
   const kw = (newKeyword || '').toString()
-  if (route.name !== 'search' || kw === (oldKeyword || '').toString()) {
+  const city = (newCity || '').toString()
+  if (route.name !== 'search') {
     return
   }
+  const keywordChanged = kw !== (oldKeyword || '').toString()
+  const cityChanged = city !== (oldCity || '').toString()
+  if (!keywordChanged && !cityChanged) return
+
   query.keyword = kw
-  search()
+  filter.city = cities.includes(city) ? city : '全国'
+  if (keywordChanged) search()
+})
+
+watch(() => filter.city, (city) => {
+  if (route.name !== 'search') return
+  const nextCity = city === '全国' ? undefined : city
+  const currentCity = typeof route.query.city === 'string' ? route.query.city : undefined
+  if (currentCity === nextCity) return
+
+  const nextQuery = {...route.query}
+  if (nextCity) {
+    nextQuery.city = nextCity
+  } else {
+    delete nextQuery.city
+  }
+  router.replace({name: 'search', query: nextQuery})
+})
+
+watch(() => [filter.city, filter.expe, filter.education, filter.salary, sortIndex.value], () => {
+  page.value = 1
 })
 
 const doSearch = () => {
   if (route.name === 'search') {
-    router.replace({name: 'search', query: {keyword: query.keyword}})
+    const searchQuery = {keyword: query.keyword}
+    if (filter.city !== '全国') {
+      searchQuery.city = filter.city
+    }
+    router.replace({name: 'search', query: searchQuery})
   }
 }
 const searchWord = (w) => {
@@ -186,6 +218,7 @@ const search = () => {
     page.value = 1
   }).catch(err => {
     log.debug(err)
+    message.error(err?.msg || '职位加载失败，请稍后重试')
     loading.value = false
   })
 }
@@ -284,6 +317,7 @@ const handleDetail = (item) => {
 
 .search-bar-inner {
   width: 1200px;
+  max-width: calc(100% - 48px);
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -426,5 +460,33 @@ const handleDetail = (item) => {
 .page-view {
   margin-top: 26px;
   text-align: center;
+}
+
+@media (max-width: 900px) {
+  .search-bar-inner {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .kw-box {
+    width: 100%;
+  }
+
+  .hot-words {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .result-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .result-head .sort-tabs {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
 }
 </style>

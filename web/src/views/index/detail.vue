@@ -84,7 +84,6 @@
                     @click="selectTab(0)">职位描述</span>
               <span class="tab" :class="selectTabIndex === 1 ? 'tab-select' : ''"
                     @click="selectTab(1)">评论 {{ commentData.length ? '(' + commentData.length + ')' : '' }}</span>
-              <span class="tab-underline" :style="{left: tabUnderLeft + 'px'}"></span>
             </div>
 
             <!-- 职位描述 -->
@@ -102,7 +101,9 @@
                 <img :src="AvatarIcon" class="mine-img">
                 <input placeholder="说点什么..." class="content-input" ref="commentRef"
                        @keyup.enter="sendComment()">
-                <button class="send-btn" @click="sendComment()">发送</button>
+                <button class="send-btn" :disabled="commentSubmitting" @click="sendComment()">
+                  {{ commentSubmitting ? '发送中…' : '发送' }}
+                </button>
               </div>
 
               <div class="tab-view flex-view">
@@ -233,7 +234,6 @@ let thingId = ref('')
 let detailData = ref({})
 let tabData = ref(['职位描述', '评论'])
 let selectTabIndex = ref(0)
-let tabUnderLeft = ref(0)
 
 let commentData = ref([])
 let similarData = ref([])
@@ -248,6 +248,7 @@ let sortIndex = ref(0)
 let order = ref('recent') // 默认排序最新
 
 let commentRef = ref()
+let commentSubmitting = ref(false)
 
 // 岗位标签（后端 tagTitles 或 tags 兜底）
 const tagTitles = computed(() => {
@@ -308,8 +309,6 @@ watch(() => userStore.user_id, () => {
 
 const selectTab = (index) => {
   selectTabIndex.value = index
-  // 下划线跟随：tab 等宽 8px 内边距 + 20px 间距
-  tabUnderLeft.value = index * 88 + 14
 }
 
 const getThingDetail = () => {
@@ -546,7 +545,7 @@ const handleOrder = (detailData) => {
 const handleChat = async () => {
   if (!localStorage.getItem(USER_TOKEN)) {
     message.warn('请先登录后再发起沟通')
-    router.push({name: 'login', query: {redirect: 'detail'}})
+    router.push({name: 'login', query: {redirect: route.fullPath}})
     return
   }
   const hrId = detailData.value.userId
@@ -577,23 +576,34 @@ const handleDetail = (item) => {
   router.push({name: 'detail', query: {id: item.id}})
 }
 
-const sendComment = () => {
+const sendComment = async () => {
+  if (commentSubmitting.value || !commentRef.value) {
+    return
+  }
   let text = commentRef.value.value.trim()
   if (text.length <= 0) {
     return
   }
-  commentRef.value.value = ''
   let userId = userStore.user_id
   if (userId) {
     log.info('发表评论 thingId=%s userId=%s', thingId.value, userId)
-    createCommentApi({content: text, thingId: thingId.value, userId: userId}).then(res => {
+    commentSubmitting.value = true
+    try {
+      await createCommentApi({content: text, thingId: thingId.value, userId: userId})
+      if (commentRef.value && commentRef.value.value.trim() === text) {
+        commentRef.value.value = ''
+      }
       getCommentList()
-    }).catch(err => {
+      message.success('评论已发布')
+    } catch (err) {
       log.warn('评论发布失败 thingId=%s : %s', thingId.value, err && err.msg, err)
-    })
+      message.error(err?.msg || '评论发布失败，请稍后重试')
+    } finally {
+      commentSubmitting.value = false
+    }
   } else {
     message.warn('请先登录！')
-    router.push({name: 'login'})
+    router.push({name: 'login', query: {redirect: route.fullPath}})
   }
 }
 
@@ -639,7 +649,7 @@ const sortCommentList = (sortType) => {
 }
 
 .page-body {
-  width: 1100px;
+  width: min(1100px, calc(100% - 48px));
   // 顶栏是 position:fixed，高度 64px，这里必须留出等高内边距，否则内容被盖住
   padding-top: 84px;
   margin: 0 auto 40px;
@@ -651,8 +661,8 @@ const sortCommentList = (sortType) => {
   align-items: flex-start;
   justify-content: space-between;
   background: #fff;
-  border-radius: 12px;
-  padding: 28px 32px;
+  border-radius: 16px;
+  padding: 30px 34px;
   box-shadow: var(--shadow-card);
   border: 1px solid var(--line);
 }
@@ -884,7 +894,7 @@ const sortCommentList = (sortType) => {
 
 .card {
   background: #fff;
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 24px 28px;
   box-shadow: var(--shadow-card);
   border: 1px solid var(--line);
@@ -899,6 +909,7 @@ const sortCommentList = (sortType) => {
 }
 
 .tab {
+  position: relative;
   padding: 0 36px 0 0;
   font-size: 16px;
   color: var(--text-2);
@@ -915,14 +926,15 @@ const sortCommentList = (sortType) => {
   font-weight: 600;
 }
 
-.tab-underline {
+.tab-select::after {
+  content: '';
   position: absolute;
-  bottom: -1px;
+  bottom: -13px;
+  left: 0;
   width: 22px;
   height: 3px;
   border-radius: 2px;
   background: var(--brand);
-  transition: left .3s;
 }
 
 // ==================== 职位描述 ====================
@@ -1000,6 +1012,11 @@ const sortCommentList = (sortType) => {
       border: 0;
       cursor: pointer;
       transition: background .2s;
+
+      &:disabled {
+        cursor: wait;
+        opacity: .65;
+      }
 
       &:hover {
         background: var(--brand-hover);
@@ -1216,6 +1233,92 @@ const sortCommentList = (sortType) => {
     font-style: normal;
     font-weight: 600;
     margin-left: 6px;
+  }
+}
+
+@media (max-width: 980px) {
+  .content-grid {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .content-main, .content-side {
+    width: 100%;
+    flex: auto;
+  }
+
+  .content-side {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .page-body {
+    width: calc(100% - 32px);
+    padding-top: 76px;
+  }
+
+  .detail-job-card {
+    flex-direction: column;
+    padding: 22px 20px;
+  }
+
+  .detail-job-main {
+    width: 100%;
+  }
+
+  .detail-job-cover {
+    flex-basis: 64px;
+    width: 64px;
+    height: 64px;
+    margin-right: 16px;
+  }
+
+  .job-title {
+    font-size: 22px;
+    line-height: 29px;
+  }
+
+  .job-salary {
+    font-size: 21px;
+    line-height: 29px;
+  }
+
+  .detail-job-side {
+    width: 100%;
+    max-width: 360px;
+    flex-basis: auto;
+    margin: 24px 0 0;
+  }
+
+  .card {
+    padding: 20px 18px;
+  }
+
+  .tabs {
+    gap: 0;
+  }
+
+  .tab {
+    padding-right: 36px;
+    font-size: 15px;
+  }
+
+  .thing-comment .publish {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .thing-comment .publish .mine-img {
+    margin-right: 2px;
+  }
+
+  .thing-comment .publish .content-input {
+    min-width: 0;
+  }
+
+  .thing-comment .publish .send-btn {
+    margin-left: auto;
   }
 }
 </style>
