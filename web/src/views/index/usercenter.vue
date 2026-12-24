@@ -4,10 +4,6 @@
     <Header />
 
     <div class="user-center">
-      <button class="back-button" type="button" @click="goBack">
-        <arrow-left-outlined />
-        返回
-      </button>
       <div class="user-content">
         <div class="user-content-left">
           <MineInfosView />
@@ -23,29 +19,15 @@
   </div>
 </template>
 <script>
-import { ArrowLeftOutlined } from '@ant-design/icons-vue'
-import { useRouter } from 'vue-router'
 import Header from '/@/views/index/components/header.vue'
 import Footer from '/@/views/index/components/footer.vue'
 import MineInfosView from '/@/views/index/user/mine-infos-view.vue'
 
 export default {
   components: {
-    ArrowLeftOutlined,
     MineInfosView,
     Footer,
     Header
-  },
-  setup () {
-    const router = useRouter()
-    const goBack = () => {
-      if (router.options.history.state.back) {
-        router.back()
-      } else {
-        router.push({ name: 'portal' })
-      }
-    }
-    return { goBack }
   }
 }
 </script>
@@ -60,25 +42,6 @@ export default {
 .user-center {
   width: min(1200px, calc(100% - 48px));
   margin: 88px auto 48px;
-}
-
-.back-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
-  padding: 7px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--text-2);
-  font-size: 14px;
-  cursor: pointer;
-
-  &:hover {
-    border-color: #0aa6a6;
-    color: #0a9999;
-  }
 }
 
 .user-content {

@@ -7,6 +7,7 @@
           <path d="M15 5 8 12l7 7M8 12h12" stroke="currentColor" stroke-width="1.8"
                 stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
+        <span>返回</span>
       </button>
       <!-- 品牌 -->
       <div class="brand" @click="goHome">
@@ -440,20 +441,25 @@ const onClose = () => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
+  gap: 5px;
   height: 34px;
+  padding: 0 12px 0 10px;
   margin-right: 10px;
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: 999px;
   background: #fff;
   color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: color .18s, border-color .18s, background .18s;
+  box-shadow: 0 2px 6px rgba(12, 62, 78, .05);
+  transition: color .18s, border-color .18s, background .18s, box-shadow .18s;
 
   &:hover {
     color: var(--brand);
     border-color: var(--brand);
     background: var(--brand-soft);
+    box-shadow: 0 4px 10px rgba(0, 166, 167, .12);
   }
 }
 
@@ -762,7 +768,12 @@ const onClose = () => {
   .back-button {
     width: 30px;
     height: 30px;
+    padding: 0;
     margin-right: 8px;
+
+    span {
+      display: none;
+    }
   }
 
   .brand {
