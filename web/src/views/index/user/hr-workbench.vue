@@ -89,8 +89,8 @@
     <section class="wb-card talent-card">
       <div class="card-head talent-head">
         <div>
-          <h3>本企业人才库</h3>
-          <p class="talent-sub"> 共 {{ talents.length }} 位投递过本企业岗位或沟通过的求职者 · 可查看在线简历，附件简历需求职者在沟通中主动分享 </p>
+          <h3>人才库</h3>
+          <p class="talent-sub"> 共 {{ talents.length }} 位求职者 · 可查看在线简历并主动联系，附件简历需求职者在沟通中主动分享 </p>
         </div>
         <div class="talent-search">
           <a-input v-model:value="keyword" placeholder="搜索姓名、期望职位、技能" allow-clear @press-enter="loadTalents" />
@@ -123,7 +123,7 @@
           </div>
         </div>
       </div>
-      <a-empty v-else description="暂无投递过本企业岗位或与本企业沟通过的求职者" class="wb-empty" />
+      <a-empty v-else description="暂无求职者简历" class="wb-empty" />
     </section>
 
     <resume-preview v-model:open="previewOpen" :resume-id="previewResumeId" />

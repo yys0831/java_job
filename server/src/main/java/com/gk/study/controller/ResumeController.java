@@ -8,16 +8,10 @@ import com.gk.study.entity.Resume;
 import com.gk.study.entity.ResumeAttachment;
 import com.gk.study.entity.ResumeSection;
 import com.gk.study.entity.Message;
-import com.gk.study.entity.Company;
-import com.gk.study.entity.Conversation;
-import com.gk.study.entity.Post;
-import com.gk.study.mapper.ConversationMapper;
 import com.gk.study.mapper.MessageMapper;
 import com.gk.study.permission.Access;
 import com.gk.study.permission.AccessLevel;
 import com.gk.study.security.AuthContext;
-import com.gk.study.service.CompanyService;
-import com.gk.study.service.PostService;
 import com.gk.study.service.ResumeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,9 +53,9 @@ import java.util.UUID;
  * <ol>
  *   <li><b>简历附件落盘</b> —— 原实现只处理了头像（coverFile），
  *       简历附件使用独立记录，支持多份文件并按扩展名做白名单校验。</li>
- *   <li><b>按角色控制查看范围</b> —— 企业 HR 只能查看<b>投递过本企业岗位或与本企业 HR
- *       有过沟通</b>的候选人在线简历；附件简历不随在线简历返回，只有求职者在会话中
- *       主动分享后，对应 HR 才能通过受保护接口下载查看。</li>
+ *   <li><b>按角色控制查看范围</b> —— 企业 HR 可浏览所有求职者的在线简历；
+ *       附件简历不随在线简历返回，只有求职者在会话中主动分享后，对应 HR
+ *       才能通过受保护接口下载查看。</li>
  * </ol>
  */
 @RestController
@@ -87,15 +81,6 @@ public class ResumeController {
 
     @Autowired
     MessageMapper messageMapper;
-
-    @Autowired
-    ConversationMapper conversationMapper;
-
-    @Autowired
-    CompanyService companyService;
-
-    @Autowired
-    PostService postService;
 
     @Autowired
     ObjectMapper objectMapper;
@@ -139,8 +124,7 @@ public class ResumeController {
      * 招聘方查看求职者的在线简历。
      *
      * <p>放行条件：当前登录账号是简历本人、平台管理员（后台管理用途），
-     * 或者是<b>与该求职者存在招聘关系的企业 HR</b> —— 即求职者投递过本企业岗位，
-     * 或与该 HR 有过站内沟通。HR 不能查看其他公司候选人的简历。
+     * 或者企业 HR（可浏览所有求职者的在线简历）。
      * 附件简历不会随在线简历返回，只有求职者在会话中主动分享后，对应 HR
      * 才能通过受保护接口下载查看。</p>
      */
@@ -162,12 +146,6 @@ public class ResumeController {
             logger.warn("越权查看简历被拒绝 operator={} resumeId={}", uid, resumeId);
             return new APIResponse(ResponeCode.FAIL, "无权查看该简历");
         }
-        // HR 只能查看投递过本企业岗位、或与本企业 HR 沟通过的候选人
-        if (isHr && !isOwner && !getHrCandidateUserIds(uid).contains(resume.getUserId())) {
-            logger.warn("HR 越权查看非本企业候选人简历被拒绝 hr={} resumeId={} candidate={}",
-                    uid, resumeId, resume.getUserId());
-            return new APIResponse(ResponeCode.FAIL, "只能查看投递过本企业岗位或与本企业沟通过的候选人简历");
-        }
         // 在线简历只展示正文。附件只在求职者主动发到聊天后开放给对应 HR。
         if (!isOwner && !isPlatformAdmin) {
             resume.setRaw("");
@@ -177,7 +155,7 @@ public class ResumeController {
     }
 
     /**
-     * 企业 HR 的本企业人才库：只查询投递过本企业岗位、或与本企业 HR 有过沟通的候选人摘要。
+     * 企业 HR 的人才库：可浏览所有求职者的在线简历摘要。
      *
      * <p>只返回列表展示所需字段，不返回手机号、邮箱、附件等敏感信息；
      * 点击某个求职者后再通过 {@code /resume/view} 查看完整的在线简历正文。</p>
@@ -186,17 +164,12 @@ public class ResumeController {
     @RequestMapping(value = "/talent/list", method = RequestMethod.GET)
     public APIResponse talentList(String keyword){
         if (AuthContext.role() != AuthContext.ROLE_HR) {
-            return new APIResponse(ResponeCode.FAIL, "仅企业招聘账号可以访问本企业人才库");
+            return new APIResponse(ResponeCode.FAIL, "仅企业招聘账号可以访问人才库");
         }
-        Set<String> candidateIds = getHrCandidateUserIds(AuthContext.userId());
         List<Resume> list = service.getResumeList();
         String kw = keyword == null ? "" : keyword.trim().toLowerCase();
         List<Map<String, Object>> result = new ArrayList<>();
         for (Resume resume : list) {
-            // 只保留与本企业有招聘关系的候选人
-            if (!candidateIds.contains(resume.getUserId())) {
-                continue;
-            }
             // 还没填写任何在线简历内容的求职者不进入人才库，避免出现空白卡片
             if (safe(resume.getName()).isEmpty()
                     && safe(resume.getAdvantage()).isEmpty()
@@ -235,36 +208,6 @@ public class ResumeController {
 
     private static String safe(String value) {
         return value == null ? "" : value;
-    }
-
-    /**
-     * 计算某位企业 HR 的候选人用户ID集合：
-     * 投递过本企业岗位的求职者 + 与该 HR 有过站内会话的求职者。
-     */
-    private Set<String> getHrCandidateUserIds(String hrId) {
-        Set<String> userIds = new HashSet<>();
-        if (StringUtils.isEmpty(hrId)) {
-            return userIds;
-        }
-        List<Company> companies = companyService.getUserCompanyList(hrId);
-        for (Company company : companies) {
-            if (company == null || company.getId() == null) {
-                continue;
-            }
-            List<Post> posts = postService.getCompanyPost(String.valueOf(company.getId()));
-            for (Post post : posts) {
-                if (post != null && !StringUtils.isEmpty(post.getUserId())) {
-                    userIds.add(post.getUserId());
-                }
-            }
-        }
-        List<Conversation> conversations = conversationMapper.selectMyConversations(hrId);
-        for (Conversation conv : conversations) {
-            if (conv != null && "hr".equals(conv.getMyRole()) && !StringUtils.isEmpty(conv.getPeerId())) {
-                userIds.add(conv.getPeerId());
-            }
-        }
-        return userIds;
     }
 
     /**
