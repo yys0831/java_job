@@ -1,318 +1,621 @@
 <template>
-  <div class="container">
-    <div class="login-page pc-style">
-      <img :src="LogoIcon" alt="logo" class="logo-icon">
-      <div class="login-tab">
-        <div class="tab-selected">
-          <span>邮箱登录</span>
-          <span class="tabline tabline-width"></span>
-        </div>
-      </div>
-      <div class="mail-login" type="login">
-        <div class="common-input">
-          <img :src="MailIcon" class="left-icon">
-          <div class="input-view">
-            <input placeholder="请输入注册邮箱" v-model="pageData.loginForm.username" type="text" class="input">
-            <p class="err-view">
-            </p>
+  <div class="login-view">
+    <span class="bg-blob blob-1"></span>
+    <span class="bg-blob blob-2"></span>
+
+    <div class="login-card">
+      <!-- 左侧品牌区 -->
+      <div class="brand-side">
+        <div class="brand-top" @click="handleBackHome">
+          <div class="brand-logo">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+              <path d="M6 8.5a6 6 0 0 1 12 0v7a2.5 2.5 0 0 1-2.5 2.5H9.5A3.5 3.5 0 0 1 6 14.5v-6Z" stroke="#fff" stroke-width="1.6" />
+              <path d="M9 8.5h6M9 12h6M9 15.5h3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
           </div>
-          <!---->
-        </div>
-        <div class="common-input">
-          <img :src="PwdIcon" class="left-icon">
-          <div class="input-view">
-            <input placeholder="请输入密码" v-model="pageData.loginForm.password" type="password" class="input">
-            <p class="err-view">
-            </p>
+          <div class="brand-name">
+            智聘
+            <span>岗位智能推荐</span>
           </div>
-<!--          <img src="@/assets/pwd-hidden.svg" class="right-icon">-->
-          <!---->
         </div>
-        <div class="next-btn-view">
-          <button class="next-btn btn-active" style="margin: 16px 0px;" @click="handleLogin">登录</button>
+
+        <div class="brand-main">
+          <h1>找到更合适的<br />下一份工作</h1>
+          <p>智能匹配岗位，让求职更高效、更精准。</p>
         </div>
+
+        <ul class="brand-points">
+          <li>
+            <span class="point-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                <path
+                  d="M12 3l2.2 4.6L19 8.4l-3.5 3.4.8 4.9L12 14.4 7.7 16.7l.8-4.9L5 8.4l4.8-.8L12 3Z"
+                  stroke="#fff"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            <div>
+              <strong>智能岗位推荐</strong>
+              <em>内容召回 + 协同过滤，匹配更懂你</em>
+            </div>
+          </li>
+          <li>
+            <span class="point-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                <path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3-6 3V5a1 1 0 0 1 1-1Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <div>
+              <strong>简历一键投递</strong>
+              <em>在线维护简历，投递进度随时可查</em>
+            </div>
+          </li>
+          <li>
+            <span class="point-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+                <path d="M5 6h14v10H9l-4 3V6Z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <div>
+              <strong>求职沟通更直接</strong>
+              <em>岗位详情、企业信息、投递反馈一目了然</em>
+            </div>
+          </li>
+        </ul>
       </div>
-      <div class="operation">
-        <a @click="handleCreateUser" class="forget-pwd" style="text-align: left;">注册新帐号</a>
-        <a class="forget-pwd" style="text-align: right;">忘记密码？</a>
-      </div>
-      <div class="back-btn-view">
-        <button class="back-btn" @click="handleBackHome">返回首页</button>
+
+      <!-- 右侧登录表单 -->
+      <div class="form-side">
+        <div class="form-head">
+          <h2>欢迎回来</h2>
+          <p>登录智聘，继续你的求职之旅</p>
+        </div>
+
+        <div class="form-item">
+          <label>账号</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.6" />
+              <path d="M5 19.5c.8-3.2 3.6-5 7-5s6.2 1.8 7 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <input
+              v-model="pageData.loginForm.username"
+              type="text"
+              placeholder="请输入账号 / 注册邮箱"
+              autocomplete="username"
+              @keyup.enter="handleLogin"
+            />
+          </div>
+        </div>
+
+        <div class="form-item">
+          <label>密码</label>
+          <div class="input-wrap">
+            <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <rect x="5" y="10.5" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.6" />
+              <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <input
+              v-model="pageData.loginForm.password"
+              :type="showPwd ? 'text' : 'password'"
+              placeholder="请输入密码"
+              autocomplete="current-password"
+              @keyup.enter="handleLogin"
+            />
+            <button type="button" class="pwd-toggle" :aria-label="showPwd ? '隐藏密码' : '显示密码'" @click="showPwd = !showPwd">
+              <svg v-if="!showPwd" viewBox="0 0 24 24" width="18" height="18" fill="none">
+                <path
+                  d="M3 12s3.2-5.5 9-5.5S21 12 21 12s-3.2 5.5-9 5.5S3 12 3 12Z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <circle cx="12" cy="12" r="2.4" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+              <svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none">
+                <path
+                  d="M4 4l16 16M9.8 6.7A9.6 9.6 0 0 1 12 6.5c5.8 0 9 5.5 9 5.5a15.6 15.6 0 0 1-3.2 3.8M6.2 8.4A15.3 15.3 0 0 0 3 12s3.2 5.5 9 5.5c1 0 1.9-.2 2.7-.4"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <a class="link" @click="handleForgot">忘记密码？</a>
+        </div>
+
+        <button class="login-btn" type="button" :disabled="loading" @click="handleLogin">
+          {{ loading ? '登录中...' : '登 录' }}
+        </button>
+
+        <div class="form-foot"> 还没有账号？<a class="link" @click="handleCreateUser">立即注册</a> </div>
+
+        <div class="back-home" @click="handleBackHome">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none">
+            <path d="M15 5 8 12l7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          返回首页
+        </div>
       </div>
     </div>
+
+    <p class="login-copy">2026-2027 © 基于SpringBoot的求职招聘系统的设计与实现</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import {useUserStore} from '/@/store';
-import {message} from "ant-design-vue";
-import LogoIcon from '/@/assets/images/k-logo.png';
-import MailIcon from '/@/assets/images/mail-icon.svg';
-import PwdIcon from '/@/assets/images/pwd-icon.svg';
-import {createLogger} from '/@/utils/logger';
+  import { useUserStore } from '/@/store';
+  import { message } from 'ant-design-vue';
+  import { createLogger } from '/@/utils/logger';
 
-const log = createLogger('login');
+  const log = createLogger('login');
 
-const router = useRouter();
-const route = useRoute();
-const userStore = useUserStore();
+  const router = useRouter();
+  const route = useRoute();
+  const userStore = useUserStore();
 
-const pageData = reactive({
-  loginForm: {
-    username: '',
-    password: ''
-  }
-})
+  const loading = ref(false);
+  const showPwd = ref(false);
 
-const handleLogin = ()=> {
-  userStore.login({
-    username: pageData.loginForm.username,
-    password: pageData.loginForm.password
-  }).then(res=> {
-    // 登录成败的细节由 user store 统一记录（那里能拿到 code 与 msg），
-    // 这里只补一条"页面侧"的动作日志，排查时能看出是登录成功后才跳转的。
-    log.info('登录流程完成，跳转前台首页 userId=%s', userStore.user_id)
-    loginSuccess()
-  }).catch(err => {
-    log.warn('登录请求失败：%s', err && err.msg)
-    message.warn(err.msg || '登录失败')
-  })
-}
+  const pageData = reactive({
+    loginForm: {
+      username: '',
+      password: '',
+    },
+  });
 
-const handleCreateUser = () => {
-  router.push({name:'register'})
-}
+  const handleLogin = () => {
+    if (loading.value) {
+      return;
+    }
+    if (!pageData.loginForm.username || !pageData.loginForm.username.trim()) {
+      message.warn('请输入账号');
+      return;
+    }
+    if (!pageData.loginForm.password) {
+      message.warn('请输入密码');
+      return;
+    }
+    loading.value = true;
+    userStore
+      .login({
+        username: pageData.loginForm.username.trim(),
+        password: pageData.loginForm.password,
+      })
+      .then(() => {
+        // 登录成败的细节由 user store 统一记录（那里能拿到 code 与 msg），
+        // 这里只补一条"页面侧"的动作日志，排查时能看出是登录成功后才跳转的。
+        log.info('登录流程完成，跳转前台首页 userId=%s', userStore.user_id);
+        loginSuccess();
+      })
+      .catch((err) => {
+        log.warn('登录请求失败：%s', err && err.msg);
+        message.warn(err.msg || '登录失败');
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  };
 
-// 不打算登录时的"退路"：直接回前台首页
-const handleBackHome = () => {
-  router.push({name: 'portal'})
-}
+  const handleCreateUser = () => {
+    router.push({ name: 'register' });
+  };
 
-const loginSuccess = () => {
-  const redirect = route.query.redirect
-  if (typeof redirect === 'string' && redirect.startsWith('/index/')) {
-    router.replace(redirect)
-  } else if (typeof redirect === 'string' && router.hasRoute(redirect)) {
-    router.replace({name: redirect})
-  } else {
-    router.replace({name: 'portal'})
-  }
-  message.success('登录成功！')
-}
+  const handleForgot = () => {
+    message.info('请联系管理员重置密码');
+  };
 
+  // 不打算登录时的"退路"：直接回前台首页
+  const handleBackHome = () => {
+    router.push({ name: 'portal' });
+  };
 
+  const loginSuccess = () => {
+    const redirect = route.query.redirect;
+    if (typeof redirect === 'string' && redirect.startsWith('/index/')) {
+      router.replace(redirect);
+    } else if (typeof redirect === 'string' && router.hasRoute(redirect)) {
+      router.replace({ name: redirect });
+    } else {
+      router.replace({ name: 'portal' });
+    }
+    message.success('登录成功！');
+  };
 </script>
+
 <style scoped lang="less">
-div {
-  display: block;
-}
-
-.container {
-  //background-color: #f1f1f1;
-  background-image: url('../../assets/images/login-banner.png');
-  background-size: cover;
-  object-fit: cover;
-  height: 100%;
-  max-width: 100%;
-  display:flex;
-  justify-content: center;
-  align-items:center;
-}
-
-.new-content {
-  position: absolute;
-  left: 0;
-  right: 0;
-  margin: 80px auto 0;
-  width: 980px;
-}
-
-.logo-img {
-  width: 125px;
-  display: block;
-  margin-left: 137.5px;
-}
-
-.login-page {
-  overflow: hidden;
-  background: #fff;
-
-  .logo-icon {
-    margin-top: 20px;
-    margin-left: 175px;
-    width: 48px;
-    height: 48px;
-  }
-}
-
-.pc-style {
-  position: relative;
-  width: 400px;
-  // 原来是固定 height:464px；加了"返回首页"后内容变高，改 min-height 防止被裁掉
-  min-height: 464px;
-  background: #fff;
-  border-radius: 4px;
-  -webkit-box-shadow: 2px 2px 6px #aaa;
-  box-shadow: 2px 2px 6px #aaa;
-}
-
-.login-tab {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  color: #1e1e1e;
-  font-size: 14px;
-  color: #1e1e1e;
-  font-weight: 500;
-  height: 46px;
-  line-height: 44px;
-  margin-bottom: 40px;
-  border-bottom: 1px solid #c3c9d5;
-
-  div {
+  .login-view {
     position: relative;
-    -webkit-box-flex: 1;
-    -ms-flex: 1;
-    flex: 1;
-    text-align: center;
-    cursor: pointer;
+    min-height: 100vh;
+    padding: 40px 24px 28px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: radial-gradient(circle at 12% 12%, rgba(0, 184, 176, 0.12), transparent 42%),
+      radial-gradient(circle at 88% 88%, rgba(56, 132, 255, 0.1), transparent 42%), #f4f8f9;
   }
 
-  .tabline {
+  .bg-blob {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    margin: 0 auto;
-    display: inline-block;
-    width: 0;
-    height: 2px;
-    background: #3d5b96;
-    -webkit-transition: width .5s cubic-bezier(.46, 1, .23, 1.52);
-    transition: width .5s cubic-bezier(.46, 1, .23, 1.52);
+    border-radius: 50%;
+    filter: blur(8px);
+    pointer-events: none;
   }
 
-  tab-selected {
-    color: #1e1e1e;
-    font-weight: 500;
+  .blob-1 {
+    width: 360px;
+    height: 360px;
+    left: -120px;
+    bottom: -140px;
+    background: radial-gradient(circle, rgba(0, 184, 176, 0.16), transparent 68%);
   }
 
-  .mail-login, .tel-login {
-    padding: 0 28px;
+  .blob-2 {
+    width: 420px;
+    height: 420px;
+    right: -160px;
+    top: -160px;
+    background: radial-gradient(circle, rgba(56, 132, 255, 0.12), transparent 68%);
   }
 
-}
-
-.mail-login {
-  margin: 0px 24px;
-}
-
-.common-input {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: start;
-  -ms-flex-align: start;
-  align-items: flex-start;
-
-  .left-icon {
-    margin-right: 12px;
-    width: 24px;
+  .login-card {
+    position: relative;
+    z-index: 1;
+    width: min(940px, 100%);
+    display: flex;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 24px 64px rgba(12, 62, 78, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.8);
   }
 
-  .input-view {
-    -webkit-box-flex: 1;
-    -ms-flex: 1;
-    flex: 1;
+  /* ---------------- 左侧品牌区 ---------------- */
+  .brand-side {
+    position: relative;
+    width: 44%;
+    flex: none;
+    padding: 40px 38px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #fff;
+    background: linear-gradient(155deg, #00b8b0 0%, #009aa5 48%, #006e86 100%);
+    overflow: hidden;
 
-    .input {
-      font-weight: 500;
+    &::before {
+      content: '';
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: -110px;
+      top: -100px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      left: -150px;
+      bottom: -170px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  .brand-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    width: fit-content;
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+    }
+
+    .brand-name {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      line-height: 21px;
+
+      span {
+        display: block;
+        font-size: 11px;
+        font-weight: 400;
+        opacity: 0.82;
+        letter-spacing: 0;
+        margin-top: 3px;
+      }
+    }
+  }
+
+  .brand-main {
+    position: relative;
+    z-index: 1;
+    margin: 36px 0 30px;
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.38;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    p {
+      margin: 14px 0 0;
       font-size: 14px;
-      color: #1e1e1e;
-      height: 26px;
-      line-height: 26px;
-      border: none;
-      padding: 0;
+      line-height: 22px;
+      opacity: 0.86;
+    }
+  }
+
+  .brand-points {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+
+      & + li {
+        margin-top: 18px;
+      }
+    }
+
+    .point-icon {
+      flex: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+    }
+
+    strong {
       display: block;
-      width: 100%;
-      letter-spacing: 1.5px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
     }
 
-    err-view {
-      margin-top: 4px;
-      height: 16px;
-      line-height: 16px;
+    em {
+      display: block;
+      margin-top: 3px;
+      font-style: normal;
       font-size: 12px;
-      color: #f62a2a;
+      line-height: 18px;
+      opacity: 0.78;
     }
   }
-}
 
-.next-btn {
-  background: #3d5b96;
-  border-radius: 4px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  height: 40px;
-  line-height: 40px;
-  text-align: center;
-  width: 100%;
-  outline: none;
-  cursor: pointer;
-}
-
-button {
-  background: transparent;
-  padding: 0;
-  border-width: 0px;
-}
-
-button, input, select, textarea {
-  margin: 0;
-  padding: 0;
-  outline: none;
-}
-
-.operation {
-  display: flex;
-  flex-direction: row;
-  margin: 0 24px;
-}
-
-.forget-pwd {
-  //text-align: center;
-  display: block;
-  overflow: hidden;
-  flex:1;
-  margin: 0 auto;
-  color: #3d5b96;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.back-btn-view {
-  margin: 16px 24px 28px;
-}
-
-.back-btn {
-  width: 100%;
-  height: 40px;
-  line-height: 38px;
-  background: #fff;
-  border: 1px solid #c3c9d5;
-  border-radius: 4px;
-  color: #3d5b96;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: center;
-  cursor: pointer;
-  transition: all .2s;
-
-  &:hover {
-    border-color: #3d5b96;
-    background: #f5f7fb;
+  /* ---------------- 右侧表单区 ---------------- */
+  .form-side {
+    flex: 1;
+    min-width: 0;
+    padding: 46px 46px 38px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
-}
 
+  .form-head {
+    margin-bottom: 28px;
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: #12252b;
+      letter-spacing: 0.5px;
+    }
+
+    p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #7b8f97;
+    }
+  }
+
+  .form-item {
+    margin-bottom: 18px;
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #43565d;
+    }
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid #dfe8ec;
+    border-radius: 12px;
+    background: #f9fbfc;
+    transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+
+    &:focus-within {
+      border-color: var(--brand);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(0, 166, 167, 0.12);
+    }
+
+    .input-icon {
+      flex: none;
+      margin-right: 10px;
+      color: #9bb0b8;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 14px;
+      color: #1b2b31;
+
+      &::placeholder {
+        color: #a9b8be;
+      }
+    }
+
+    .pwd-toggle {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      margin-left: 6px;
+      border: none;
+      background: transparent;
+      color: #9bb0b8;
+      cursor: pointer;
+      transition: color 0.18s ease;
+
+      &:hover {
+        color: var(--brand);
+      }
+    }
+  }
+
+  .form-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: -4px 0 18px;
+  }
+
+  .link {
+    font-size: 13px;
+    color: var(--brand);
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.18s ease;
+
+    &:hover {
+      opacity: 0.78;
+    }
+  }
+
+  .login-btn {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #00b3ad 0%, #009aa5 100%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 166, 167, 0.28);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(0, 166, 167, 0.34);
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    &:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+  }
+
+  .form-foot {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 13px;
+    color: #7b8f97;
+
+    .link {
+      margin-left: 4px;
+    }
+  }
+
+  .back-home {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 26px;
+    font-size: 13px;
+    color: #7b8f97;
+    cursor: pointer;
+    transition: color 0.18s ease;
+
+    &:hover {
+      color: var(--brand);
+    }
+  }
+
+  .login-copy {
+    position: relative;
+    z-index: 1;
+    margin: 22px 0 0;
+    font-size: 12px;
+    color: #9bb0b8;
+    text-align: center;
+  }
+
+  @media (max-width: 860px) {
+    .login-view {
+      padding: 24px 16px;
+    }
+
+    .login-card {
+      width: min(440px, 100%);
+      border-radius: 20px;
+    }
+
+    .brand-side {
+      display: none;
+    }
+
+    .form-side {
+      padding: 34px 28px 30px;
+    }
+  }
 </style>
