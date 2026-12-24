@@ -289,6 +289,10 @@ public class UserController {
             if (target.equals(AuthContext.userId())) {
                 return new APIResponse(ResponeCode.FAIL, "不能删除当前登录的账号");
             }
+            User targetUser = userService.getUserDetail(target);
+            if (targetUser != null && String.valueOf(ROLE_ADMIN).equals(targetUser.getRole())) {
+                return new APIResponse(ResponeCode.FAIL, "不能删除超级管理员账号");
+            }
             userService.deleteUser(target);
         }
         return new APIResponse(ResponeCode.SUCCESS, "删除成功");
@@ -301,6 +305,24 @@ public class UserController {
     public APIResponse update(User user) throws IOException {
         if (!AuthContext.isPlatformAdmin()) {
             return new APIResponse(ResponeCode.FAIL, "只有平台管理员可以管理用户账号");
+        }
+        if (StringUtils.isEmpty(user.getId())) {
+            return new APIResponse(ResponeCode.FAIL, "缺少用户标识");
+        }
+        User dbUser = userService.getUserDetail(user.getId());
+        if (dbUser == null) {
+            return new APIResponse(ResponeCode.FAIL, "用户不存在");
+        }
+        // 超级管理员（平台管理员）账号受保护：不允许修改角色与状态
+        if (String.valueOf(ROLE_ADMIN).equals(dbUser.getRole())) {
+            if (!StringUtils.isEmpty(user.getRole()) && !dbUser.getRole().equals(user.getRole())) {
+                return new APIResponse(ResponeCode.FAIL, "超级管理员账号不允许修改角色");
+            }
+            if (!StringUtils.isEmpty(user.getStatus()) && !dbUser.getStatus().equals(user.getStatus())) {
+                return new APIResponse(ResponeCode.FAIL, "超级管理员账号不允许修改状态");
+            }
+            user.setRole(null);
+            user.setStatus(null);
         }
         user.setPassword(null);
         String avatar = saveAvatar(user);
