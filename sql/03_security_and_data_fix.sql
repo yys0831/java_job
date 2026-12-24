@@ -106,16 +106,10 @@ UPDATE b_user SET token = NULL;
 -- -----------------------------------------------------------------------------
 -- 六、演示账号的密码密文
 --
---  演示库**所有账号的口令统一为 123456**，并且刻意**一律保留旧版 MD5 密文**
---  （MD5(明文 + abcd1234) = 651cba8ec21a5031306da0e28b74a164，种子见 java_job.sql）。
---
---  为什么不在这里预先升级成 BCrypt？
---  因为留着 MD5 正好能演示「存量密码平滑迁移」：用**任意账号** + 123456 登录一次，
---  控制台会打印
---    「账号 xxx 的密码哈希已由 MD5 自动升级为 BCrypt」
---  再查库就会发现该账号的 password 已变成 $2a$10$ 开头的 BCrypt 密文，而登录全程无感。
---  全部账号都可演示，比只保留一部分账号更有说服力 —— 这正是论文里
---  "存量数据兼容升级"的实证。
+--  演示库所有账号的口令统一为 123456，库中统一存 BCrypt 密文（$2a$10$ 开头）。
+--  BCrypt 密文由 PasswordTool 生成（与线上校验同一份实现、同一 cost 因子）：
+--    cd server
+--    java -cp "target\classes;<依赖>" com.gk.study.tools.PasswordTool 123456
 --
 --  账号清单（明文均为 123456）：
 --    admin123                                   管理员
@@ -131,24 +125,12 @@ UPDATE b_user SET token = NULL;
 --  下面这条 UPDATE 是幂等的「口令复位」：忘了密码或演示把哈希升级掉之后，
 --  重跑它就能把上述种子账号的口令重新拉回 123456。不会影响用户自助注册的账号。
 -- -----------------------------------------------------------------------------
-UPDATE b_user SET password = '651cba8ec21a5031306da0e28b74a164'
+UPDATE b_user SET password = '$2a$10$sS1zeAxUVHUQhDs1xvFd8.8Qpx.FLwXDPAeEjvv1d1/gPbTQ2nI4m'
  WHERE username IN ('admin123', 'hr_nanwei', 'hr_tencent', 'hr_alibaba',
                     'hr_yunqi', 'hr_nuanyang', 'hr_kangning', 'hr_huakang',
                     'hr_hengxin', 'hr_qiyuan', 'hr_liheng', 'hr_haituo',
                     'hr_jinhe', 'hr_xingyao',
                     'zhangsan', 'lisi', 'wangwu', 'zhaoliu', 'sunqi');
-
--- 若要把它们一次性转成 BCrypt（答辩前可选），BCrypt 密文不能手写（盐随机），
--- 必须用与线上校验同一份实现的工具生成：
---   cd server
---   java -cp "target\classes;<依赖>" com.gk.study.tools.PasswordTool 123456
--- 再把输出的 $2a$10$... 填进下面的语句执行：
---   UPDATE b_user SET password = '<上一步输出的密文>'
---    WHERE username IN ('admin123', 'hr_nanwei', 'hr_tencent', 'hr_alibaba',
---                       'hr_yunqi', 'hr_nuanyang', 'hr_kangning', 'hr_huakang',
---                       'hr_hengxin', 'hr_qiyuan', 'hr_liheng', 'hr_haituo',
---                       'hr_jinhe', 'hr_xingyao',
---                       'zhangsan', 'lisi', 'wangwu', 'zhaoliu', 'sunqi');
 
 -- -----------------------------------------------------------------------------
 -- 七、执行结果自检
@@ -162,9 +144,9 @@ SELECT table_name, column_name, column_type
      OR (table_name = 'b_comment' AND column_name = 'like_count'))
  ORDER BY table_name, column_name;
 
-SELECT '=== 账号密文类型（$2a$ 表示 BCrypt，其余为待升级的旧 MD5） ===' AS step;
+SELECT '=== 账号密文类型（应全部为 BCrypt） ===' AS step;
 SELECT id, username, role,
-       CASE WHEN password LIKE '$2a$%' THEN 'BCrypt' ELSE '旧 MD5（登录后自动升级）' END AS hash_type
+       CASE WHEN password LIKE '$2a$%' THEN 'BCrypt' ELSE '异常（非 BCrypt）' END AS hash_type
   FROM b_user
  ORDER BY id;
 

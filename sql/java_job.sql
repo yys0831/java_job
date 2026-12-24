@@ -17,7 +17,7 @@ DROP TABLE IF EXISTS `b_user`;
 CREATE TABLE `b_user` (
   `id`          INT          NOT NULL AUTO_INCREMENT COMMENT '主键',
   `username`    VARCHAR(64)  NOT NULL COMMENT '登录名',
-  `password`    VARCHAR(64)           COMMENT '密码(MD5 + 固定盐 abcd1234)',
+  `password`    VARCHAR(64)           COMMENT '密码(BCrypt 密文)',
   `nickname`    VARCHAR(64)           COMMENT '昵称',
   `mobile`      VARCHAR(32)           COMMENT '手机号',
   `email`       VARCHAR(128)          COMMENT '邮箱',
@@ -299,22 +299,20 @@ CREATE TABLE `b_error_log` (
 -- ============================================================
 --                        演示数据
 -- ============================================================
--- 密码明文 -> 库中密文 对照（salt = abcd1234）
---   ★ 全部演示账号的口令统一为 123456：
---     123456 -> 651cba8ec21a5031306da0e28b74a164
+-- 密码明文 -> 库中密文 对照
+--   ★ 全部演示账号的口令统一为 123456，库中统一存 BCrypt 密文（$2a$10$ 开头）
 --   账号：admin123（管理员）/ hr_nanwei、hr_tencent、hr_alibaba（招聘方）
 --         zhangsan、lisi、wangwu、zhaoliu、sunqi（求职者）
---   库中统一存旧版 MD5 密文，首次登录时由 PasswordService 自动识别并升级为 BCrypt
---   （"存量密码平滑迁移"，见 03_security_and_data_fix.sql 第六节）。
+--   BCrypt 密文由 PasswordTool 生成，同一明文每次生成的密文都不同。
 -- token = MD5(username + salt)
 
 INSERT INTO `b_user` (`id`,`username`,`password`,`nickname`,`mobile`,`email`,`description`,`role`,`status`,`score`,`avatar`,`token`,`create_time`,`push_switch`) VALUES
-(1,'admin123','651cba8ec21a5031306da0e28b74a164','系统管理员','13800000001','admin@java-job.com','平台超级管理员','3','0','0','137b9040-b3a4-4de5-b5f2-8efc9014f28f.jpeg','f159053ec4a0e4a0e3c66cfd7c254853','1735689600000','0'),
-(2,'zhangsan','651cba8ec21a5031306da0e28b74a164','张三','13800000002','zhangsan@163.com','应届毕业生，求职后端开发','1','0','120','4ef360ce-9fb9-4080-bf10-83a6f3c0a3f2.png','a4b6d3be5c9b4bb59be4d2b2f0dc9a4e','1735776000000','1'),
-(3,'lisi','651cba8ec21a5031306da0e28b74a164','李四','13800000003','lisi@163.com','三年经验，前端工程师','1','0','88','b3a4fd2c-cbf4-4fad-8064-c22e09e72676.jpeg','c2b9c2ee31f04b3b8f0d5c9e6a1b7d33','1735862400000','0'),
-(4,'hr_nanwei','651cba8ec21a5031306da0e28b74a164','南威招聘官','13800000004','hr@linewell.com','负责校园招聘','2','0','0','ec794bf4-da3c-4c69-ad67-ae17ef3803b1.jpeg','7f1e0c1a2b6f4a1e9c3d5b8a0f2e6d44','1735948800000','1'),
-(5,'hr_tencent','651cba8ec21a5031306da0e28b74a164','腾讯招聘官','13800000005','hr@tencent.com','负责技术岗招聘','2','0','0',NULL,'','1736035200000','0'),
-(10,'hr_alibaba','651cba8ec21a5031306da0e28b74a164','阿里招聘官','13800000010','hr@alibaba.com','负责技术岗招聘','2','0','0',NULL,'','1736121600000','0');
+(1,'admin123','$2a$10$sS1zeAxUVHUQhDs1xvFd8.8Qpx.FLwXDPAeEjvv1d1/gPbTQ2nI4m','系统管理员','13800000001','admin@java-job.com','平台超级管理员','3','0','0','137b9040-b3a4-4de5-b5f2-8efc9014f28f.jpeg','f159053ec4a0e4a0e3c66cfd7c254853','1735689600000','0'),
+(2,'zhangsan','$2a$10$sS1zeAxUVHUQhDs1xvFd8.8Qpx.FLwXDPAeEjvv1d1/gPbTQ2nI4m','张三','13800000002','zhangsan@163.com','应届毕业生，求职后端开发','1','0','120','4ef360ce-9fb9-4080-bf10-83a6f3c0a3f2.png','a4b6d3be5c9b4bb59be4d2b2f0dc9a4e','1735776000000','1'),
+(3,'lisi','$2a$10$sS1zeAxUVHUQhDs1xvFd8.8Qpx.FLwXDPAeEjvv1d1/gPbTQ2nI4m','李四','13800000003','lisi@163.com','三年经验，前端工程师','1','0','88','b3a4fd2c-cbf4-4fad-8064-c22e09e72676.jpeg','c2b9c2ee31f04b3b8f0d5c9e6a1b7d33','1735862400000','0'),
+(4,'hr_nanwei','$2a$10$sS1zeAxUVHUQhDs1xvFd8.8Qpx.FLwXDPAeEjvv1d1/gPbTQ2nI4m','南威招聘官','13800000004','hr@linewell.com','负责校园招聘','2','0','0','ec794bf4-da3c-4c69-ad67-ae17ef3803b1.jpeg','7f1e0c1a2b6f4a1e9c3d5b8a0f2e6d44','1735948800000','1'),
+(5,'hr_tencent','$2a$10$sS1zeAxUVHUQhDs1xvFd8.8Qpx.FLwXDPAeEjvv1d1/gPbTQ2nI4m','腾讯招聘官','13800000005','hr@tencent.com','负责技术岗招聘','2','0','0',NULL,'','1736035200000','0'),
+(10,'hr_alibaba','$2a$10$sS1zeAxUVHUQhDs1xvFd8.8Qpx.FLwXDPAeEjvv1d1/gPbTQ2nI4m','阿里招聘官','13800000010','hr@alibaba.com','负责技术岗招聘','2','0','0',NULL,'','1736121600000','0');
 
 INSERT INTO `b_classification` (`id`,`title`,`create_time`) VALUES
 (1,'后端开发','1735689600000'),

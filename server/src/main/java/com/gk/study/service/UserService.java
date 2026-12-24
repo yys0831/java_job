@@ -49,7 +49,7 @@ public interface UserService {
      */
     User resolveByToken(String token);
 
-    /** 只更新密码列，用于把历史 MD5 密文平滑升级为 BCrypt */
+    /** 只更新密码列（写入 BCrypt 密文） */
     void updatePassword(String userId, String encodedPassword);
 
     /** 用户名是否已被占用（注册/新增用户时查重） */

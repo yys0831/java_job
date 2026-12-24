@@ -27,13 +27,13 @@ CREATE TABLE IF NOT EXISTS `b_user_tag` (
 
 -- ------------------------------------------------------------
 -- 2. 补充演示用户（后端簇 / 前端簇 / 数据算法簇）
---    密码统一 123456 -> 651cba8ec21a5031306da0e28b74a164
+--    密码统一 123456，库中存 BCrypt 密文
 -- ------------------------------------------------------------
 DELETE FROM `b_user` WHERE `id` IN (6,7,8);
 INSERT INTO `b_user` (`id`,`username`,`password`,`nickname`,`mobile`,`email`,`description`,`role`,`status`,`score`,`avatar`,`token`,`create_time`,`push_switch`) VALUES
-(6,'wangwu','651cba8ec21a5031306da0e28b74a164','王五','13800000006','wangwu@163.com','Java 后端开发，两年经验','1','0','66',NULL,'','1736121600000','0'),
-(7,'zhaoliu','651cba8ec21a5031306da0e28b74a164','赵六','13800000007','zhaoliu@163.com','Vue 前端开发，一年经验','1','0','52',NULL,'','1736208000000','0'),
-(8,'sunqi','651cba8ec21a5031306da0e28b74a164','孙七','13800000008','sunqi@163.com','数据分析/算法方向应届生','1','0','74',NULL,'','1736294400000','0');
+(6,'wangwu','$2a$10$sS1zeAxUVHUQhDs1xvFd8.8Qpx.FLwXDPAeEjvv1d1/gPbTQ2nI4m','王五','13800000006','wangwu@163.com','Java 后端开发，两年经验','1','0','66',NULL,'','1736121600000','0'),
+(7,'zhaoliu','$2a$10$sS1zeAxUVHUQhDs1xvFd8.8Qpx.FLwXDPAeEjvv1d1/gPbTQ2nI4m','赵六','13800000007','zhaoliu@163.com','Vue 前端开发，一年经验','1','0','52',NULL,'','1736208000000','0'),
+(8,'sunqi','$2a$10$sS1zeAxUVHUQhDs1xvFd8.8Qpx.FLwXDPAeEjvv1d1/gPbTQ2nI4m','孙七','13800000008','sunqi@163.com','数据分析/算法方向应届生','1','0','74',NULL,'','1736294400000','0');
 
 DELETE FROM `b_resume` WHERE `id` IN (3,4,5);
 INSERT INTO `b_resume` (`id`,`cover`,`name`,`sex`,`birthday`,`raw`,`education`,`school`,`email`,`mobile`,`user_id`) VALUES

@@ -33,7 +33,7 @@ import java.util.UUID;
  *
  * <p><b>本次安全改造要点：</b></p>
  * <ol>
- *   <li><b>密码算法</b>：MD5(明文+固定盐) → BCrypt；老账号在登录成功时自动升级，用户无感。</li>
+ *   <li><b>密码算法</b>：统一使用 BCrypt 存储与校验，不再使用 MD5。</li>
  *   <li><b>登录态</b>：库里的不透明 token → JWT（带签名与过期时间）。</li>
  *   <li><b>防爆破</b>：按「用户名+IP」限次，连续失败锁定，锁定期间明确提示剩余时间。</li>
  *   <li><b>防账号枚举</b>：用户名不存在与密码错误返回同一句提示。</li>
@@ -186,27 +186,10 @@ public class UserController {
 
         loginGuard.success(guardKey);
 
-        // 老数据的 MD5 密文在这里被静默升级为 BCrypt
-        upgradeLegacyHashIfNeeded(dbUser, rawPassword);
-
         String token = userService.issueToken(dbUser);
         logger.info("用户登录成功：username={}, role={}", dbUser.getUsername(), dbUser.getRole());
         return new APIResponse(ResponeCode.SUCCESS, "登录成功",
                 LoginVO.of(dbUser, token, jwtTokenProvider.getTtlMillis()));
-    }
-
-    /** 若库中仍是旧版 MD5 摘要，则用本次登录的明文重算 BCrypt 并回写 */
-    private void upgradeLegacyHashIfNeeded(User dbUser, String rawPassword) {
-        if (!passwordService.needsUpgrade(dbUser.getPassword())) {
-            return;
-        }
-        try {
-            userService.updatePassword(dbUser.getId(), passwordService.encode(rawPassword));
-            logger.info("账号 {} 的密码哈希已由 MD5 自动升级为 BCrypt", dbUser.getUsername());
-        } catch (Exception e) {
-            // 升级失败不影响本次登录，下次登录会再试
-            logger.warn("密码哈希自动升级失败，本次登录不受影响：{}", e.getMessage());
-        }
     }
 
     // ================================================================== 注册 / 新增
