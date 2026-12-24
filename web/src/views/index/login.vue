@@ -2,6 +2,22 @@
   <div class="login-view">
     <span class="bg-blob blob-1"></span>
     <span class="bg-blob blob-2"></span>
+    <span class="bg-dots"></span>
+
+    <div class="float-tags" aria-hidden="true">
+      <div class="orb orb-1">
+        <span class="float-tag"><i class="dot dot-teal"></i>医疗健康</span>
+      </div>
+      <div class="orb orb-2">
+        <span class="float-tag"><i class="dot dot-blue"></i>财务会计</span>
+      </div>
+      <div class="orb orb-3">
+        <span class="float-tag"><i class="dot dot-amber"></i>酒店服务</span>
+      </div>
+      <div class="orb orb-4">
+        <span class="float-tag"><i class="dot dot-violet"></i>机械制造</span>
+      </div>
+    </div>
 
     <div class="login-card">
       <!-- 左侧品牌区 -->
@@ -266,6 +282,150 @@
     right: -160px;
     top: -160px;
     background: radial-gradient(circle, rgba(56, 132, 255, 0.12), transparent 68%);
+  }
+
+  /* 背景点阵：中间镂空，避免干扰卡片 */
+  .bg-dots {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(0, 140, 150, 0.18) 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0%, transparent 30%, #000 84%);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 0%, transparent 30%, #000 84%);
+    opacity: 0.75;
+  }
+
+  /* 四个对称的行业标签圆环 */
+  .float-tags {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .orb {
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: floatY 7s ease-in-out infinite;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px dashed rgba(0, 166, 167, 0.28);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 166, 167, 0.12);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 70%);
+    }
+  }
+
+  .orb-1 {
+    top: 10%;
+    left: calc(50% - 650px);
+  }
+
+  .orb-2 {
+    top: 10%;
+    right: calc(50% - 650px);
+    animation-delay: -2s;
+
+    &::before {
+      border-color: rgba(56, 132, 255, 0.26);
+    }
+
+    &::after {
+      border-color: rgba(56, 132, 255, 0.12);
+    }
+  }
+
+  .orb-3 {
+    bottom: 10%;
+    left: calc(50% - 650px);
+    animation-delay: -4s;
+
+    &::before {
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    &::after {
+      border-color: rgba(245, 158, 11, 0.14);
+    }
+  }
+
+  .orb-4 {
+    bottom: 10%;
+    right: calc(50% - 650px);
+    animation-delay: -1s;
+
+    &::before {
+      border-color: rgba(139, 92, 246, 0.26);
+    }
+
+    &::after {
+      border-color: rgba(139, 92, 246, 0.12);
+    }
+  }
+
+  .float-tag {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 10px 26px rgba(12, 62, 78, 0.1);
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+    font-weight: 500;
+    color: #3c545c;
+    white-space: nowrap;
+  }
+
+  .float-tag .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .dot-teal {
+    background: #00b3ad;
+  }
+
+  .dot-blue {
+    background: #3b82f6;
+  }
+
+  .dot-amber {
+    background: #f59e0b;
+  }
+
+  .dot-violet {
+    background: #8b5cf6;
+  }
+
+  @keyframes floatY {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-10px);
+    }
   }
 
   .login-card {
@@ -598,6 +758,13 @@
     font-size: 12px;
     color: #9bb0b8;
     text-align: center;
+  }
+
+  @media (max-width: 1320px) {
+    .bg-ring,
+    .float-tags {
+      display: none;
+    }
   }
 
   @media (max-width: 860px) {
