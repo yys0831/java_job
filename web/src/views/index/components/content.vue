@@ -110,10 +110,11 @@
           </div>
         </a-spin>
 
-        <div class="page-view">
-          <a-pagination v-model:value="filter.page" size="small" @change="changePage"
+        <div class="page-view job-pagination">
+          <a-pagination v-model:value="filter.page" @change="changePage"
                         :hideOnSinglePage="true" :defaultPageSize="filter.pageSize"
-                        :total="filter.total" :showSizeChanger="false"/>
+                        :total="filter.total" :showSizeChanger="false"
+                        :showTotal="showTotal"/>
         </div>
       </main>
     </div>
@@ -154,7 +155,7 @@ const filter = reactive({
 
   page: 1,
   total: 0,
-  pageSize: 10,
+  pageSize: 12,
 })
 
 const side = reactive({
@@ -289,6 +290,8 @@ const applyCityFilter = () => {
 }
 
 watch(() => filter.city, () => applyCityFilter())
+
+const showTotal = (total) => `共 ${total} 个职位`
 </script>
 
 <style scoped lang="less">
@@ -441,7 +444,7 @@ watch(() => filter.city, () => applyCityFilter())
 // ================= 主体 =================
 .home-main {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 20px;
   width: min(1200px, calc(100% - 48px));
   margin: 28px auto 0;
@@ -450,6 +453,15 @@ watch(() => filter.city, () => applyCityFilter())
 .side {
   flex: none;
   width: 220px;
+  display: flex;
+  flex-direction: column;
+  // 底部让出分页区高度（padding-top 24 + 分页 38），使侧栏底边与岗位列表底边对齐
+  margin-bottom: 62px;
+
+  // 让最后一个面板撑满侧栏，底部与右侧岗位列表对齐
+  .side-panel:last-child {
+    flex: 1;
+  }
 }
 
 .side-panel {
@@ -530,6 +542,8 @@ watch(() => filter.city, () => applyCityFilter())
 .main {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .tab-bar {
@@ -598,7 +612,8 @@ watch(() => filter.city, () => applyCityFilter())
 }
 
 .page-view {
-  margin-top: 26px;
+  margin-top: auto;
+  padding-top: 24px;
   text-align: center;
 }
 

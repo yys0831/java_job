@@ -269,3 +269,118 @@ a {
 .ant-spin-dot-item {
   background-color: var(--brand) !important;
 }
+
+// -------------------- 岗位列表分页 --------------------
+.job-pagination {
+  display: flex;
+  justify-content: center;
+
+  .ant-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ant-pagination-total-text {
+    height: 38px;
+    line-height: 38px;
+    margin-right: 6px;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+
+  .ant-pagination-item,
+  .ant-pagination-prev,
+  .ant-pagination-next,
+  .ant-pagination-jump-prev,
+  .ant-pagination-jump-next {
+    min-width: 38px;
+    height: 38px;
+    line-height: 36px;
+    margin: 0;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    transition: all .18s ease;
+  }
+
+  .ant-pagination-item a,
+  .ant-pagination-jump-prev a,
+  .ant-pagination-jump-next a {
+    padding: 0 12px;
+    font-size: 14px;
+    line-height: 36px;
+    color: var(--text-2);
+  }
+
+  .ant-pagination-item:hover,
+  .ant-pagination-jump-prev:hover,
+  .ant-pagination-jump-next:hover {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+
+    a {
+      color: var(--brand);
+    }
+  }
+
+  .ant-pagination-item-active {
+    border-color: var(--brand) !important;
+    background: var(--brand) !important;
+    box-shadow: 0 4px 10px rgba(0, 166, 167, .26);
+
+    a {
+      color: #fff !important;
+      font-weight: 600;
+    }
+
+    &:hover {
+      border-color: var(--brand-hover) !important;
+      background: var(--brand-hover) !important;
+
+      a {
+        color: #fff !important;
+      }
+    }
+  }
+
+  .ant-pagination-prev .ant-pagination-item-link,
+  .ant-pagination-next .ant-pagination-item-link,
+  .ant-pagination-jump-prev .ant-pagination-item-link,
+  .ant-pagination-jump-next .ant-pagination-item-link {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  .ant-pagination-prev:hover,
+  .ant-pagination-next:hover {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+
+    .ant-pagination-item-link {
+      color: var(--brand);
+    }
+  }
+
+  .ant-pagination-disabled,
+  .ant-pagination-disabled:hover {
+    border-color: var(--line) !important;
+    background: #fff !important;
+    opacity: .45;
+    cursor: not-allowed;
+
+    .ant-pagination-item-link {
+      color: var(--text-3) !important;
+    }
+  }
+}

@@ -97,10 +97,11 @@
         没有找到符合条件的职位，试试更换关键词或放宽筛选条件
       </div>
 
-      <div class="page-view">
-        <a-pagination v-model:value="page" size="small" @change="changePage"
+      <div class="page-view job-pagination">
+        <a-pagination v-model:value="page" @change="changePage"
                       :hideOnSinglePage="true" :defaultPageSize="pageSize"
-                      :total="filtered.length" :showSizeChanger="false"/>
+                      :total="filtered.length" :showSizeChanger="false"
+                      :showTotal="showTotal"/>
       </div>
     </div>
   </div>
@@ -286,6 +287,8 @@ const pageData = computed(() => {
 const changePage = (p) => {
   page.value = p
 }
+
+const showTotal = (total) => `共 ${total} 个职位`
 
 const resetFilter = () => {
   filter.city = '全国'
