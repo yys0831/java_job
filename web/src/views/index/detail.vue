@@ -37,17 +37,22 @@
         </div>
 
         <div class="detail-job-side">
-          <a-popconfirm v-if="!alreadyApplied" title="确定投递该岗位?" ok-text="确认投递" cancel-text="再想想"
-                        @confirm="handleOrder(detailData)">
-            <button class="apply-btn">投递简历</button>
-          </a-popconfirm>
-          <button v-else class="apply-btn apply-btn--done" disabled>已投递</button>
-          <!-- 立即沟通：打开与岗位发布者(HR)的站内会话，随后跳进聊天页 -->
-          <button class="chat-btn" @click="handleChat()">立即沟通</button>
+          <!-- 招聘/管理账号只浏览岗位，不参与投递与求职沟通 -->
+          <template v-if="!isRecruiter">
+            <a-popconfirm v-if="!alreadyApplied" title="确定投递该岗位?" ok-text="确认投递" cancel-text="再想想"
+                          @confirm="handleOrder(detailData)">
+              <button class="apply-btn">投递简历</button>
+            </a-popconfirm>
+            <button v-else class="apply-btn apply-btn--done" disabled>已投递</button>
+            <!-- 立即沟通：打开与岗位发布者(HR)的站内会话，随后跳进聊天页 -->
+            <button class="chat-btn" @click="handleChat()">立即沟通</button>
+          </template>
+          <button v-else class="apply-btn apply-btn--done" disabled>招聘账号仅浏览岗位</button>
           <p class="apply-tip" v-if="!userStore.user_id">投递 / 沟通前需先登录</p>
+          <p class="apply-tip" v-else-if="isRecruiter">仅求职者账号可以投递岗位或发起求职沟通</p>
 
           <div class="side-actions">
-            <button type="button" class="side-action"
+            <button v-if="!isRecruiter" type="button" class="side-action"
                     :class="{'side-action--active': isInWishList}"
                     :aria-pressed="isInWishList"
                     :disabled="wishActionBusy || reactionStatusLoading"
@@ -56,7 +61,7 @@
               <span class="side-num">{{ detailData.wishCount || 0 }}</span>
               <span class="side-label">{{ isInWishList ? '取消心愿' : '心愿单' }}</span>
             </button>
-            <button type="button" class="side-action"
+            <button v-if="!isRecruiter" type="button" class="side-action"
                     :class="{'side-action--active': isCollected}"
                     :aria-pressed="isCollected"
                     :disabled="collectActionBusy || reactionStatusLoading"
@@ -249,6 +254,10 @@ let order = ref('recent') // 默认排序最新
 
 let commentRef = ref()
 let commentSubmitting = ref(false)
+
+// 已登录的 HR / 平台管理员只浏览岗位，不能投递、收藏、加心愿或发起求职沟通
+const isRecruiter = computed(() => !!userStore.user_id
+  && ['2', '3'].includes(String(userStore.user_role)))
 
 // 岗位标签（后端 tagTitles 或 tags 兜底）
 const tagTitles = computed(() => {
@@ -495,6 +504,10 @@ const handleOrder = (detailData) => {
     router.push({name: 'login'})
     return
   }
+  if (isRecruiter.value) {
+    message.warn('当前为招聘/管理账号，仅求职者账号可以投递岗位')
+    return
+  }
 
   log.info('提交投递 thingId=%s companyId=%s userId=%s', detailData.id, detailData.companyId, userId)
 
@@ -546,6 +559,10 @@ const handleChat = async () => {
   if (!localStorage.getItem(USER_TOKEN)) {
     message.warn('请先登录后再发起沟通')
     router.push({name: 'login', query: {redirect: route.fullPath}})
+    return
+  }
+  if (isRecruiter.value) {
+    message.warn('当前为招聘/管理账号，不能以求职者身份发起沟通')
     return
   }
   const hrId = detailData.value.userId

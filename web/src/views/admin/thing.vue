@@ -4,7 +4,6 @@
     <div class="page-view">
       <div class="table-operations">
         <a-space>
-          <a-button type="primary" @click="handleAdd">新增</a-button>
           <a-button @click="handleBatchDelete">批量删除</a-button>
           <a-input-search addon-before="名称" enter-button @search="onSearch" @change="onSearchChange" />
         </a-space>
@@ -422,22 +421,6 @@ const rowSelection = ref({
   },
 });
 
-const handleAdd = () => {
-  resetModal();
-  modal.visile = true;
-  modal.editFlag = false;
-  modal.title = '新增';
-  // 重置
-  for (const key in modal.form) {
-    modal.form[key] = undefined;
-  }
-  // 默认「使用公司 Logo」；新增岗位若未关联公司，提交时会自动落空
-  modal.form.coverMode = 'logo';
-  modal.form.cover = undefined;
-  modal.form.coverUrl = undefined;
-  modal.form.imageFile = undefined;
-  clearLocalPreview();
-};
 const handleEdit = (record: any) => {
   resetModal();
   modal.visile = true;

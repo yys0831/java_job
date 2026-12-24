@@ -128,6 +128,11 @@ public class ThingController {
         if (thing == null) {
             return new APIResponse(ResponeCode.FAIL, "岗位参数不能为空");
         }
+        // 角色边界：发布岗位是企业 HR 的职责，平台管理员只做管理与审核，不代企业发布
+        if (AuthContext.role() != AuthContext.ROLE_HR) {
+            logger.warn("发布岗位被拒：非企业HR账号 role={} userId={}", AuthContext.role(), AuthContext.userId());
+            return new APIResponse(ResponeCode.FAIL, "仅企业招聘账号可以发布岗位");
+        }
         if (!AuthContext.isPlatformAdmin()) {
             if (StringUtils.isEmpty(thing.getCompanyId()) || !ownsCompany(thing.getCompanyId())) {
                 return new APIResponse(ResponeCode.FAIL, "只能在本人所属企业下发布岗位");

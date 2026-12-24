@@ -98,6 +98,11 @@ public class PostController {
             logger.warn("投递被拒：未登录");
             return new APIResponse(ResponeCode.FAIL, "请先登录");
         }
+        // 角色边界：投递是求职者的动作，HR 与平台管理员账号不参与投递
+        if (AuthContext.role() != AuthContext.ROLE_USER) {
+            logger.warn("投递被拒：非求职者账号 role={} userId={}", AuthContext.role(), uid);
+            return new APIResponse(ResponeCode.FAIL, "仅求职者账号可以投递岗位");
+        }
         if (StringUtils.isEmpty(post.getThingId())) {
             logger.warn("投递被拒：未指定岗位 userId={}", uid);
             return new APIResponse(ResponeCode.FAIL, "请选择要投递的岗位");

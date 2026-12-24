@@ -5,6 +5,7 @@ import { UserState } from '/@/store/modules/user/types';
 // import axios from 'axios';
 enum URL {
     list = '/api/resume/list',
+    talentList = '/api/resume/talent/list',
     detail = '/api/resume/detail',
     view = '/api/resume/view',
     download = '/api/resume/download',
@@ -15,7 +16,9 @@ enum URL {
 }
 
 const detailApi = async (params: any) => get<any>({ url: URL.detail, params: params, data: {}, headers: {} });
-// HR 查看投递者在线简历（后端会校验"这份简历是否投递到我发布的岗位"）
+// 招聘方人才库：查询所有求职者的在线简历摘要（仅 HR / 管理员可用）
+const talentListApi = async (params: any = {}) => get<any>({ url: URL.talentList, params: params, data: {}, headers: {} });
+// 查看在线简历（招聘方可浏览所有求职者的在线简历，附件简历不会返回）
 const viewApi = async (params: any) => get<any>({ url: URL.view, params: params, data: {}, headers: {} });
 
 /**
@@ -78,4 +81,4 @@ const updateApi = async (data: any) =>
     post<any>({ url: URL.update, params: {}, data: data, headers: {} });
 const deleteApi = async (params: any) => post<any>({ url: URL.delete, params: params, headers: {} });
 
-export { listApi, createApi, updateApi, deleteApi , detailApi, viewApi, downloadAttachmentApi, deleteAttachmentApi };
+export { listApi, talentListApi, createApi, updateApi, deleteApi , detailApi, viewApi, downloadAttachmentApi, deleteAttachmentApi };

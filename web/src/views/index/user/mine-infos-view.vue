@@ -10,7 +10,7 @@
         </div>
       </div>
     </div>
-    <div class="counts-view">
+    <div v-if="!isRecruiter" class="counts-view">
       <div class="counts flex-view">
         <div class="fans-box flex-item" @click="clickMenu('collectThingView')">
           <div class="text">收藏</div>
@@ -30,9 +30,13 @@
 <!--        </div>-->
       </div>
     </div>
-    <div class="order-box">
+    <div v-if="isHr" class="order-box">
       <div class="title">招聘中心</div>
       <div class="list">
+        <div class="mine-item flex-view" :class="{ active: route.name === 'hrWorkbench' }" @click="clickMenu('hrWorkbench')">
+          <img :src="CommentIconImg">
+          <span>招聘工作台</span>
+        </div>
         <div class="mine-item flex-view" :class="{ active: route.name === 'companyPostView' }" @click="clickMenu('companyPostView')">
           <img :src="CommentIconImg">
           <span>投递管理</span>
@@ -47,7 +51,7 @@
         </div>
       </div>
     </div>
-    <div class="order-box">
+    <div v-if="!isRecruiter" class="order-box">
       <div class="title">求职中心</div>
       <div class="list">
         <div class="mine-item flex-view" :class="{ active: route.name === 'myPostView' }" @click="clickMenu('myPostView')">
@@ -110,6 +114,9 @@ import {useUserStore} from '/@/store';
 const userStore = useUserStore();
 const router = useRouter();
 const route = useRoute();
+// 仅企业 HR 显示招聘中心；已登录的 HR / 平台管理员不显示求职中心
+const isHr = computed(() => String(userStore.user_role) === '2')
+const isRecruiter = computed(() => ['2', '3'].includes(String(userStore.user_role)))
 
 
 let collectCount = ref(0)

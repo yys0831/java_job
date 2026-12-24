@@ -1,7 +1,7 @@
 import {createRouter, createWebHistory} from 'vue-router';
 import root from './root';
 
-import { ADMIN_USER_TOKEN, USER_TOKEN } from '/@/store/constants'
+import { ADMIN_USER_TOKEN, USER_ROLE, USER_TOKEN } from '/@/store/constants'
 import { createLogger } from '/@/utils/logger'
 
 const log = createLogger('router')
@@ -12,6 +12,13 @@ const allowList = ['adminLogin', 'login', 'register', 'portal', 'search', 'detai
 const loginRoutePath = '/index/login'
 // 后台登录地址
 const adminLoginRoutePath = '/adminLogin'
+// 仅求职者（role=1）使用的页面：HR / 平台管理员不能进入
+const jobSeekerOnlyRoutes = [
+  'addressView', 'wishThingView', 'collectThingView', 'myPostView',
+  'resumeEditView', 'commentView',
+]
+// 仅企业 HR（role=2）使用的招聘页面：求职者 / 平台管理员不能进入
+const hrOnlyRoutes = ['hrWorkbench', 'companyPostView', 'myThingView', 'myCompanyView']
 
 
 const router = createRouter({
@@ -52,8 +59,16 @@ router.beforeEach(async (to, from, next) => {
   /** 前台路由 **/
   if (to.path.startsWith('/index')) {
     if (localStorage.getItem(USER_TOKEN)) {
+      const role = String(localStorage.getItem(USER_ROLE) || '')
+      const isRecruiterRole = role === '2' || role === '3'
       if (to.path === loginRoutePath) {
         next({ path: '/' })
+      } else if (isRecruiterRole && jobSeekerOnlyRoutes.includes(to.name as string)) {
+        // 角色边界：HR / 平台管理员不参与求职者业务，访问求职者页面时送回对应首页
+        next(role === '2' ? { name: 'hrWorkbench' } : { path: '/index/portal' })
+      } else if (role !== '2' && hrOnlyRoutes.includes(to.name as string)) {
+        // 角色边界：招聘中心只对 HR 开放，求职者与平台管理员访问时送回门户首页
+        next({ path: '/index/portal' })
       } else {
         next()
       }

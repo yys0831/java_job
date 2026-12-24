@@ -37,9 +37,9 @@
       <nav class="nav">
         <a :class="{ active: route.name === 'portal' }" @click="go('portal')">首页</a>
         <a :class="{ active: route.name === 'search' }" @click="goSearch('')">职位</a>
-        <a :class="{ active: isUserCenter('resumeEditView') }" @click="goUserCenter('resumeEditView')">我的简历</a>
-        <a :class="{ active: isUserCenter('myPostView') }" @click="goUserCenter('myPostView')">投递记录</a>
-        <a :class="{ active: isUserCenter('collectThingView') }" @click="goUserCenter('collectThingView')">我的收藏</a>
+        <a v-if="!isRecruiter" :class="{ active: isUserCenter('resumeEditView') }" @click="goUserCenter('resumeEditView')">我的简历</a>
+        <a v-if="!isRecruiter" :class="{ active: isUserCenter('myPostView') }" @click="goUserCenter('myPostView')">投递记录</a>
+        <a v-if="!isRecruiter" :class="{ active: isUserCenter('collectThingView') }" @click="goUserCenter('collectThingView')">我的收藏</a>
       </nav>
 
       <!-- 搜索 -->
@@ -78,8 +78,11 @@
             </div>
             <template #overlay>
               <a-menu>
-                <a-menu-item>
+                <a-menu-item v-if="!isRecruiter">
                   <a @click="goUserCenter('resumeEditView')">求职中心</a>
+                </a-menu-item>
+                <a-menu-item v-if="isHr">
+                  <a @click="goUserCenter('hrWorkbench')">招聘中心</a>
                 </a-menu-item>
                 <a-menu-item>
                   <a @click="goUserCenter('userInfoEditView')">个人设置</a>
@@ -104,9 +107,9 @@
       <nav class="mobile-menu-links" aria-label="主导航">
         <a @click="goMobile('portal')">首页</a>
         <a @click="goSearchMobile('')">职位</a>
-        <a @click="goUserCenterMobile('resumeEditView')">我的简历</a>
-        <a @click="goUserCenterMobile('myPostView')">投递记录</a>
-        <a @click="goUserCenterMobile('collectThingView')">我的收藏</a>
+        <a v-if="!isRecruiter" @click="goUserCenterMobile('resumeEditView')">我的简历</a>
+        <a v-if="!isRecruiter" @click="goUserCenterMobile('myPostView')">投递记录</a>
+        <a v-if="!isRecruiter" @click="goUserCenterMobile('collectThingView')">我的收藏</a>
       </nav>
       <div class="mobile-menu-search">
         <img :src="SearchIcon" class="search-icon" alt="">
@@ -308,6 +311,10 @@ const goUserCenter = (menuName) => {
 }
 // 仅平台管理员（role=3）显示后台入口；HR 虽可进后台，但用户管理等 SUPER 页面无权限
 const isAdmin = computed(() => String(userStore.user_role) === '3')
+// 仅企业 HR（role=2）显示招聘中心入口；平台管理员只做后台管理，不参与招聘业务
+const isHr = computed(() => String(userStore.user_role) === '2')
+// 已登录的 HR / 平台管理员不再显示求职者菜单（我的简历、投递记录、我的收藏等）
+const isRecruiter = computed(() => !!userStore.user_token && ['2', '3'].includes(String(userStore.user_role)))
 const goAdmin = () => {
   if (userStore.enterAdmin()) {
     router.push({path: '/admin'})

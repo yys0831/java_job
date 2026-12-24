@@ -90,6 +90,11 @@ const constantRouterMap = [
             component: () => import('/@/views/index/user/company-post-view.vue')
           },
           {
+            path: 'hrWorkbench',
+            name: 'hrWorkbench',
+            component: () => import('/@/views/index/user/hr-workbench.vue')
+          },
+          {
             path: 'myPostView',
             name: 'myPostView',
             component: () => import('/@/views/index/user/my-post-view.vue')
