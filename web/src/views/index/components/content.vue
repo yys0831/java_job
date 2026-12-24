@@ -4,24 +4,51 @@
     <!-- ============ 顶部搜索区 ============ -->
     <section class="hero">
       <div class="hero-inner">
-        <h1 class="hero-title">好工作，任你挑</h1>
-        <p class="hero-sub">AI 智能匹配 · 为每一位求职者推荐最合适的岗位</p>
+        <div class="hero-main">
+          <h1 class="hero-title">好工作，任你挑</h1>
+          <p class="hero-sub">智能匹配 · 为每一位求职者推荐最合适的岗位</p>
 
-        <div class="hero-search">
-          <a-select v-model:value="filter.city" class="city-select" :bordered="false"
-                    :dropdownMatchSelectWidth="false">
-            <a-select-option v-for="c in cities" :key="c" :value="c">{{ c }}</a-select-option>
-          </a-select>
-          <span class="divider"></span>
-          <input class="hero-input" v-model="filter.keyword" placeholder="搜索职位名称、公司或技能，如：Java 后端"
-                 @keyup.enter="doSearch"/>
-          <button class="hero-btn" @click="doSearch">搜索</button>
+          <div class="hero-search">
+            <a-select v-model:value="filter.city" class="city-select" :bordered="false"
+                      :dropdownMatchSelectWidth="false">
+              <a-select-option v-for="c in cities" :key="c" :value="c">{{ c }}</a-select-option>
+            </a-select>
+            <span class="divider"></span>
+            <input class="hero-input" v-model="filter.keyword" placeholder="搜索职位名称、公司或技能，如：Java 后端"
+                   @keyup.enter="doSearch"/>
+            <button class="hero-btn" @click="doSearch">搜索</button>
+          </div>
+
+          <div class="hot-words">
+            <span class="label">热门搜索</span>
+            <a v-for="w in hotWords" :key="w" @click="doSearchWord(w)">{{ w }}</a>
+          </div>
         </div>
 
-        <div class="hot-words">
-          <span class="label">热门搜索</span>
-          <a v-for="w in hotWords" :key="w" @click="doSearchWord(w)">{{ w }}</a>
-        </div>
+        <!-- 右侧特性说明：填充英雄区右侧留白，让首屏信息更完整 -->
+        <ul class="hero-aside">
+          <li>
+            <span class="dot"></span>
+            <div>
+              <b>智能匹配</b>
+              <em>技能、简历与行为三路召回排序</em>
+            </div>
+          </li>
+          <li>
+            <span class="dot"></span>
+            <div>
+              <b>在线简历</b>
+              <em>投递后招聘方即可查看在线简历</em>
+            </div>
+          </li>
+          <li>
+            <span class="dot"></span>
+            <div>
+              <b>即时沟通</b>
+              <em>站内直聊，简历附件按需分享</em>
+            </div>
+          </li>
+        </ul>
       </div>
       <div class="hero-deco deco-1"></div>
       <div class="hero-deco deco-2"></div>
@@ -312,8 +339,65 @@ const showTotal = (total) => `共 ${total} 个职位`
 .hero-inner {
   position: relative;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
   width: min(1200px, calc(100% - 48px));
   margin: 0 auto;
+}
+
+.hero-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 英雄区右侧特性卡片：半透明玻璃质感，与渐变底色叠加 */
+.hero-aside {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 22px 24px;
+  list-style: none;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .12);
+  backdrop-filter: blur(6px);
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    .dot {
+      flex: none;
+      width: 7px;
+      height: 7px;
+      margin-top: 7px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, .18);
+    }
+
+    b {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 20px;
+    }
+
+    em {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      font-style: normal;
+      line-height: 18px;
+      color: rgba(255, 255, 255, .82);
+    }
+  }
 }
 
 .hero-title {
@@ -620,6 +704,13 @@ const showTotal = (total) => `共 ${total} 个职位`
 @media (max-width: 1248px) {
   .hero-inner, .home-main {
     width: min(1200px, calc(100% - 48px));
+  }
+}
+
+/* 中等屏幕收起右侧特性卡片，保证搜索框有足够宽度 */
+@media (max-width: 980px) {
+  .hero-aside {
+    display: none;
   }
 }
 

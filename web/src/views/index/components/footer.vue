@@ -18,7 +18,7 @@
               <span>岗位智能推荐</span>
             </div>
           </div>
-          <p class="brand-desc">AI 智能匹配，为每一位求职者推荐更合适的岗位，也为企业找到更合适的人才。</p>
+          <p class="brand-desc">智能匹配，为每一位求职者推荐更合适的岗位，也为企业找到更合适的人才。</p>
         </div>
 
         <div class="footer-col">

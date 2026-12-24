@@ -142,6 +142,37 @@
               </div>
             </div>
           </div>
+
+          <!-- 岗位信息：补齐左栏留白，让详情更完整 -->
+          <div class="card job-info-card">
+            <div class="job-info-title">岗位信息</div>
+            <div class="job-info-grid">
+              <div class="job-info-item">
+                <span class="k">工作城市</span>
+                <span class="v">{{ detailData.location || '不限' }}</span>
+              </div>
+              <div class="job-info-item">
+                <span class="k">经验要求</span>
+                <span class="v">{{ detailData.workExpe || '不限' }}</span>
+              </div>
+              <div class="job-info-item">
+                <span class="k">学历要求</span>
+                <span class="v">{{ detailData.education || '不限' }}</span>
+              </div>
+              <div class="job-info-item">
+                <span class="k">招聘企业</span>
+                <span class="v">{{ detailData.companyTitle || '未填写' }}</span>
+              </div>
+              <div class="job-info-item">
+                <span class="k">岗位浏览</span>
+                <span class="v">{{ detailData.pv || 0 }} 次</span>
+              </div>
+              <div class="job-info-item">
+                <span class="k">收藏人数</span>
+                <span class="v">{{ detailData.collectCount || 0 }} 人</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- 右：相似职位 / 热门职位 -->
@@ -675,7 +706,7 @@ const sortCommentList = (sortType) => {
 // ==================== 职位主卡片 ====================
 .detail-job-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   background: #fff;
   border-radius: 16px;
@@ -907,6 +938,49 @@ const sortCommentList = (sortType) => {
 .content-side {
   flex: 0 0 300px;
   margin-left: 20px;
+  position: sticky;
+  top: 84px;
+}
+
+/* 岗位信息卡片：与职位描述卡片之间留出间距 */
+.job-info-card {
+  margin-top: 16px;
+}
+
+.job-info-title {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.job-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 24px;
+  padding-top: 18px;
+}
+
+.job-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  .k {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+
+  .v {
+    font-size: 14px;
+    color: var(--text-1);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .card {
