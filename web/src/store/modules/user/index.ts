@@ -127,6 +127,12 @@ export const useUserStore = defineStore('user', {
     // 管理员登出
     async adminLogout() {
       // await userLogout();
+      // 如果后台登录态是从前台登录态同步过来的（同一个 token），退出后台时前台也一并退出，
+      // 避免退出后回到前台仍然处于登录状态。
+      const userToken = localStorage.getItem(USER_TOKEN)
+      const adminToken = localStorage.getItem(ADMIN_USER_TOKEN)
+      const adminFromPortal = !!userToken && adminToken === userToken
+
       this.$patch((state)=>{
         localStorage.removeItem(ADMIN_USER_ID)
         localStorage.removeItem(ADMIN_USER_NAME)
@@ -135,6 +141,19 @@ export const useUserStore = defineStore('user', {
         state.admin_user_id = undefined
         state.admin_user_name = undefined
         state.admin_user_token = undefined
+
+        if (adminFromPortal) {
+          useChatStore().disconnect()
+          localStorage.removeItem(USER_ID)
+          localStorage.removeItem(USER_NAME)
+          localStorage.removeItem(USER_TOKEN)
+          localStorage.removeItem(USER_ROLE)
+
+          state.user_id = undefined
+          state.user_name = undefined
+          state.user_token = undefined
+          state.user_role = undefined
+        }
       })
       log.info('管理员已退出登录');
     },

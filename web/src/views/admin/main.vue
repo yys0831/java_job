@@ -139,7 +139,8 @@ onMounted(() => {
 
 const handleLogout = () => {
   userStore.adminLogout().then(res => {
-    router.push({name: 'adminLogin'})
+    // 退出后台后回到前台登录页，不再跳转到独立的后台登录页
+    router.push({name: 'login'})
   })
 }
 
