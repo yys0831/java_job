@@ -455,8 +455,8 @@ const showTotal = (total) => `共 ${total} 个职位`
   width: 220px;
   display: flex;
   flex-direction: column;
-  // 底部让出分页区高度（padding-top 24 + 分页 38），使侧栏底边与岗位列表底边对齐
-  margin-bottom: 62px;
+  // 底部让出分页区高度（padding-top 24 + 分页 38 + padding-bottom 24），使侧栏底边与岗位列表底边对齐
+  margin-bottom: 86px;
 
   // 让最后一个面板撑满侧栏，底部与右侧岗位列表对齐
   .side-panel:last-child {
@@ -613,7 +613,7 @@ const showTotal = (total) => `共 ${total} 个职位`
 
 .page-view {
   margin-top: auto;
-  padding-top: 24px;
+  padding: 24px 0 24px;
   text-align: center;
 }
 

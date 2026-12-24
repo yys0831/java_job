@@ -276,6 +276,7 @@ a {
   justify-content: center;
 
   .ant-pagination {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -283,12 +284,18 @@ a {
     gap: 8px;
   }
 
+  // 总数文字脱离文档流放在分页左侧，保证页码按钮在列表正中间对齐
   .ant-pagination-total-text {
+    position: absolute;
+    right: calc(100% + 14px);
+    top: 50%;
+    transform: translateY(-50%);
     height: 38px;
     line-height: 38px;
-    margin-right: 6px;
+    margin: 0;
     font-size: 13px;
     color: var(--text-3);
+    white-space: nowrap;
   }
 
   .ant-pagination-item,
@@ -382,5 +389,11 @@ a {
     .ant-pagination-item-link {
       color: var(--text-3) !important;
     }
+  }
+}
+
+@media (max-width: 640px) {
+  .job-pagination .ant-pagination-total-text {
+    display: none;
   }
 }
