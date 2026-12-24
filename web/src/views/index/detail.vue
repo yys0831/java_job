@@ -47,9 +47,9 @@
             <!-- 立即沟通：打开与岗位发布者(HR)的站内会话，随后跳进聊天页 -->
             <button class="chat-btn" @click="handleChat()">立即沟通</button>
           </template>
-          <button v-else class="apply-btn apply-btn--done" disabled>招聘账号仅浏览岗位</button>
+          <button v-else class="apply-btn apply-btn--done" disabled>{{ recruiterLabel }}仅浏览岗位</button>
           <p class="apply-tip" v-if="!userStore.user_id">投递 / 沟通前需先登录</p>
-          <p class="apply-tip" v-else-if="isRecruiter">仅求职者账号可以投递岗位或发起求职沟通</p>
+          <p class="apply-tip" v-else-if="isRecruiter">当前为{{ recruiterLabel }}，仅求职者账号可以投递岗位或发起求职沟通</p>
 
           <div class="side-actions">
             <button v-if="!isRecruiter" type="button" class="side-action"
@@ -289,6 +289,8 @@ let commentSubmitting = ref(false)
 // 已登录的 HR / 平台管理员只浏览岗位，不能投递、收藏、加心愿或发起求职沟通
 const isRecruiter = computed(() => !!userStore.user_id
   && ['2', '3'].includes(String(userStore.user_role)))
+// 按当前角色区分提示文案，避免管理员账号被显示成"招聘账号"
+const recruiterLabel = computed(() => String(userStore.user_role) === '3' ? '管理员账号' : '招聘账号')
 
 // 岗位标签（后端 tagTitles 或 tags 兜底）
 const tagTitles = computed(() => {
@@ -536,7 +538,7 @@ const handleOrder = (detailData) => {
     return
   }
   if (isRecruiter.value) {
-    message.warn('当前为招聘/管理账号，仅求职者账号可以投递岗位')
+    message.warn(`当前为${recruiterLabel.value}，仅求职者账号可以投递岗位`)
     return
   }
 
@@ -593,7 +595,7 @@ const handleChat = async () => {
     return
   }
   if (isRecruiter.value) {
-    message.warn('当前为招聘/管理账号，不能以求职者身份发起沟通')
+    message.warn(`当前为${recruiterLabel.value}，不能以求职者身份发起沟通`)
     return
   }
   const hrId = detailData.value.userId
