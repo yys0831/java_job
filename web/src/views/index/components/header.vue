@@ -82,6 +82,9 @@
                 <a-menu-item>
                   <a @click="goUserCenter('userInfoEditView')">个人设置</a>
                 </a-menu-item>
+                <a-menu-item v-if="isAdmin">
+                  <a @click="goAdmin">后台管理</a>
+                </a-menu-item>
                 <a-menu-item>
                   <a @click="quit()">退出登录</a>
                 </a-menu-item>
@@ -300,6 +303,15 @@ const goUserCenter = (menuName) => {
     return
   }
   router.push({name: menuName})
+}
+// 仅平台管理员（role=3）显示后台入口；HR 虽可进后台，但用户管理等 SUPER 页面无权限
+const isAdmin = computed(() => String(userStore.user_role) === '3')
+const goAdmin = () => {
+  if (userStore.enterAdmin()) {
+    router.push({path: '/admin'})
+  } else {
+    router.push({name: 'adminLogin'})
+  }
 }
 const quit = () => {
   userStore.logout().then(() => {

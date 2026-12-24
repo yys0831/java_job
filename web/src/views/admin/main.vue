@@ -127,8 +127,8 @@ const handleClick = ({item, key, keyPath}) => {
 }
 
 const handlePreview = ()=>{
-  let text = router.resolve({name: 'index'})
-  window.open(text.href, '_blank')
+  // 当前页面内跳转回前台，不再新开标签页
+  router.push({name: 'index'})
 }
 
 onMounted(() => {

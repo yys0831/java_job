@@ -69,12 +69,21 @@ const service: AxiosInstance = axios.create({
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
 
-    config.headers.ADMINTOKEN = localStorage.getItem(ADMIN_USER_TOKEN);
-    config.headers.TOKEN = localStorage.getItem(USER_TOKEN);
+    // 前后台各用各的 token：/admin 页面只带 ADMINTOKEN，其余页面只带 TOKEN。
+    // 两边都带时后端按 TOKEN 优先，同浏览器同时登录前台普通用户和后台管理员会串身份。
+    const isAdminPage = window.location.pathname.startsWith('/admin')
+      || window.location.hash.startsWith('#/admin');
+    if (isAdminPage) {
+      config.headers.ADMINTOKEN = localStorage.getItem(ADMIN_USER_TOKEN) || '';
+      config.headers.TOKEN = '';
+    } else {
+      config.headers.TOKEN = localStorage.getItem(USER_TOKEN) || '';
+      config.headers.ADMINTOKEN = '';
+    }
 
     // 打上起始时间戳，供响应日志计算耗时。
-    // ⚠️ 上面两行末尾的分号不能省：下一行以 "(" 开头，JS 的自动分号插入
-    // 会把两行接成 `getItem(USER_TOKEN)(config).__startTime = ...`，
+    // ⚠️ 上面赋值语句末尾的分号不能省：下一行以 "(" 开头，JS 的自动分号插入
+    // 会把两行接成 `... (config).__startTime = ...`，
     // 报错信息会变成莫名其妙的 "localStorage.getItem(...) is not a function"。
     (config as any).__startTime = Date.now();
 

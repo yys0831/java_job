@@ -28,11 +28,14 @@ const downloadAttachmentApi = async (resumeId: string | number, attachmentId?: s
         ? '' : `&attachmentId=${encodeURIComponent(String(attachmentId))}`;
     const conversationQuery = conversationId === undefined || conversationId === null
         ? '' : `&conversationId=${encodeURIComponent(String(conversationId))}`;
+    // 与 axios 保持一致：后台页面只带 ADMINTOKEN，前台页面只带 TOKEN
+    const isAdminPage = window.location.pathname.startsWith('/admin')
+        || window.location.hash.startsWith('#/admin');
     const response = await fetch(`${BASE_URL}${URL.download}?resumeId=${query}${attachmentQuery}${conversationQuery}`, {
         method: 'GET',
         headers: {
-            TOKEN: localStorage.getItem(USER_TOKEN) || '',
-            ADMINTOKEN: localStorage.getItem(ADMIN_USER_TOKEN) || '',
+            TOKEN: isAdminPage ? '' : (localStorage.getItem(USER_TOKEN) || ''),
+            ADMINTOKEN: isAdminPage ? (localStorage.getItem(ADMIN_USER_TOKEN) || '') : '',
         },
     });
     const contentType = response.headers.get('content-type') || '';
