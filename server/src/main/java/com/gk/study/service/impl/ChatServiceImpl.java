@@ -7,9 +7,11 @@ import com.gk.study.entity.Message;
 import com.gk.study.entity.Resume;
 import com.gk.study.entity.ResumeAttachment;
 import com.gk.study.entity.Thing;
+import com.gk.study.entity.User;
 import com.gk.study.mapper.ConversationMapper;
 import com.gk.study.mapper.MessageMapper;
 import com.gk.study.mapper.ThingMapper;
+import com.gk.study.mapper.UserMapper;
 import com.gk.study.security.AuthContext;
 import com.gk.study.service.ChatService;
 import com.gk.study.service.ResumeService;
@@ -63,16 +65,18 @@ public class ChatServiceImpl implements ChatService {
     private final MessageMapper messageMapper;
     private final ThingMapper thingMapper;
     private final ResumeService resumeService;
+    private final UserMapper userMapper;
 
     @Value("${File.uploadPath}")
     private String uploadPath;
 
     public ChatServiceImpl(ConversationMapper conversationMapper, MessageMapper messageMapper,
-                           ThingMapper thingMapper, ResumeService resumeService) {
+                           ThingMapper thingMapper, ResumeService resumeService, UserMapper userMapper) {
         this.conversationMapper = conversationMapper;
         this.messageMapper = messageMapper;
         this.thingMapper = thingMapper;
         this.resumeService = resumeService;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -171,6 +175,7 @@ public class ChatServiceImpl implements ChatService {
         int hrDelta = senderIsUser ? 1 : 0;     // 发送者是求职者 ⇒ 招聘方侧未读 +1
         conversationMapper.touchOnSend(conv.getId(), text, now, userDelta, hrDelta);
 
+        fillSender(msg, fromUserId);
         return msg;
     }
 
@@ -226,6 +231,7 @@ public class ChatServiceImpl implements ChatService {
             msg.setCreateTime(now);
             messageMapper.insert(msg);
             conversationMapper.touchOnSend(conv.getId(), msg.getContent(), now, 0, 1);
+            fillSender(msg, fromUserId);
             logger.info("求职者发送简历附件 conversationId={} resumeId={} attachmentId={} messageId={}",
                     conversationId, resumeId, attachmentId, msg.getId());
             return msg;
@@ -451,7 +457,24 @@ public class ChatServiceImpl implements ChatService {
         int userDelta = senderIsUser ? 0 : 1;
         int hrDelta = senderIsUser ? 1 : 0;
         conversationMapper.touchOnSend(conv.getId(), summary, now, userDelta, hrDelta);
+        fillSender(msg, fromUserId);
         return msg;
+    }
+
+    /** 给实时推送/接口返回的消息补齐发送者昵称与头像（与消息列表查询保持一致） */
+    private void fillSender(Message msg, String fromUserId) {
+        if (msg == null || isBlank(fromUserId)) {
+            return;
+        }
+        try {
+            User user = userMapper.selectById(Long.valueOf(fromUserId.trim()));
+            if (user != null) {
+                msg.setFromName(isBlank(user.getNickname()) ? user.getUsername() : user.getNickname());
+                msg.setFromAvatar(user.getAvatar());
+            }
+        } catch (NumberFormatException e) {
+            logger.warn("发送者ID不是数字，跳过昵称头像填充：fromUserId={}", fromUserId);
+        }
     }
 
     /** 取岗位标题，岗位不存在或无关联岗位时返回兜底文案 */

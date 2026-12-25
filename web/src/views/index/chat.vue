@@ -6,7 +6,10 @@
       <!-- ============ 左：会话列表 ============ -->
       <aside class="conv-panel">
         <div class="panel-head">
-          <span class="panel-title">消息</span>
+          <div class="panel-head-left">
+            <span class="panel-title">消息</span>
+            <span class="panel-count" v-if="chatStore.conversations.length">{{ chatStore.conversations.length }}</span>
+          </div>
           <span class="conn-dot" :class="{ on: chatStore.connected }"
                 :title="chatStore.connected ? '实时连接已建立' : '暂未连接，消息将走 HTTP'"></span>
         </div>
@@ -15,7 +18,11 @@
           <div class="conv-item" :class="{ active: isActive(c.id) }"
                v-for="c in chatStore.conversations" :key="c.id"
                @click="selectConversation(c)">
-            <div class="avatar">{{ firstChar(c.peerName, c.peerId) }}</div>
+            <div class="avatar">
+              <span>{{ firstChar(c.peerName, c.peerId) }}</span>
+              <img v-if="avatarSrc(c.peerAvatar)" :src="avatarSrc(c.peerAvatar)" alt=""
+                   @error="onAvatarError"/>
+            </div>
             <div class="conv-main">
               <div class="conv-row">
                 <span class="peer">{{ c.peerName || ('用户' + c.peerId) }}</span>
@@ -32,6 +39,7 @@
           </div>
 
           <div class="empty-box" v-if="!chatStore.conversations.length">
+            <span class="empty-icon"><message-outlined /></span>
             <p>还没有会话</p>
             <p class="tip">在职位详情页点「立即沟通」即可发起</p>
           </div>
@@ -42,47 +50,73 @@
       <section class="msg-panel">
         <template v-if="chatStore.activeId">
           <header class="msg-head">
-            <span class="peer-name">{{ activePeerName }}</span>
-            <span class="thing-tag" v-if="activeThing">{{ activeThing }}</span>
-            <span class="state on" v-if="chatStore.connected">实时</span>
+            <div class="head-avatar">
+              <span>{{ firstChar(activePeerName, activeConv && activeConv.peerId) }}</span>
+              <img v-if="avatarSrc(activeConv && activeConv.peerAvatar)"
+                   :src="avatarSrc(activeConv && activeConv.peerAvatar)" alt="" @error="onAvatarError"/>
+            </div>
+            <div class="head-info">
+              <div class="head-row">
+                <span class="peer-name">{{ activePeerName }}</span>
+                <span class="conn-pill" :class="{ on: chatStore.connected }">
+                  <i class="conn-dot"></i>{{ chatStore.connected ? '实时在线' : '离线消息' }}
+                </span>
+              </div>
+              <div class="head-sub" v-if="activeThing">
+                <span class="thing-tag">{{ activeThing }}</span>
+                <span class="head-hint">围绕该岗位的沟通</span>
+              </div>
+            </div>
           </header>
 
           <div class="msg-body" ref="bodyRef">
             <a-spin :spinning="chatStore.loadingMessages">
-              <div class="msg-item" :class="{ mine: isMine(m) }"
-                   v-for="m in chatStore.messages" :key="m.id">
-                <div class="avatar small">{{ firstChar(m.fromName, m.fromUserId) }}</div>
-                <div class="bubble-wrap">
-                  <div v-if="m.messageType === 'resume_attachment'" class="resume-file-card">
-                    <div class="resume-file-icon"><paper-clip-outlined /></div>
-                    <div class="resume-file-main">
-                      <div class="resume-file-title">{{ m.attachmentName || '简历附件' }}</div>
-                      <div class="resume-file-subtitle">{{ isMine(m) ? '已发送给招聘方' : '对方分享的简历附件' }}</div>
-                    </div>
-                    <button class="resume-file-open" @click="openSharedAttachment(m)">查看</button>
+              <template v-for="(m, idx) in chatStore.messages" :key="m.id">
+                <div class="day-divider" v-if="showDayDivider(idx)">
+                  <span>{{ dayLabel(m.createTime) }}</span>
+                </div>
+                <div class="msg-item" :class="{ mine: isMine(m) }">
+                  <div class="avatar small">
+                    <span>{{ firstChar(m.fromName, m.fromUserId) }}</span>
+                    <img v-if="avatarSrc(m.fromAvatar)" :src="avatarSrc(m.fromAvatar)" alt=""
+                         @error="onAvatarError"/>
                   </div>
-                  <div v-else-if="m.messageType === 'interview_invite'" class="interview-card">
-                    <div class="interview-card-title">面试邀请</div>
-                    <div class="interview-card-content">{{ m.content }}</div>
-                    <div class="interview-card-actions" v-if="!isMine(m) && activeConv && activeConv.myRole === 'user'">
-                      <template v-if="canRespondInvite">
+                  <div class="bubble-wrap">
+                    <div v-if="m.messageType === 'resume_attachment'" class="resume-file-card">
+                      <div class="resume-file-icon"><paper-clip-outlined /></div>
+                      <div class="resume-file-main">
+                        <div class="resume-file-title">{{ m.attachmentName || '简历附件' }}</div>
+                        <div class="resume-file-subtitle">{{ isMine(m) ? '已发送给招聘方' : '对方分享的简历附件' }}</div>
+                      </div>
+                      <button class="resume-file-open" @click="openSharedAttachment(m)">查看</button>
+                    </div>
+                    <div v-else-if="m.messageType === 'interview_invite'" class="interview-card">
+                      <div class="interview-card-head">
+                        <span class="interview-card-icon"><calendar-outlined /></span>
+                        <div class="interview-card-head-text">
+                          <div class="interview-card-title">面试邀请</div>
+                          <div class="interview-card-sub">{{ m.fromName || activePeerName }} 发来的面试安排</div>
+                        </div>
+                        <span v-if="interviewStateText" class="interview-state-pill"
+                              :class="interviewStatusClass">{{ interviewStateText }}</span>
+                      </div>
+                      <div class="interview-card-content">{{ m.content }}</div>
+                      <div class="interview-card-actions"
+                           v-if="!isMine(m) && activeConv && activeConv.myRole === 'user' && canRespondInvite">
                         <button class="interview-btn accept" :disabled="respondLoading"
                                 @click="respondInvite(true)">接受邀请</button>
                         <button class="interview-btn reject" :disabled="respondLoading"
                                 @click="respondInvite(false)">拒绝</button>
-                      </template>
-                      <span v-else-if="interviewStateText" class="interview-card-state">{{ interviewStateText }}</span>
+                      </div>
                     </div>
-                    <div class="interview-card-actions" v-else-if="isMine(m) && interviewStateText">
-                      <span class="interview-card-state">{{ interviewStateText }}</span>
-                    </div>
+                    <div v-else class="bubble">{{ m.content }}</div>
+                    <div class="msg-time">{{ fullTime(m.createTime) }}</div>
                   </div>
-                  <div v-else class="bubble">{{ m.content }}</div>
-                  <div class="msg-time">{{ fullTime(m.createTime) }}</div>
                 </div>
-              </div>
+              </template>
 
               <div class="empty-box" v-if="!chatStore.messages.length && !chatStore.loadingMessages">
+                <span class="empty-icon"><message-outlined /></span>
                 <p>还没有消息</p>
                 <p class="tip">发个消息，主动介绍一下自己吧</p>
               </div>
@@ -90,33 +124,41 @@
           </div>
 
           <footer class="msg-foot">
-            <textarea v-model="draft"
-                      :maxlength="1000"
-                      placeholder="请输入消息，Enter 发送，Shift + Enter 换行"
-                      @keydown.enter.exact.prevent="doSend"></textarea>
-            <button v-if="activeConv && activeConv.myRole === 'user'" class="resume-send-btn"
-                    :disabled="resumeShareLoading" @click="openResumeShare">
-              <paper-clip-outlined /> 发送简历
-            </button>
-            <!-- HR 端：邀请面试 / 等待确认 / 通知面试结果 -->
-            <template v-if="isHr">
-              <button v-if="canInvite" class="result-send-btn invite" :disabled="inviteModal.submitting"
-                      @click="openInviteModal">{{ postInfo && postInfo.status === 'INVITED' ? '重发面试邀请' : '邀请面试' }}</button>
-              <span v-if="postInfo && postInfo.status === 'INVITED'" class="status-hint">等待求职者确认面试邀请</span>
-              <template v-if="canNotifyResult">
-                <button class="result-send-btn pass" :disabled="resultModal.submitting"
-                        @click="openResultModal('PASS')">面试通过</button>
-                <button class="result-send-btn fail" :disabled="resultModal.submitting"
-                        @click="openResultModal('FAIL')">面试不通过</button>
-              </template>
-              <span v-if="postInfo && postInfo.status === 'HIRED'" class="status-hint">已录用</span>
-              <span v-if="postInfo && postInfo.status === 'REJECTED'" class="status-hint">面试未通过</span>
-            </template>
-            <button class="send-btn" :disabled="!draft.trim()" @click="doSend">发送</button>
+            <div class="foot-input">
+              <textarea v-model="draft"
+                        :maxlength="1000"
+                        placeholder="输入消息内容…"
+                        @keydown.enter.exact.prevent="doSend"></textarea>
+              <div class="foot-bar">
+                <span class="foot-tip">Enter 发送 · Shift + Enter 换行</span>
+                <div class="foot-actions">
+                  <button v-if="activeConv && activeConv.myRole === 'user'" class="resume-send-btn"
+                          :disabled="resumeShareLoading" @click="openResumeShare">
+                    <paper-clip-outlined /> 发送简历
+                  </button>
+                  <!-- HR 端：邀请面试 / 等待确认 / 通知面试结果 -->
+                  <template v-if="isHr">
+                    <button v-if="canInvite" class="result-send-btn invite" :disabled="inviteModal.submitting"
+                            @click="openInviteModal">{{ postInfo && postInfo.status === 'INVITED' ? '重发面试邀请' : '邀请面试' }}</button>
+                    <span v-if="postInfo && postInfo.status === 'INVITED'" class="status-hint">等待求职者确认面试邀请</span>
+                    <template v-if="canNotifyResult">
+                      <button class="result-send-btn pass" :disabled="resultModal.submitting"
+                              @click="openResultModal('PASS')">面试通过</button>
+                      <button class="result-send-btn fail" :disabled="resultModal.submitting"
+                              @click="openResultModal('FAIL')">面试不通过</button>
+                    </template>
+                    <span v-if="postInfo && postInfo.status === 'HIRED'" class="status-hint">已录用</span>
+                    <span v-if="postInfo && postInfo.status === 'REJECTED'" class="status-hint">面试未通过</span>
+                  </template>
+                  <button class="send-btn" :disabled="!draft.trim()" @click="doSend">发送</button>
+                </div>
+              </div>
+            </div>
           </footer>
         </template>
 
         <div class="empty-box big" v-else>
+          <span class="empty-icon"><message-outlined /></span>
           <p>从左侧选择一个会话</p>
           <p class="tip">或者在职位详情页点「立即沟通」新建会话</p>
         </div>
@@ -186,10 +228,10 @@ import Header from '/@/views/index/components/header.vue'
 import Footer from '/@/views/index/components/footer.vue'
 import {message} from 'ant-design-vue'
 import {useChatStore, useUserStore} from '/@/store'
-import {USER_ID} from '/@/store/constants'
+import {BASE_URL, USER_ID} from '/@/store/constants'
 import {getFormatTime} from '/@/utils'
 import {createLogger} from '/@/utils/logger'
-import {PaperClipOutlined} from '@ant-design/icons-vue'
+import {CalendarOutlined, MessageOutlined, PaperClipOutlined} from '@ant-design/icons-vue'
 import {detailApi, downloadAttachmentApi} from '/@/api/resume'
 import {shareResumeAttachmentApi} from '/@/api/chat'
 import {getInterviewInfoApi, inviteInterviewApi, respondInterviewApi, notifyInterviewResultApi} from '/@/api/post'
@@ -253,15 +295,39 @@ const canRespondInvite = computed(() => {
 const interviewStateText = computed(() => {
   const p = postInfo.value
   if (!p) return ''
+  const isUser = activeConv.value && activeConv.value.myRole === 'user'
   switch (String(p.status || '')) {
-    case 'INVITED': return '等待求职者确认'
-    case 'INTERVIEWING': return '求职者已接受面试邀请'
-    case 'INVITE_REJECTED': return '求职者已拒绝面试邀请'
+    case 'INVITED': return isUser ? '待你确认' : '等待确认'
+    case 'INTERVIEWING': return '已接受邀请'
+    case 'INVITE_REJECTED': return '已拒绝邀请'
     case 'HIRED': return '已录用'
-    case 'REJECTED': return '面试未通过'
+    case 'REJECTED': return '未通过'
     default: return ''
   }
 })
+
+const interviewStatusClass = computed(() => {
+  const status = String(postInfo.value?.status || '')
+  if (status === 'INVITED') return 'warn'
+  if (status === 'HIRED' || status === 'INTERVIEWING') return 'success'
+  if (status === 'REJECTED' || status === 'INVITE_REJECTED') return 'danger'
+  return ''
+})
+
+/** 消息按自然日分组：首条消息或跨天时显示日期分隔 */
+const dayLabel = (ts: any) => {
+  if (!ts) return ''
+  const d = new Date(parseInt(ts))
+  if (isNaN(d.getTime())) return ''
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
+}
+
+const showDayDivider = (idx: number) => {
+  const list = chatStore.messages
+  if (!list.length) return false
+  if (idx === 0) return true
+  return dayLabel(list[idx]?.createTime) !== dayLabel(list[idx - 1]?.createTime)
+}
 
 const resultModal = reactive({
   open: false,
@@ -632,6 +698,16 @@ const firstChar = (name: any, fallback: any) => {
   return s ? s.charAt(0).toUpperCase() : '?'
 }
 
+/** 用户头像地址：与顶栏一致，走后端静态资源接口；无头像时返回空串，展示文字头像兜底 */
+const avatarSrc = (avatar: any) => (avatar ? `${BASE_URL}/api/staticfiles/avatar/${avatar}` : '')
+
+/** 头像图片加载失败时隐藏图片，露出底下的文字头像 */
+const onAvatarError = (e: any) => {
+  if (e && e.target) {
+    e.target.style.display = 'none'
+  }
+}
+
 /** 会话列表里的时间：今天只显示时分，否则显示月-日 */
 const shortTime = (ts: any) => {
   if (!ts) return ''
@@ -659,14 +735,17 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
 
 .chat-shell {
   display: flex;
-  width: 1100px;
+  width: 1120px;
+  max-width: calc(100% - 32px);
   // 顶栏是 position:fixed、高 64px，这里必须留出等高偏移，否则内容被盖住
   padding-top: 84px;
   padding-bottom: 24px;
   margin: 0 auto;
-  gap: 16px;
-  // 视口高度减去顶栏与上下留白，让两个面板各自出现滚动条而不是整页滚动
+  gap: 18px;
+  // 视口高度减去顶栏与上下留白，让两个面板各自出现滚动条而不是整页滚动；
+  // 窗口过矮时保底高度，避免消息区被压缩得几乎看不见
   height: 100vh;
+  min-height: 620px;
   box-sizing: border-box;
 }
 
@@ -675,8 +754,9 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
   width: 300px;
   flex: none;
   background: #fff;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  border-radius: 14px;
+  border: 1px solid rgba(15, 35, 55, .06);
+  box-shadow: 0 8px 24px rgba(15, 35, 55, .06);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -686,13 +766,33 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 18px;
+  padding: 18px 18px 14px;
   border-bottom: 1px solid var(--line);
 
+  .panel-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   .panel-title {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 17px;
+    font-weight: 700;
     color: var(--text-1);
+    letter-spacing: .5px;
+  }
+
+  .panel-count {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
   }
 
   .conn-dot {
@@ -710,28 +810,59 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
 
 .conv-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  padding: 8px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(15, 35, 55, .12);
+    border-radius: 3px;
+  }
 }
 
 .conv-item {
+  position: relative;
   display: flex;
-  padding: 14px 16px;
+  padding: 12px;
+  border-radius: 10px;
   cursor: pointer;
-  border-bottom: 1px solid #f5f5f5;
   transition: background .18s;
 
+  & + & {
+    margin-top: 2px;
+  }
+
   &:hover {
-    background: #fafafa;
+    background: #f5f8fc;
   }
 
   &.active {
     background: var(--brand-soft);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--brand);
+    }
+
+    .peer {
+      color: var(--brand);
+    }
   }
 
   .conv-main {
     flex: 1;
     min-width: 0;
-    margin-left: 10px;
+    margin-left: 12px;
   }
 
   .conv-row {
@@ -752,7 +883,7 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
 
   .time {
     flex: none;
-    font-size: 12px;
+    font-size: 11px;
     color: var(--text-3);
   }
 
@@ -776,6 +907,7 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
     font-size: 11px;
     line-height: 18px;
     text-align: center;
+    box-shadow: 0 2px 6px rgba(255, 77, 79, .35);
   }
 
   .thing-line {
@@ -786,11 +918,12 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
 .thing-tag {
   display: inline-block;
   max-width: 100%;
-  padding: 1px 8px;
-  border-radius: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
   background: var(--brand-soft);
   color: var(--brand);
   font-size: 12px;
+  line-height: 18px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -801,8 +934,9 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
   flex: 1;
   min-width: 0;
   background: #fff;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
+  border-radius: 14px;
+  border: 1px solid rgba(15, 35, 55, .06);
+  box-shadow: 0 8px 24px rgba(15, 35, 55, .06);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -811,49 +945,144 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
 .msg-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 16px 20px;
+  gap: 12px;
+  padding: 14px 20px;
   border-bottom: 1px solid var(--line);
+  background: #fff;
+
+  .head-avatar {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--brand-gradient);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .head-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .head-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
 
   .peer-name {
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .state {
-    margin-left: auto;
-    font-size: 12px;
+  .conn-pill {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #f5f6f8;
     color: var(--text-3);
+    font-size: 11px;
+
+    .conn-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #bfbfbf;
+    }
 
     &.on {
-      color: #52c41a;
+      background: #edf9f1;
+      color: #1f9d55;
+
+      .conn-dot {
+        background: #52c41a;
+      }
     }
+  }
+
+  .head-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .head-hint {
+    font-size: 12px;
+    color: var(--text-3);
   }
 }
 
 .msg-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 18px 20px;
-  background: #fafbfc;
+  padding: 20px 22px;
+  background: #f6f8fb;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(15, 35, 55, .12);
+    border-radius: 3px;
+  }
+}
+
+.day-divider {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 18px;
+
+  span {
+    padding: 3px 12px;
+    border-radius: 10px;
+    background: rgba(15, 35, 55, .06);
+    color: var(--text-3);
+    font-size: 11px;
+    letter-spacing: .3px;
+  }
 }
 
 .msg-item {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 
   .bubble-wrap {
-    max-width: 66%;
+    max-width: 68%;
     margin-left: 10px;
   }
 
   .bubble {
-    padding: 9px 14px;
-    border-radius: 4px 12px 12px 12px;
+    padding: 10px 14px;
+    border-radius: 4px 14px 14px 14px;
     background: #fff;
-    border: 1px solid var(--line);
+    border: 1px solid rgba(15, 35, 55, .07);
+    box-shadow: 0 2px 8px rgba(15, 35, 55, .04);
     color: var(--text-1);
     font-size: 14px;
     line-height: 22px;
@@ -862,9 +1091,9 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
   }
 
   .msg-time {
-    margin-top: 4px;
+    margin-top: 5px;
     font-size: 11px;
-    color: var(--text-3);
+    color: #b0bac9;
   }
 
   // 我发出的消息靠右、用品牌色气泡
@@ -880,72 +1109,109 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
     }
 
     .bubble {
-      border-radius: 12px 4px 12px 12px;
-      background: var(--brand);
-      border-color: var(--brand);
+      border-radius: 14px 4px 14px 14px;
+      background: var(--brand-gradient);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(22, 119, 255, .22);
       color: #fff;
     }
   }
 }
 
 .msg-foot {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  padding: 14px 20px;
+  padding: 12px 20px 16px;
   border-top: 1px solid var(--line);
+  background: #fff;
+
+  .foot-input {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fafbfc;
+    transition: border-color .2s, box-shadow .2s;
+
+    &:focus-within {
+      border-color: var(--brand);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(22, 119, 255, .08);
+    }
+  }
 
   textarea {
-    flex: 1;
-    height: 68px;
+    display: block;
+    width: 100%;
+    height: 54px;
     resize: none;
-    padding: 9px 12px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
+    padding: 10px 14px 2px;
+    border: 0;
+    background: transparent;
     font-size: 14px;
-    line-height: 20px;
+    line-height: 21px;
     color: var(--text-1);
     outline: none;
     box-sizing: border-box;
     font-family: inherit;
+  }
 
-    &:focus {
-      border-color: var(--brand);
-    }
+  .foot-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 10px 8px 14px;
+  }
+
+  .foot-tip {
+    flex: none;
+    font-size: 11px;
+    color: #b0bac9;
+    white-space: nowrap;
+  }
+
+  .foot-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
   }
 
   .send-btn {
     flex: none;
-    height: 36px;
+    height: 34px;
     padding: 0 22px;
     border: 0;
-    border-radius: 18px;
+    border-radius: 17px;
     background: var(--brand);
     color: #fff;
     font-size: 14px;
+    font-weight: 600;
     cursor: pointer;
-    transition: background .2s;
+    transition: background .2s, box-shadow .2s;
 
     &:hover:not(:disabled) {
       background: var(--brand-hover);
+      box-shadow: 0 4px 10px rgba(22, 119, 255, .25);
     }
 
     &:disabled {
       background: #c8d6d6;
       cursor: not-allowed;
+      box-shadow: none;
     }
   }
 
   .resume-send-btn {
     flex: none;
-    height: 36px;
-    padding: 0 14px;
+    height: 34px;
+    padding: 0 12px;
     border: 1px solid var(--line);
-    border-radius: 18px;
+    border-radius: 17px;
     background: #fff;
     color: var(--text-2);
-    font-size: 13px;
+    font-size: 12px;
     cursor: pointer;
+    transition: border-color .2s, color .2s;
 
     &:hover:not(:disabled) {
       border-color: var(--brand);
@@ -960,9 +1226,9 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
 
   .result-send-btn {
     flex: none;
-    height: 36px;
+    height: 34px;
     padding: 0 12px;
-    border-radius: 18px;
+    border-radius: 17px;
     border: 1px solid transparent;
     font-size: 12px;
     font-weight: 600;
@@ -1026,24 +1292,83 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
 
 // ==================== 面试邀请卡片 / 弹窗 ====================
 .interview-card {
-  min-width: 260px;
-  max-width: 420px;
-  padding: 12px 14px;
-  border: 1px solid #cfe0ff;
-  border-radius: 10px;
-  background: #f5f9ff;
+  min-width: 280px;
+  max-width: 440px;
+  padding: 14px 16px;
+  border: 1px solid #d6e4ff;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f7faff 0%, #ffffff 100%);
+  box-shadow: 0 4px 14px rgba(22, 119, 255, .08);
   color: var(--text-1);
 
-  .interview-card-title {
-    margin-bottom: 6px;
+  .interview-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .interview-card-icon {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--brand-soft);
     color: var(--brand);
-    font-size: 13px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .interview-card-head-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .interview-card-title {
+    color: var(--text-1);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .interview-card-sub {
+    margin-top: 2px;
+    color: var(--text-3);
+    font-size: 11px;
+  }
+
+  .interview-state-pill {
+    flex: none;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 11px;
     font-weight: 600;
+    background: #f2f4f7;
+    color: var(--text-2);
+
+    &.success {
+      background: #e9f8ef;
+      color: #1f9d55;
+    }
+
+    &.warn {
+      background: #fff4e6;
+      color: #d97706;
+    }
+
+    &.danger {
+      background: #ffecec;
+      color: #d93025;
+    }
   }
 
   .interview-card-content {
+    padding-top: 10px;
+    border-top: 1px dashed #dbe7fb;
+    color: #4a5568;
     font-size: 13px;
-    line-height: 21px;
+    line-height: 22px;
     white-space: pre-wrap;
     word-break: break-word;
   }
@@ -1052,40 +1377,44 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px dashed #d6e4ff;
-  }
-
-  .interview-card-state {
-    font-size: 12px;
-    color: var(--text-3);
+    margin-top: 12px;
   }
 }
 
 .interview-btn {
-  height: 30px;
-  padding: 0 14px;
-  border-radius: 15px;
+  height: 32px;
+  padding: 0 18px;
+  border-radius: 16px;
   border: 1px solid transparent;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: opacity .2s, box-shadow .2s, background .2s;
 
   &.accept {
     color: #fff;
     background: var(--brand);
+    box-shadow: 0 4px 10px rgba(22, 119, 255, .25);
+
+    &:hover:not(:disabled) {
+      background: var(--brand-hover);
+    }
   }
 
   &.reject {
     color: #d93025;
     background: #fff;
     border-color: #f6c9c6;
+
+    &:hover:not(:disabled) {
+      background: #fff5f5;
+    }
   }
 
   &:disabled {
     opacity: .55;
     cursor: not-allowed;
+    box-shadow: none;
   }
 }
 
@@ -1234,10 +1563,12 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
 
 // ==================== 头像 / 空态 ====================
 .avatar {
+  position: relative;
   flex: none;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
+  overflow: hidden;
   background: var(--brand-gradient);
   color: #fff;
   font-size: 15px;
@@ -1245,28 +1576,52 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 2px 6px rgba(22, 119, 255, .18);
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
   &.small {
     width: 34px;
     height: 34px;
     font-size: 14px;
+    box-shadow: none;
   }
 }
 
 .empty-box {
-  padding: 40px 16px;
+  padding: 48px 16px;
   text-align: center;
   color: var(--text-3);
+
+  .empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    background: #f0f4fa;
+    color: #b0bac9;
+    font-size: 24px;
+  }
 
   p {
     margin: 0;
     font-size: 14px;
+    color: var(--text-2);
   }
 
   .tip {
-    margin-top: 8px;
+    margin-top: 6px;
     font-size: 12px;
-    color: #bfbfbf;
+    color: #b0bac9;
   }
 
   &.big {

@@ -74,4 +74,8 @@ public class Message implements Serializable {
     /** 发送者昵称，前端气泡上显示 */
     @TableField(exist = false)
     public String fromName;
+
+    /** 发送者头像文件名，前端气泡上显示 */
+    @TableField(exist = false)
+    public String fromAvatar;
 }
