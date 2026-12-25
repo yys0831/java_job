@@ -10,8 +10,8 @@
 
           <div class="hero-search">
             <a-select v-model:value="filter.city" class="city-select" :bordered="false"
+                      show-search :options="cityOptions" :filter-option="filterCityOption"
                       :dropdownMatchSelectWidth="false">
-              <a-select-option v-for="c in cities" :key="c" :value="c">{{ c }}</a-select-option>
             </a-select>
             <span class="divider"></span>
             <input class="hero-input" v-model="filter.keyword" placeholder="搜索职位名称、公司或技能，如：Java 后端"
@@ -158,13 +158,26 @@ import {listApi as listThingList} from '/@/api/thing'
 import {recommendApi} from '/@/api/recommend'
 import {BASE_URL} from "/@/store/constants";
 import {useUserStore} from "/@/store";
+import {CITY_OPTIONS, filterCity} from '/@/utils/cities'
 
 const userStore = useUserStore()
 const router = useRouter();
 
 const tabs = ['最新职位', '最热职位', '为你推荐']
 
-const cities = ['全国', '泉州', '福州', '厦门', '深圳', '杭州', '广州', '上海', '北京']
+// 地区下拉：支持中文 / 拼音 / 首字母搜索，选项与简历的期望城市保持一致
+const cityOptions = [
+  {value: '全国', label: '全国', province: '', pinyin: 'quanguo qg'},
+  ...CITY_OPTIONS,
+]
+const filterCityOption = (input, option) => {
+  const keyword = (input || '').trim().toLowerCase()
+  if (!keyword) return true
+  if (option?.value === '全国') {
+    return '全国'.includes(input) || 'quanguo'.includes(keyword) || 'qg'.includes(keyword)
+  }
+  return filterCity(input, option)
+}
 // 热门搜索词：覆盖站内主要行业，点任意一个都能搜到结果
 const hotWords = ['Java', '前端', '护士', '会计', '机械', '销售', '酒店', '电商']
 

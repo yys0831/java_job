@@ -62,7 +62,22 @@
         <div class="item flex-view">
           <div class="label">期望城市</div>
           <div class="right-box">
-            <input type="text" v-model="tData.form.expectCity" placeholder="如：厦门" maxlength="64" class="input-dom web-input">
+            <a-auto-complete
+                v-model:value="tData.form.expectCity"
+                :options="CITY_OPTIONS"
+                :filter-option="filterCity"
+                placeholder="输入城市名或拼音搜索，如：厦门 / xm"
+                allow-clear
+                class="city-select"
+            >
+              <template #option="item">
+                <div class="city-option">
+                  <span>{{ item.value }}</span>
+                  <span class="city-province">{{ item.province }}</span>
+                </div>
+              </template>
+            </a-auto-complete>
+            <p class="tip">支持输入中文、拼音或首字母搜索，如 xiamen、xm</p>
           </div>
         </div>
         <div class="item flex-view">
@@ -201,6 +216,7 @@ import {
 } from '/@/api/resume'
 import {useUserStore} from "/@/store";
 import {createLogger} from '/@/utils/logger'
+import {CITY_OPTIONS, filterCity} from '/@/utils/cities'
 
 const log = createLogger('resume-edit')
 
@@ -692,11 +708,32 @@ input, textarea {
         }
       }
 
+      .city-select {
+        width: min(400px, 100%);
+      }
+
+      :deep(.city-select .ant-select-selector) {
+        min-height: 40px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        color: #152844;
+        background: #f7f9fb;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      :deep(.city-select.ant-select-focused .ant-select-selector) {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px rgba(0, 166, 167, .12);
+      }
+
       .tip {
         font-size: 12px;
         line-height: 16px;
         color: #6f6f6f;
-        height: 16px;
+        min-height: 16px;
         margin-top: 4px;
       }
 
@@ -780,6 +817,20 @@ input, textarea {
 
   .content-list .section-card .field-btn {
     padding-bottom: 0;
+  }
+}
+</style>
+
+<style lang="less">
+.city-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  .city-province {
+    font-size: 12px;
+    color: #93a0b4;
   }
 }
 </style>
