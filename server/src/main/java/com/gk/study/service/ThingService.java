@@ -42,4 +42,7 @@ public interface ThingService {
     void increasePv(String thingId);
 
     List<Thing> getUserThing(String userId);
+
+    /** 管理员审核岗位：只更新审核状态，不触碰标签与其它字段 */
+    void auditThing(String id, String auditStatus);
 }

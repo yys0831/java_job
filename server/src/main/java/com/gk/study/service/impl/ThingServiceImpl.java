@@ -1,6 +1,7 @@
 package com.gk.study.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.gk.study.entity.Company;
@@ -368,6 +369,13 @@ public class ThingServiceImpl extends ServiceImpl<ThingMapper, Thing> implements
         List<Thing> things = mapper.selectList(queryWrapper);
         decorate(things);
         return things;
+    }
+
+    @Override
+    public void auditThing(String id, String auditStatus) {
+        mapper.update(null, new UpdateWrapper<Thing>()
+                .eq("id", id)
+                .set("audit_status", auditStatus));
     }
 
     public void setThingTags(Thing thing) {

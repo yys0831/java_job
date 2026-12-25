@@ -45,6 +45,7 @@ CREATE TABLE `b_thing` (
   `description`       TEXT                  COMMENT '岗位描述/任职要求',
   `education`         VARCHAR(32)           COMMENT '学历要求',
   `status`            VARCHAR(8)            COMMENT '状态 0下架 1上架',
+  `audit_status`      VARCHAR(16) NOT NULL DEFAULT 'APPROVED' COMMENT '审核状态：PENDING待审核/APPROVED已通过/REJECTED已驳回',
   `create_time`       VARCHAR(32)           COMMENT '发布时间(毫秒时间戳)',
   `location`          VARCHAR(64)           COMMENT '工作城市',
   `salary`            VARCHAR(32)           COMMENT '薪资范围',

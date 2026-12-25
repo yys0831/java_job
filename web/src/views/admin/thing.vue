@@ -34,8 +34,27 @@
               {{ (record.companyTitle || record.title || '岗').charAt(0) }}
             </span>
           </template>
+          <template v-if="column.key === 'audit'">
+            <a-tag v-if="record.auditStatus === 'PENDING'" color="orange">待审核</a-tag>
+            <a-tag v-else-if="record.auditStatus === 'REJECTED'" color="red">已驳回</a-tag>
+            <a-tag v-else color="green">已通过</a-tag>
+          </template>
           <template v-if="column.key === 'operation'">
             <span>
+              <a-popconfirm v-if="record.auditStatus !== 'APPROVED'" title="确定审核通过?" ok-text="通过" cancel-text="取消"
+                            @confirm="handleAudit(record, 'APPROVED')">
+                <a href="#">通过</a>
+              </a-popconfirm>
+              <template v-if="record.auditStatus !== 'APPROVED'">
+                <a-divider type="vertical" />
+              </template>
+              <a-popconfirm v-if="record.auditStatus !== 'REJECTED'" title="确定驳回该岗位?" ok-text="驳回" cancel-text="取消"
+                            @confirm="handleAudit(record, 'REJECTED')">
+                <a href="#">驳回</a>
+              </a-popconfirm>
+              <template v-if="record.auditStatus !== 'REJECTED'">
+                <a-divider type="vertical" />
+              </template>
               <a @click="handleEdit(record)">编辑</a>
               <a-divider type="vertical" />
               <a-popconfirm title="确定删除?" ok-text="是" cancel-text="否" @confirm="confirmDelete(record)">
@@ -175,7 +194,7 @@ import {createLogger} from '/@/utils/logger';
 const log = createLogger('admin:thing');
 
 import { FormInstance, message, SelectProps } from 'ant-design-vue';
-import { createApi, listApi, updateApi, deleteApi } from '/@/api/thing';
+import { createApi, listApi, updateApi, deleteApi, auditApi } from '/@/api/thing';
 import {listApi as listClassificationApi} from '/@/api/classification'
 import {listApi as listTagApi} from '/@/api/tag'
 import {listApi as listCompanyApi} from '/@/api/company'
@@ -234,12 +253,19 @@ const columns = reactive([
     key: 'location'
   },
   {
+    title: '审核状态',
+    dataIndex: 'auditStatus',
+    key: 'audit',
+    align: 'center',
+    width: 100
+  },
+  {
     title: '操作',
     dataIndex: 'action',
     key: 'operation',
     align: 'center',
     fixed: 'right',
-    width: 140,
+    width: 240,
   },
 ]);
 const beforeUpload = (file: File) => {
@@ -450,6 +476,17 @@ const handleEdit = (record: any) => {
     modal.form.coverUrl = BASE_URL + '/api/staticfiles/image/' + cov;
   }
   modal.form.cover = undefined;
+};
+
+const handleAudit = (record: any, auditStatus: string) => {
+  auditApi({id: record.id, auditStatus})
+      .then((res) => {
+        message.success(auditStatus === 'APPROVED' ? '审核通过' : '已驳回');
+        getDataList();
+      })
+      .catch((err) => {
+        message.error(err.msg || '操作失败');
+      });
 };
 
 const confirmDelete = (record: any) => {

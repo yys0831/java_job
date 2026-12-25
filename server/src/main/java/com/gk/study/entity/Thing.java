@@ -25,6 +25,9 @@ public class Thing implements Serializable {
     public String education;
     @TableField
     public String status;
+    /** 审核状态：PENDING待审核 / APPROVED已通过 / REJECTED已驳回 */
+    @TableField
+    public String auditStatus;
     @TableField
     public String createTime;
     @TableField

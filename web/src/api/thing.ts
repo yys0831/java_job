@@ -8,7 +8,8 @@ enum URL {
     update = '/api/thing/update',
     delete = '/api/thing/delete',
     detail = '/api/thing/detail',
-    listUserThing = '/api/thing/listUserThingApi'
+    listUserThing = '/api/thing/listUserThingApi',
+    audit = '/api/thing/audit'
 }
 
 const listApi = async (params: any) => get<any>({ url: URL.list, params: params, data: {}, headers: {} });
@@ -21,5 +22,6 @@ const detailApi = async (params: any) => get<any>({ url: URL.detail, params: par
 
 const listUserThingApi = async (params: any) => get<any>({ url: URL.listUserThing, params: params, data: {}, headers: {} });
 
+const auditApi = async (params: any) => post<any>({ url: URL.audit, params: params, headers: {} });
 
-export { listApi, createApi, updateApi, deleteApi, detailApi, listUserThingApi};
+export { listApi, createApi, updateApi, deleteApi, detailApi, listUserThingApi, auditApi};

@@ -71,9 +71,10 @@ public class ThingController {
             list = service.getThingList(keyword, sort, c, tag);
         }
 
-        // 普通用户只能浏览上架岗位；平台管理员后台仍需要看到下架数据。
+        // 普通用户只能浏览「上架且审核通过」的岗位；平台管理员后台仍需要看到下架与待审核数据。
         if (!AuthContext.isPlatformAdmin() && list != null) {
-            list.removeIf(item -> item == null || !"1".equals(item.getStatus()));
+            list.removeIf(item -> item == null || !"1".equals(item.getStatus())
+                    || !"APPROVED".equals(item.getAuditStatus()));
         }
 
         // 兜底保护：接口一次性返回全表数据，岗位数据涨到几万条时会把内存和带宽打满。
@@ -110,8 +111,9 @@ public class ThingController {
         }
         boolean owner = AuthContext.userId() != null
                 && AuthContext.userId().equals(thing.getUserId());
-        if (!"1".equals(thing.getStatus())
-                && !AuthContext.isPlatformAdmin() && !owner) {
+        boolean publicVisible = "1".equals(thing.getStatus())
+                && "APPROVED".equals(thing.getAuditStatus());
+        if (!publicVisible && !AuthContext.isPlatformAdmin() && !owner) {
             return new APIResponse(ResponeCode.FAIL, "岗位不存在或已下线");
         }
         // 浏览量 +1。原项目从头到尾没有任何地方累加 pv，
@@ -147,9 +149,10 @@ public class ThingController {
         if(!StringUtils.isEmpty(url)) {
             thing.cover = url;
         }
-
+        // 新发布的岗位先进入待审核，管理员通过后才在前台展示
+        thing.setAuditStatus("PENDING");
         service.createThing(thing);
-        return new APIResponse(ResponeCode.SUCCESS, "创建成功");
+        return new APIResponse(ResponeCode.SUCCESS, "提交成功，等待管理员审核");
     }
 
     @Access(level = AccessLevel.ADMIN)
@@ -206,9 +209,42 @@ public class ThingController {
         if(!StringUtils.isEmpty(url)) {
             thing.cover = url;
         }
-
+        if (AuthContext.isPlatformAdmin()) {
+            // 管理员编辑不改变审核状态，审核动作统一走 /thing/audit
+            thing.setAuditStatus(existing.getAuditStatus());
+            service.updateThing(thing);
+            return new APIResponse(ResponeCode.SUCCESS, "更新成功");
+        }
+        // HR 修改岗位后需要重新审核
+        thing.setAuditStatus("PENDING");
         service.updateThing(thing);
-        return new APIResponse(ResponeCode.SUCCESS, "更新成功");
+        return new APIResponse(ResponeCode.SUCCESS, "已提交，等待管理员重新审核");
+    }
+
+    /**
+     * 管理员审核岗位：通过（APPROVED）或驳回（REJECTED）。
+     */
+    @Access(level = AccessLevel.SUPER)
+    @RequestMapping(value = "/audit", method = RequestMethod.POST)
+    public APIResponse audit(String id, String auditStatus) {
+        if (!AuthContext.isPlatformAdmin()) {
+            return new APIResponse(ResponeCode.FAIL, "仅平台管理员可以审核岗位");
+        }
+        if (StringUtils.isEmpty(id) || !id.trim().matches("\\d+")) {
+            return new APIResponse(ResponeCode.FAIL, "岗位标识不合法");
+        }
+        String target = auditStatus == null ? "" : auditStatus.trim().toUpperCase();
+        if (!"APPROVED".equals(target) && !"REJECTED".equals(target)) {
+            return new APIResponse(ResponeCode.FAIL, "审核结果不合法");
+        }
+        Thing existing = service.getThingById(id.trim());
+        if (existing == null) {
+            return new APIResponse(ResponeCode.FAIL, "岗位不存在");
+        }
+        service.auditThing(id.trim(), target);
+        logger.info("岗位审核完成 id={} title={} auditStatus={} by={}",
+                id, existing.getTitle(), target, AuthContext.userId());
+        return new APIResponse(ResponeCode.SUCCESS, "APPROVED".equals(target) ? "审核通过" : "已驳回");
     }
 
     /**

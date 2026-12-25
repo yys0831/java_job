@@ -38,6 +38,11 @@
                 {{ (record.companyTitle || record.title || '岗').charAt(0) }}
               </span>
             </template>
+            <template v-if="column.key === 'audit'">
+              <a-tag v-if="record.auditStatus === 'PENDING'" color="orange">待审核</a-tag>
+              <a-tag v-else-if="record.auditStatus === 'REJECTED'" color="red">已驳回</a-tag>
+              <a-tag v-else color="green">已通过</a-tag>
+            </template>
             <template v-if="column.key === 'operation'">
             <span>
               <a @click="handleEdit(record)">编辑</a>
@@ -243,6 +248,13 @@ const columns = reactive([
     title: '工作地点',
     dataIndex: 'location',
     key: 'location'
+  },
+  {
+    title: '审核状态',
+    dataIndex: 'auditStatus',
+    key: 'audit',
+    align: 'center',
+    width: 100
   },
   {
     title: '操作',
@@ -589,6 +601,7 @@ const handleOk = async () => {
           updateApi(formData)
               .then((res) => {
                 hideModal();
+                message.success('已提交，等待管理员重新审核');
                 getDataList();
               })
               .catch((err) => {
@@ -602,6 +615,7 @@ const handleOk = async () => {
               createApi(formData)
                   .then((res) => {
                     hideModal();
+                    message.success('提交成功，等待管理员审核');
                     getDataList();
                   })
                   .catch((err) => {
