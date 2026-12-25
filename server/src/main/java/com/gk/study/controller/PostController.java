@@ -5,6 +5,7 @@ import com.gk.study.common.ResponeCode;
 import com.gk.study.entity.Message;
 import com.gk.study.entity.Post;
 import com.gk.study.entity.Resume;
+import com.gk.study.entity.Thing;
 import com.gk.study.permission.Access;
 import com.gk.study.permission.AccessLevel;
 import com.gk.study.security.AuthContext;
@@ -233,16 +234,161 @@ public class PostController {
     }
 
     /**
-     * 面试结果通知（轻量版）：HR 在投递管理或聊天界面点击「面试通过 / 面试不通过」，
-     * 由系统给求职者发送一条站内通知消息。
+     * 查询会话关联的投递记录（含面试状态与面试安排）。
      *
-     * <p>支持两种定位方式：</p>
-     * <ul>
-     *   <li>投递管理：传 {@code postId}，校验该投递属于当前 HR 的企业；</li>
-     *   <li>聊天界面：传 {@code candidateId + thingId}，校验该岗位由当前 HR 发布。</li>
-     * </ul>
-     * <p>通知发送走 {@link ChatService#notifyInterviewResult}，会话不存在会自动创建，
-     * 求职者侧未读 +1 并实时推送。</p>
+     * <p>HR 传 {@code candidateId + thingId}，求职者只需传 {@code thingId}（后端固定取登录态本人）。
+     * 没有投递记录时返回 {@code data = null}。</p>
+     */
+    @Access(level = AccessLevel.LOGIN)
+    @RequestMapping(value = "/interviewInfo", method = RequestMethod.GET)
+    public APIResponse interviewInfo(String postId, String candidateId, String thingId) {
+        Post post;
+        if (!StringUtils.isEmpty(postId)) {
+            post = service.getPostById(postId.trim());
+            if (post == null) {
+                return new APIResponse(ResponeCode.SUCCESS, "查询成功", null);
+            }
+            boolean self = AuthContext.userId() != null && AuthContext.userId().equals(post.getUserId());
+            if (!self && !ownsPost(post)) {
+                return new APIResponse(ResponeCode.FAIL, "无权查看该投递记录");
+            }
+        } else {
+            if (StringUtils.isEmpty(thingId)) {
+                return new APIResponse(ResponeCode.SUCCESS, "查询成功", null);
+            }
+            String targetCandidate = AuthContext.role() == AuthContext.ROLE_USER || StringUtils.isEmpty(candidateId)
+                    ? AuthContext.userId() : candidateId.trim();
+            if (StringUtils.isEmpty(targetCandidate)) {
+                return new APIResponse(ResponeCode.FAIL, "缺少用户标识");
+            }
+            post = service.getPostByUserAndThing(targetCandidate, thingId.trim());
+            if (post == null) {
+                return new APIResponse(ResponeCode.SUCCESS, "查询成功", null);
+            }
+            boolean self = targetCandidate.equals(AuthContext.userId());
+            if (!self && !ownsPost(post)) {
+                return new APIResponse(ResponeCode.FAIL, "无权查看该投递记录");
+            }
+        }
+        if (StringUtils.isEmpty(post.getThingTitle())) {
+            Thing thing = thingService.getThingById(post.getThingId());
+            if (thing != null) {
+                post.setThingTitle(thing.getTitle());
+            }
+        }
+        return new APIResponse(ResponeCode.SUCCESS, "查询成功", post);
+    }
+
+    /**
+     * HR 发送面试邀请：填写面试时间、方式、地点/链接与备注，投递状态变为「待确认」。
+     * 同时往聊天会话里发一条面试邀请卡片消息并实时推送。
+     */
+    @Access(level = AccessLevel.LOGIN)
+    @RequestMapping(value = "/inviteInterview", method = RequestMethod.POST)
+    public APIResponse inviteInterview(String postId, String interviewTime, String interviewMode,
+                                       String interviewPlace, String interviewRemark) {
+        if (StringUtils.isEmpty(postId)) {
+            return new APIResponse(ResponeCode.FAIL, "缺少投递记录");
+        }
+        Post post = service.getPostById(postId.trim());
+        if (post == null) {
+            return new APIResponse(ResponeCode.FAIL, "投递记录不存在");
+        }
+        if (!ownsPost(post)) {
+            logger.warn("越权发送面试邀请被拒绝 userId={} postId={}", AuthContext.userId(), postId);
+            return new APIResponse(ResponeCode.FAIL, "无权操作该投递记录");
+        }
+        if (StringUtils.isEmpty(interviewTime)) {
+            return new APIResponse(ResponeCode.FAIL, "请选择面试时间");
+        }
+        if (!"ONLINE".equals(interviewMode) && !"OFFLINE".equals(interviewMode)) {
+            return new APIResponse(ResponeCode.FAIL, "面试方式不合法");
+        }
+        if (StringUtils.isEmpty(interviewPlace)) {
+            return new APIResponse(ResponeCode.FAIL,
+                    "ONLINE".equals(interviewMode) ? "请填写会议链接" : "请填写面试地点");
+        }
+        String status = post.getStatus();
+        if ("INTERVIEWING".equals(status) || "HIRED".equals(status) || "REJECTED".equals(status)) {
+            return new APIResponse(ResponeCode.FAIL, "当前投递状态不允许发送面试邀请");
+        }
+        Post update = new Post();
+        update.setId(post.getId());
+        update.setStatus("INVITED");
+        update.setInterviewTime(interviewTime.trim());
+        update.setInterviewMode(interviewMode);
+        update.setInterviewPlace(interviewPlace.trim());
+        update.setInterviewRemark(interviewRemark == null ? "" : interviewRemark.trim());
+        service.updatePost(update);
+        logger.info("面试邀请已保存 postId={} hrId={} time={} mode={}", post.getId(), AuthContext.userId(),
+                interviewTime, interviewMode);
+
+        Message notice = null;
+        try {
+            notice = chatService.notifyInterviewInvite(AuthContext.userId(), post.getUserId(),
+                    post.getThingId(), String.valueOf(post.getId()), interviewTime.trim(),
+                    interviewMode, interviewPlace.trim(), interviewRemark);
+            if (notice != null) {
+                chatPusher.broadcastMessage(notice);
+            }
+        } catch (Exception e) {
+            logger.warn("面试邀请消息发送失败 postId={}", post.getId(), e);
+        }
+        return new APIResponse(ResponeCode.SUCCESS, "面试邀请已发送", notice);
+    }
+
+    /**
+     * 求职者回应面试邀请：接受后状态变为「面试中」，HR 才能发送面试结果；
+     * 拒绝后状态变为「已拒绝面试」，HR 可重新邀请。
+     */
+    @Access(level = AccessLevel.LOGIN)
+    @RequestMapping(value = "/respondInterview", method = RequestMethod.POST)
+    public APIResponse respondInterview(String postId, String accept) {
+        if (AuthContext.role() != AuthContext.ROLE_USER) {
+            return new APIResponse(ResponeCode.FAIL, "仅求职者可以回应面试邀请");
+        }
+        if (StringUtils.isEmpty(postId)) {
+            return new APIResponse(ResponeCode.FAIL, "缺少投递记录");
+        }
+        Post post = service.getPostById(postId.trim());
+        if (post == null) {
+            return new APIResponse(ResponeCode.FAIL, "投递记录不存在");
+        }
+        if (!AuthContext.userId().equals(post.getUserId())) {
+            logger.warn("越权回应面试邀请被拒绝 userId={} postId={}", AuthContext.userId(), postId);
+            return new APIResponse(ResponeCode.FAIL, "无权操作该投递记录");
+        }
+        if (!"INVITED".equals(post.getStatus())) {
+            return new APIResponse(ResponeCode.FAIL, "当前没有待确认的面试邀请");
+        }
+        boolean accepted = "1".equals(accept) || "true".equalsIgnoreCase(accept);
+        Post update = new Post();
+        update.setId(post.getId());
+        update.setStatus(accepted ? "INTERVIEWING" : "INVITE_REJECTED");
+        service.updatePost(update);
+        logger.info("求职者回应面试邀请 postId={} userId={} accepted={}", post.getId(), AuthContext.userId(), accepted);
+
+        try {
+            Thing thing = thingService.getThingById(post.getThingId());
+            String hrId = thing == null ? null : thing.getUserId();
+            if (!StringUtils.isEmpty(hrId)) {
+                Message notice = chatService.notifyInterviewResponse(AuthContext.userId(), hrId,
+                        post.getThingId(), String.valueOf(post.getId()), accepted);
+                if (notice != null) {
+                    chatPusher.broadcastMessage(notice);
+                }
+            }
+        } catch (Exception e) {
+            logger.warn("面试回应消息发送失败 postId={}", post.getId(), e);
+        }
+        return new APIResponse(ResponeCode.SUCCESS, accepted ? "已接受面试邀请" : "已拒绝面试邀请");
+    }
+
+    /**
+     * 面试结果通知：HR 在投递管理或聊天界面点击「面试通过 / 面试不通过」，
+     * 由系统给求职者发送一条站内通知消息，并把投递状态更新为录用 / 未通过。
+     *
+     * <p>只有求职者已接受面试邀请（状态为 INTERVIEWING）时才允许发送。</p>
      *
      * @param postId      投递记录ID（投递管理场景）
      * @param result      PASS 面试通过 / FAIL 面试不通过
@@ -259,27 +405,20 @@ public class PostController {
         }
         String candidate;
         String targetThing;
+        Post targetPost;
         if (!StringUtils.isEmpty(postId)) {
             Post post = service.getPostById(postId.trim());
             if (post == null) {
                 return new APIResponse(ResponeCode.FAIL, "投递记录不存在");
             }
-            if (!AuthContext.isPlatformAdmin()) {
-                if (AuthContext.role() != AuthContext.ROLE_HR) {
-                    return new APIResponse(ResponeCode.FAIL, "仅招聘方可以通知面试结果");
-                }
-                String companyId = post.getCompanyId() == null ? "" : post.getCompanyId().trim();
-                boolean ownCompany = companyService.getUserCompanyList(AuthContext.userId()).stream()
-                        .anyMatch(company -> company.getId() != null
-                                && String.valueOf(company.getId()).equals(companyId));
-                if (!ownCompany) {
-                    logger.warn("越权发送面试结果通知被拒绝 userId={} postId={}",
-                            AuthContext.userId(), postId);
-                    return new APIResponse(ResponeCode.FAIL, "无权操作该投递记录");
-                }
+            if (!ownsPost(post)) {
+                logger.warn("越权发送面试结果通知被拒绝 userId={} postId={}",
+                        AuthContext.userId(), postId);
+                return new APIResponse(ResponeCode.FAIL, "无权操作该投递记录");
             }
             candidate = post.getUserId();
             targetThing = post.getThingId();
+            targetPost = post;
         } else {
             if (StringUtils.isEmpty(candidateId) || StringUtils.isEmpty(thingId)) {
                 return new APIResponse(ResponeCode.FAIL, "缺少通知对象");
@@ -290,16 +429,20 @@ public class PostController {
                 if (AuthContext.role() != AuthContext.ROLE_HR) {
                     return new APIResponse(ResponeCode.FAIL, "仅招聘方可以通知面试结果");
                 }
-                com.gk.study.entity.Thing thing = thingService.getThingById(targetThing);
+                Thing thing = thingService.getThingById(targetThing);
                 if (thing == null || !AuthContext.userId().equals(thing.getUserId())) {
                     logger.warn("越权在聊天中发送面试结果通知 userId={} candidateId={} thingId={}",
                             AuthContext.userId(), candidate, targetThing);
                     return new APIResponse(ResponeCode.FAIL, "无权在该会话发送面试结果");
                 }
             }
+            targetPost = service.getPostByUserAndThing(candidate, targetThing);
         }
         if (StringUtils.isEmpty(candidate)) {
             return new APIResponse(ResponeCode.FAIL, "缺少求职者信息");
+        }
+        if (targetPost == null || !"INTERVIEWING".equals(targetPost.getStatus())) {
+            return new APIResponse(ResponeCode.FAIL, "求职者尚未接受面试邀请，暂不能发送面试结果");
         }
         boolean passed = "PASS".equals(result);
         try {
@@ -308,6 +451,10 @@ public class PostController {
             if (notice != null) {
                 chatPusher.broadcastMessage(notice);
             }
+            Post update = new Post();
+            update.setId(targetPost.getId());
+            update.setStatus(passed ? "HIRED" : "REJECTED");
+            service.updatePost(update);
             logger.info("面试结果通知发送成功 candidateId={} thingId={} passed={}",
                     candidate, targetThing, passed);
             return new APIResponse(ResponeCode.SUCCESS,
@@ -316,5 +463,19 @@ public class PostController {
             logger.warn("面试结果通知发送失败 candidateId={} thingId={}", candidate, targetThing, e);
             return new APIResponse(ResponeCode.FAIL, "通知发送失败，请稍后重试");
         }
+    }
+
+    /** 当前登录者是否有权操作该投递记录：平台管理员放行，HR 需为该投递所属企业的成员 */
+    private boolean ownsPost(Post post) {
+        if (AuthContext.isPlatformAdmin()) {
+            return true;
+        }
+        if (AuthContext.role() != AuthContext.ROLE_HR) {
+            return false;
+        }
+        String companyId = post.getCompanyId() == null ? "" : post.getCompanyId().trim();
+        return companyService.getUserCompanyList(AuthContext.userId()).stream()
+                .anyMatch(company -> company.getId() != null
+                        && String.valueOf(company.getId()).equals(companyId));
     }
 }

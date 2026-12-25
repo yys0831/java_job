@@ -13,6 +13,9 @@ public interface PostMapper extends BaseMapper<Post> {
 
     List<Post> getCompanyPostList(String companyId);
 
+    /** 求职者的投递列表（带岗位名称） */
+    List<Post> getUserPostList(String userId);
+
     /**
      * 统计「这份简历被投递到我名下岗位」的次数，用于在线简历的越权校验。
      *

@@ -52,13 +52,14 @@ public class ChatPusher {
         payload.put("conversationId", msg.getConversationId());
         // Broadcast only client-facing fields. In particular, never send the private
         // copied filename used by the protected resume download endpoint.
-        Map<String, Object> data = new HashMap<>(12);
+        Map<String, Object> data = new HashMap<>(14);
         data.put("id", msg.getId());
         data.put("conversationId", msg.getConversationId());
         data.put("fromUserId", msg.getFromUserId());
         data.put("toUserId", msg.getToUserId());
         data.put("content", msg.getContent());
         data.put("messageType", msg.getMessageType());
+        data.put("postId", msg.getPostId());
         data.put("resumeId", msg.getResumeId());
         data.put("attachmentId", msg.getAttachmentId());
         data.put("attachmentName", msg.getAttachmentName());

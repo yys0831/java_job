@@ -21,4 +21,7 @@ public interface PostService {
 
     /** 按主键查询投递记录 */
     Post getPostById(String postId);
+
+    /** 按求职者与岗位查询投递记录 */
+    Post getPostByUserAndThing(String userId, String thingId);
 }

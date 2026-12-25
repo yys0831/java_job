@@ -167,6 +167,11 @@ CREATE TABLE `b_post` (
   `thing_id`    VARCHAR(32)          COMMENT '岗位ID',
   `company_id`  VARCHAR(32)          COMMENT '企业ID',
   `create_time` VARCHAR(32)          COMMENT '投递时间',
+  `status`      VARCHAR(32) NOT NULL DEFAULT 'PENDING' COMMENT '投递状态：PENDING待处理/VIEWED已查看/INVITED待确认/INTERVIEWING面试中/HIRED录用/REJECTED未通过/INVITE_REJECTED已拒绝面试',
+  `interview_time`   VARCHAR(32)      COMMENT '面试时间',
+  `interview_mode`   VARCHAR(16)      COMMENT '面试方式：ONLINE线上/OFFLINE线下',
+  `interview_place`  VARCHAR(255)     COMMENT '面试地点或线上会议链接',
+  `interview_remark` VARCHAR(500)     COMMENT '面试补充说明',
   PRIMARY KEY (`id`),
   KEY `idx_post_company` (`company_id`),
   KEY `idx_post_user` (`user_id`)

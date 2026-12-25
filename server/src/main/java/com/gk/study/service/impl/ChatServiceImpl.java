@@ -381,6 +381,79 @@ public class ChatServiceImpl implements ChatService {
         return send(hrId, String.valueOf(conv.getId()), text.toString());
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Message notifyInterviewInvite(String hrId, String candidateId, String thingId, String postId,
+                                         String interviewTime, String mode, String place, String remark) {
+        if (isBlank(hrId) || isBlank(candidateId)) {
+            throw new BizException("缺少通知对象");
+        }
+        if (hrId.equals(candidateId)) {
+            throw new BizException("不能给自己发送面试邀请");
+        }
+        Conversation conv = openConversation(hrId, AuthContext.ROLE_HR, candidateId, thingId);
+        boolean online = "ONLINE".equalsIgnoreCase(mode);
+        String title = thingTitle(thingId);
+        StringBuilder text = new StringBuilder("【面试邀请】您好，您应聘的《")
+                .append(title)
+                .append("》已通过初筛，诚邀您参加面试。")
+                .append("\n面试时间：").append(interviewTime)
+                .append("\n面试方式：").append(online ? "线上面试" : "线下面试")
+                .append("\n").append(online ? "会议链接：" : "面试地点：").append(place);
+        if (!isBlank(remark)) {
+            String note = remark.trim();
+            if (note.length() > 200) {
+                note = note.substring(0, 200);
+            }
+            text.append("\n备注：").append(note);
+        }
+        text.append("\n请在聊天卡片或「我的投递」中确认是否参加。");
+        logger.info("发送面试邀请 hrId={} candidateId={} thingId={} postId={}",
+                hrId, candidateId, thingId, postId);
+        return appendMessage(conv, hrId, text.toString(), "interview_invite", postId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Message notifyInterviewResponse(String userId, String hrId, String thingId, String postId, boolean accepted) {
+        if (isBlank(userId) || isBlank(hrId) || userId.equals(hrId)) {
+            return null;
+        }
+        Conversation conv = openConversation(userId, AuthContext.ROLE_USER, hrId, thingId);
+        String title = thingTitle(thingId);
+        String text = accepted
+                ? "【面试确认】我已接受《" + title + "》的面试邀请，会准时参加。"
+                : "【面试确认】很抱歉，我无法参加《" + title + "》的面试邀请。";
+        logger.info("求职者回应面试邀请 userId={} hrId={} thingId={} postId={} accepted={}",
+                userId, hrId, thingId, postId, accepted);
+        return appendMessage(conv, userId, text, "text", null);
+    }
+
+    /** 插入一条消息并刷新会话摘要与对方未读数（供系统通知类消息复用） */
+    private Message appendMessage(Conversation conv, String fromUserId, String content,
+                                  String messageType, String postId) {
+        boolean senderIsUser = fromUserId.equals(conv.getUserId());
+        String toUserId = senderIsUser ? conv.getHrId() : conv.getUserId();
+        String now = String.valueOf(System.currentTimeMillis());
+        Message msg = new Message();
+        msg.setConversationId(String.valueOf(conv.getId()));
+        msg.setFromUserId(fromUserId);
+        msg.setToUserId(toUserId);
+        msg.setContent(content);
+        msg.setMessageType(messageType);
+        msg.setPostId(postId);
+        msg.setIsRead("0");
+        msg.setCreateTime(now);
+        messageMapper.insert(msg);
+
+        // 会话摘要列长度有限，超长时截断，完整内容以消息正文为准
+        String summary = content.length() > 120 ? content.substring(0, 120) + "…" : content;
+        int userDelta = senderIsUser ? 0 : 1;
+        int hrDelta = senderIsUser ? 1 : 0;
+        conversationMapper.touchOnSend(conv.getId(), summary, now, userDelta, hrDelta);
+        return msg;
+    }
+
     /** 取岗位标题，岗位不存在或无关联岗位时返回兜底文案 */
     private String thingTitle(String thingId) {
         Thing thing = selectThing(thingId);

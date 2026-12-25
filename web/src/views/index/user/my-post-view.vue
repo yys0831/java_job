@@ -12,8 +12,15 @@
           </div>
           <div class="right">
             <span class="text">投递状态</span>
-            <span class="state">正常</span>
+            <span class="state" :class="statusClass(item.status)">{{ statusText(item.status) }}</span>
           </div>
+        </div>
+        <div class="interview-info" v-if="item.interviewTime">
+          <span class="interview-label">面试安排</span>
+          <span>时间：{{ item.interviewTime }}</span>
+          <span>方式：{{ item.interviewMode === 'ONLINE' ? '线上' : '线下' }}</span>
+          <span>{{ item.interviewMode === 'ONLINE' ? '会议链接' : '地点' }}：{{ item.interviewPlace }}</span>
+          <span v-if="item.interviewRemark">备注：{{ item.interviewRemark }}</span>
         </div>
         <div class="bottom flex-view">
           <div class="left">
@@ -21,6 +28,12 @@
             <span class="open" @click="handleDetail(item.thingId)">岗位详情</span>
           </div>
           <div class="right flex-view">
+            <template v-if="item.status === 'INVITED'">
+              <a-button type="primary" size="small" :loading="respondingId === item.id" @click="respond(item, true)">
+                接受面试邀请
+              </a-button>
+              <a-button size="small" :disabled="respondingId === item.id" @click="respond(item, false)">拒绝</a-button>
+            </template>
             <span class="text">投递时间</span>
             <span class="money">{{getFormatTime(item.createTime,true)}}</span>
           </div>
@@ -39,7 +52,7 @@ import {createLogger} from '/@/utils/logger';
 const log = createLogger('index:user:my-post-view');
 
 import {message} from "ant-design-vue";
-import {listUserPostApi} from '/@/api/post'
+import {listUserPostApi, respondInterviewApi} from '/@/api/post'
 import {BASE_URL} from "/@/store/constants";
 import {useUserStore} from "/@/store";
 import {getFormatTime} from "/@/utils";
@@ -52,6 +65,43 @@ const loading = ref(false)
 const postData = ref([
 ])
 const orderStatus = ref('')
+const respondingId = ref(null)
+
+const STATUS_TEXT = {
+  PENDING: '待处理',
+  VIEWED: '已查看',
+  INVITED: '待确认',
+  INTERVIEWING: '面试中',
+  HIRED: '已录用',
+  REJECTED: '未通过',
+  INVITE_REJECTED: '已拒绝面试',
+}
+
+const statusText = (status) => STATUS_TEXT[String(status || 'PENDING')] || '待处理'
+
+const statusClass = (status) => {
+  const s = String(status || 'PENDING')
+  if (s === 'HIRED' || s === 'INTERVIEWING') return 'state-success'
+  if (s === 'REJECTED' || s === 'INVITE_REJECTED') return 'state-danger'
+  if (s === 'INVITED') return 'state-warn'
+  return ''
+}
+
+/** 接受 / 拒绝面试邀请 */
+const respond = async (item, accept) => {
+  if (!item || !item.id || respondingId.value) return
+  respondingId.value = item.id
+  try {
+    await respondInterviewApi({postId: item.id, accept: accept ? '1' : '0'})
+    message.success(accept ? '已接受面试邀请' : '已拒绝面试邀请')
+    getList()
+  } catch (err) {
+    log.warn('回应面试邀请失败 postId=%s : %s', item.id, err && err.msg)
+    message.error(err?.msg || '操作失败，请稍后重试')
+  } finally {
+    respondingId.value = null
+  }
+}
 
 onMounted(()=>{
   getList()
@@ -139,6 +189,18 @@ const handleDetail =(thingId) =>{
       color: #ff7b31;
       font-weight: 600;
       margin-left: 10px;
+
+      &.state-success {
+        color: #1f9d55;
+      }
+
+      &.state-danger {
+        color: #d93025;
+      }
+
+      &.state-warn {
+        color: #fa8c16;
+      }
     }
   }
 
@@ -304,6 +366,23 @@ const handleDetail =(thingId) =>{
 
 .order-item-view:first-child {
   margin-top: 16px;
+}
+
+.interview-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #eef5ff;
+  color: #34495e;
+  font-size: 13px;
+
+  .interview-label {
+    color: #1677ff;
+    font-weight: 600;
+  }
 }
 
 </style>

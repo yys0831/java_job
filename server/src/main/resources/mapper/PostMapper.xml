@@ -11,4 +11,12 @@
         order by A.create_time desc;
     </select>
 
+    <select id="getUserPostList" parameterType="map" resultType="com.gk.study.entity.Post">
+        select A.*, T.title as thing_title
+        from b_post as A
+                 left join b_thing as T on (A.thing_id = cast(T.id as char))
+        where A.user_id=#{userId}
+        order by A.create_time desc;
+    </select>
+
 </mapper>

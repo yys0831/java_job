@@ -17,8 +17,15 @@
           </div>
           <div class="right">
             <span class="text">投递状态</span>
-            <span class="state">正常</span>
+            <span class="state" :class="statusClass(item.status)">{{ statusText(item.status) }}</span>
           </div>
+        </div>
+        <div class="interview-info" v-if="item.interviewTime">
+          <span class="interview-label">面试安排</span>
+          <span>时间：{{ item.interviewTime }}</span>
+          <span>方式：{{ item.interviewMode === 'ONLINE' ? '线上' : '线下' }}</span>
+          <span>{{ item.interviewMode === 'ONLINE' ? '会议链接' : '地点' }}：{{ item.interviewPlace }}</span>
+          <span v-if="item.interviewRemark">备注：{{ item.interviewRemark }}</span>
         </div>
         <div class="bottom flex-view">
           <div class="left">
@@ -29,8 +36,11 @@
             <span class="num">{{item.name}}</span>
             <span class="open" @click="handleChat(item)">联系求职者</span>
             <span class="open" @click="handleResume(item)">在线简历</span>
-            <span class="open result-pass" @click="openResultModal(item, 'PASS')">面试通过</span>
-            <span class="open result-fail" @click="openResultModal(item, 'FAIL')">面试不通过</span>
+            <span class="open invite" v-if="canInvite(item)" @click="openInviteModal(item)">
+              {{ item.status === 'INVITED' ? '重发面试邀请' : '邀请面试' }}
+            </span>
+            <span class="open result-pass" v-if="item.status === 'INTERVIEWING'" @click="openResultModal(item, 'PASS')">面试通过</span>
+            <span class="open result-fail" v-if="item.status === 'INTERVIEWING'" @click="openResultModal(item, 'FAIL')">面试不通过</span>
             <span class="text">投递时间</span>
             <span class="money">{{item.createTime}}</span>
           </div>
@@ -44,6 +54,37 @@
 
     <!-- 在线简历弹窗（Boss 风格）：点「在线简历」打开 -->
     <resume-preview v-model:open="previewOpen" :resume-id="previewResumeId"/>
+
+    <!-- 发送面试邀请弹窗 -->
+    <a-modal :visible="inviteModal.open" title="发送面试邀请" :confirm-loading="inviteModal.submitting"
+             ok-text="发送邀请" cancel-text="取消" @cancel="closeInviteModal" @ok="submitInvite">
+      <p class="result-modal-tip">
+        将向 <b>{{ inviteModal.name }}</b> 发送面试邀请，求职者确认接受后才能发送面试结果。
+      </p>
+      <div class="invite-form">
+        <div class="invite-field">
+          <label>面试时间 <span class="required">*</span></label>
+          <input type="datetime-local" v-model="inviteModal.time" class="invite-input"/>
+        </div>
+        <div class="invite-field">
+          <label>面试方式</label>
+          <a-radio-group v-model:value="inviteModal.mode">
+            <a-radio value="OFFLINE">线下面试</a-radio>
+            <a-radio value="ONLINE">线上面试</a-radio>
+          </a-radio-group>
+        </div>
+        <div class="invite-field">
+          <label>{{ inviteModal.mode === 'ONLINE' ? '会议链接' : '面试地点' }} <span class="required">*</span></label>
+          <input v-model="inviteModal.place" type="text" class="invite-input"
+                 :placeholder="inviteModal.mode === 'ONLINE' ? '请填写线上会议链接' : '请填写详细面试地址'"/>
+        </div>
+        <div class="invite-field">
+          <label>补充说明</label>
+          <a-textarea v-model:value="inviteModal.remark" :rows="3" :maxlength="200" show-count
+                      placeholder="可选：面试准备事项或联系人信息"/>
+        </div>
+      </div>
+    </a-modal>
 
     <!-- 面试结果通知确认弹窗 -->
     <a-modal :visible="resultModal.open" :title="resultModal.title" :confirm-loading="resultModal.submitting"
@@ -59,7 +100,7 @@
 
 <script setup>
 import {message} from "ant-design-vue";
-import {listCompanyPostApi, notifyInterviewResultApi} from '/@/api/post'
+import {listCompanyPostApi, inviteInterviewApi, notifyInterviewResultApi} from '/@/api/post'
 import {listUserCompanyApi} from '/@/api/company'
 import {useChatStore, useUserStore} from "/@/store";
 import {getFormatTime} from "/@/utils";
@@ -93,6 +134,94 @@ const resultModal = reactive({
   remark: '',
   submitting: false,
 })
+
+// 面试邀请弹窗
+const inviteModal = reactive({
+  open: false,
+  postId: null,
+  name: '',
+  time: '',
+  mode: 'OFFLINE',
+  place: '',
+  remark: '',
+  submitting: false,
+})
+
+const STATUS_TEXT = {
+  PENDING: '待处理',
+  VIEWED: '已查看',
+  INVITED: '待确认',
+  INTERVIEWING: '面试中',
+  HIRED: '已录用',
+  REJECTED: '未通过',
+  INVITE_REJECTED: '已拒绝面试',
+}
+
+const statusText = (status) => STATUS_TEXT[String(status || 'PENDING')] || '待处理'
+
+const statusClass = (status) => {
+  const s = String(status || 'PENDING')
+  if (s === 'HIRED' || s === 'INTERVIEWING') return 'state-success'
+  if (s === 'REJECTED' || s === 'INVITE_REJECTED') return 'state-danger'
+  if (s === 'INVITED') return 'state-warn'
+  return ''
+}
+
+// 未进入面试/终态的投递可以发送（或重发）面试邀请
+const canInvite = (item) => {
+  const s = String(item && item.status || 'PENDING')
+  return ['PENDING', 'VIEWED', 'INVITED', 'INVITE_REJECTED'].includes(s)
+}
+
+const openInviteModal = (item) => {
+  if (!item || !item.id) {
+    message.warn('缺少投递记录信息')
+    return
+  }
+  inviteModal.open = true
+  inviteModal.postId = item.id
+  inviteModal.name = item.name || '求职者'
+  inviteModal.time = item.interviewTime ? String(item.interviewTime).replace(' ', 'T') : ''
+  inviteModal.mode = item.interviewMode === 'ONLINE' ? 'ONLINE' : 'OFFLINE'
+  inviteModal.place = item.interviewPlace || ''
+  inviteModal.remark = item.interviewRemark || ''
+  inviteModal.submitting = false
+}
+
+const closeInviteModal = () => {
+  if (inviteModal.submitting) return
+  inviteModal.open = false
+}
+
+const submitInvite = async () => {
+  if (!inviteModal.postId || inviteModal.submitting) return
+  if (!inviteModal.time) {
+    message.warning('请选择面试时间')
+    return
+  }
+  if (!inviteModal.place.trim()) {
+    message.warning(inviteModal.mode === 'ONLINE' ? '请填写会议链接' : '请填写面试地点')
+    return
+  }
+  inviteModal.submitting = true
+  try {
+    await inviteInterviewApi({
+      postId: inviteModal.postId,
+      interviewTime: inviteModal.time.replace('T', ' '),
+      interviewMode: inviteModal.mode,
+      interviewPlace: inviteModal.place.trim(),
+      interviewRemark: inviteModal.remark,
+    })
+    message.success('面试邀请已发送')
+    inviteModal.open = false
+    getList()
+  } catch (err) {
+    log.warn('面试邀请发送失败 postId=%s : %s', inviteModal.postId, err && err.msg)
+    message.error(err?.msg || '面试邀请发送失败，请稍后重试')
+  } finally {
+    inviteModal.submitting = false
+  }
+}
 
 onMounted(()=>{
   getList()
@@ -196,6 +325,7 @@ const confirmResult = async () => {
     message.success(resultModal.result === 'PASS' ? '已通知求职者面试通过' : '已通知求职者面试未通过')
     log.info('面试结果通知已发送 postId=%s result=%s', resultModal.postId, resultModal.result)
     resultModal.open = false
+    getList()
   } catch (err) {
     log.warn('面试结果通知发送失败 postId=%s : %s', resultModal.postId, err && err.msg)
     message.error(err?.msg || '通知发送失败，请稍后重试')
@@ -310,6 +440,18 @@ const handleChat = async (item) => {
       color: #ff7b31;
       font-weight: 600;
       margin-left: 10px;
+
+      &.state-success {
+        color: #1f9d55;
+      }
+
+      &.state-danger {
+        color: #d93025;
+      }
+
+      &.state-warn {
+        color: #fa8c16;
+      }
     }
   }
 
@@ -483,6 +625,61 @@ const handleChat = async (item) => {
 
 .result-fail {
   color: #d93025 !important;
+}
+
+.invite {
+  color: #1677ff !important;
+}
+
+.interview-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #eef5ff;
+  color: #34495e;
+  font-size: 13px;
+
+  .interview-label {
+    color: #1677ff;
+    font-weight: 600;
+  }
+}
+
+.invite-form {
+  .invite-field {
+    margin-bottom: 14px;
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #56616d;
+    }
+
+    .required {
+      color: #d93025;
+    }
+  }
+
+  .invite-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #17212b;
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+
+    &:focus {
+      border-color: #1677ff;
+    }
+  }
 }
 
 .result-modal-tip {

@@ -25,11 +25,11 @@ public interface MessageMapper extends BaseMapper<Message> {
      * 毕设演示数据量小，一次性取若干条足够；数据量上来了再改成游标分页即可。</p>
      */
     @Select("select t.id, t.conversation_id, t.from_user_id, t.to_user_id, t.content, "
-            + "       t.message_type, t.resume_id, t.attachment_id, t.attachment_name, "
+            + "       t.message_type, t.post_id, t.resume_id, t.attachment_id, t.attachment_name, "
             + "       t.attachment_stored_name, t.is_read, t.create_time, t.from_name "
             + "from ("
             + "  select m.id, m.conversation_id, m.from_user_id, m.to_user_id, m.content, "
-            + "         m.message_type, m.resume_id, m.attachment_id, m.attachment_name, "
+            + "         m.message_type, m.post_id, m.resume_id, m.attachment_id, m.attachment_name, "
             + "         m.attachment_stored_name, m.is_read, m.create_time, "
             + "         coalesce(nullif(u.nickname, ''), u.username) as from_name "
             + "  from b_message m "

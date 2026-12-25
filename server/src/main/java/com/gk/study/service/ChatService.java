@@ -117,4 +117,32 @@ public interface ChatService {
      * @return 落库后的通知消息
      */
     Message notifyInterviewResult(String hrId, String candidateId, String thingId, boolean passed, String remark);
+
+    /**
+     * 面试邀请通知：招聘方发送面试邀请后，向求职者发送一条带时间/方式/地点的卡片消息。
+     *
+     * @param hrId          招聘方用户ID（取登录态）
+     * @param candidateId   求职者用户ID（取投递记录里的投递人）
+     * @param thingId       岗位ID
+     * @param postId        投递记录ID
+     * @param interviewTime 面试时间
+     * @param mode          面试方式：ONLINE / OFFLINE
+     * @param place         面试地点或线上会议链接
+     * @param remark        补充说明，可空
+     * @return 落库后的邀请消息
+     */
+    Message notifyInterviewInvite(String hrId, String candidateId, String thingId, String postId,
+                                  String interviewTime, String mode, String place, String remark);
+
+    /**
+     * 求职者回应面试邀请（接受 / 拒绝）后，通知招聘方。
+     *
+     * @param userId   求职者用户ID（取登录态）
+     * @param hrId     招聘方用户ID
+     * @param thingId  岗位ID
+     * @param postId   投递记录ID
+     * @param accepted true 接受 / false 拒绝
+     * @return 落库后的消息；参数缺失时返回 {@code null}
+     */
+    Message notifyInterviewResponse(String userId, String hrId, String thingId, String postId, boolean accepted);
 }

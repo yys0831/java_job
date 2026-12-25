@@ -38,9 +38,7 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post> implements Po
 
     @Override
     public List<Post> getUserPost(String userId) {
-        QueryWrapper<Post> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("user_id", userId);
-        return mapper.selectList(queryWrapper);
+        return mapper.getUserPostList(userId);
     }
 
     @Override
@@ -65,5 +63,18 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post> implements Po
             return null;
         }
         return mapper.selectById(postId.trim());
+    }
+
+    @Override
+    public Post getPostByUserAndThing(String userId, String thingId) {
+        if (userId == null || userId.trim().isEmpty() || thingId == null || thingId.trim().isEmpty()) {
+            return null;
+        }
+        QueryWrapper<Post> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("user_id", userId.trim())
+                .eq("thing_id", thingId.trim())
+                .orderByDesc("id")
+                .last("limit 1");
+        return mapper.selectOne(queryWrapper);
     }
 }

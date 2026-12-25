@@ -37,9 +37,13 @@ public class Message implements Serializable {
     @TableField
     public String content;
 
-    /** text or resume_attachment */
+    /** text / resume_attachment / interview_invite */
     @TableField
     public String messageType;
+
+    /** 关联投递记录ID（面试邀请消息使用） */
+    @TableField
+    public String postId;
 
     /** Resume and attachment identifiers are present only on resume share messages. */
     @TableField

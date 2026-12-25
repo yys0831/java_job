@@ -61,6 +61,22 @@
                     </div>
                     <button class="resume-file-open" @click="openSharedAttachment(m)">查看</button>
                   </div>
+                  <div v-else-if="m.messageType === 'interview_invite'" class="interview-card">
+                    <div class="interview-card-title">面试邀请</div>
+                    <div class="interview-card-content">{{ m.content }}</div>
+                    <div class="interview-card-actions" v-if="!isMine(m) && activeConv && activeConv.myRole === 'user'">
+                      <template v-if="canRespondInvite">
+                        <button class="interview-btn accept" :disabled="respondLoading"
+                                @click="respondInvite(true)">接受邀请</button>
+                        <button class="interview-btn reject" :disabled="respondLoading"
+                                @click="respondInvite(false)">拒绝</button>
+                      </template>
+                      <span v-else-if="interviewStateText" class="interview-card-state">{{ interviewStateText }}</span>
+                    </div>
+                    <div class="interview-card-actions" v-else-if="isMine(m) && interviewStateText">
+                      <span class="interview-card-state">{{ interviewStateText }}</span>
+                    </div>
+                  </div>
                   <div v-else class="bubble">{{ m.content }}</div>
                   <div class="msg-time">{{ fullTime(m.createTime) }}</div>
                 </div>
@@ -82,12 +98,19 @@
                     :disabled="resumeShareLoading" @click="openResumeShare">
               <paper-clip-outlined /> 发送简历
             </button>
-            <!-- HR 端：直接在当前会话通知面试结果 -->
-            <template v-if="canNotifyResult">
-              <button class="result-send-btn pass" :disabled="resultModal.submitting"
-                      @click="openResultModal('PASS')">面试通过</button>
-              <button class="result-send-btn fail" :disabled="resultModal.submitting"
-                      @click="openResultModal('FAIL')">面试不通过</button>
+            <!-- HR 端：邀请面试 / 等待确认 / 通知面试结果 -->
+            <template v-if="isHr">
+              <button v-if="canInvite" class="result-send-btn invite" :disabled="inviteModal.submitting"
+                      @click="openInviteModal">{{ postInfo && postInfo.status === 'INVITED' ? '重发面试邀请' : '邀请面试' }}</button>
+              <span v-if="postInfo && postInfo.status === 'INVITED'" class="status-hint">等待求职者确认面试邀请</span>
+              <template v-if="canNotifyResult">
+                <button class="result-send-btn pass" :disabled="resultModal.submitting"
+                        @click="openResultModal('PASS')">面试通过</button>
+                <button class="result-send-btn fail" :disabled="resultModal.submitting"
+                        @click="openResultModal('FAIL')">面试不通过</button>
+              </template>
+              <span v-if="postInfo && postInfo.status === 'HIRED'" class="status-hint">已录用</span>
+              <span v-if="postInfo && postInfo.status === 'REJECTED'" class="status-hint">面试未通过</span>
             </template>
             <button class="send-btn" :disabled="!draft.trim()" @click="doSend">发送</button>
           </footer>
@@ -116,6 +139,34 @@
       <p v-if="shareableAttachments.length" class="resume-share-tip">每次发送一份附件；对方只能查看你主动发送的文件。</p>
     </a-modal>
 
+    <!-- HR 端：发送面试邀请弹窗 -->
+    <a-modal :visible="inviteModal.open" title="发送面试邀请" :confirm-loading="inviteModal.submitting"
+             ok-text="发送邀请" cancel-text="取消" @cancel="closeInviteModal" @ok="submitInvite">
+      <div class="invite-form">
+        <div class="invite-field">
+          <label>面试时间 <span class="required">*</span></label>
+          <input type="datetime-local" v-model="inviteModal.time" class="invite-input"/>
+        </div>
+        <div class="invite-field">
+          <label>面试方式</label>
+          <a-radio-group v-model:value="inviteModal.mode">
+            <a-radio value="OFFLINE">线下面试</a-radio>
+            <a-radio value="ONLINE">线上面试</a-radio>
+          </a-radio-group>
+        </div>
+        <div class="invite-field">
+          <label>{{ inviteModal.mode === 'ONLINE' ? '会议链接' : '面试地点' }} <span class="required">*</span></label>
+          <input v-model="inviteModal.place" type="text" class="invite-input"
+                 :placeholder="inviteModal.mode === 'ONLINE' ? '请填写线上会议链接' : '请填写详细面试地址'"/>
+        </div>
+        <div class="invite-field">
+          <label>补充说明</label>
+          <a-textarea v-model:value="inviteModal.remark" :rows="3" :maxlength="200" show-count
+                      placeholder="可选：面试准备事项或联系人信息"/>
+        </div>
+      </div>
+    </a-modal>
+
     <!-- HR 端：面试结果通知确认弹窗 -->
     <a-modal :visible="resultModal.open" :title="resultModal.title" :confirm-loading="resultModal.submitting"
              ok-text="发送通知" cancel-text="取消" @cancel="closeResultModal" @ok="confirmResult">
@@ -141,7 +192,7 @@ import {createLogger} from '/@/utils/logger'
 import {PaperClipOutlined} from '@ant-design/icons-vue'
 import {detailApi, downloadAttachmentApi} from '/@/api/resume'
 import {shareResumeAttachmentApi} from '/@/api/chat'
-import {notifyInterviewResultApi} from '/@/api/post'
+import {getInterviewInfoApi, inviteInterviewApi, respondInterviewApi, notifyInterviewResultApi} from '/@/api/post'
 
 const log = createLogger('chat-page')
 
@@ -173,10 +224,43 @@ const activePeerName = computed(() => {
 })
 const activeThing = computed(() => (activeConv.value ? activeConv.value.thingTitle : ''))
 
-// HR 端且会话关联了具体岗位时，才允许直接通知面试结果
+// 会话关联的投递记录（含面试状态与安排），由后端按当前登录者权限返回
+const postInfo = ref<any>(null)
+const respondLoading = ref(false)
+
+const isHr = computed(() => !!(activeConv.value && activeConv.value.myRole === 'hr'))
+
+// HR 端：存在投递记录且尚未进入面试/终态时，可以发送（或重发）面试邀请
+const canInvite = computed(() => {
+  const c = activeConv.value
+  const status = String(postInfo.value?.status || 'PENDING')
+  return !!(c && c.myRole === 'hr' && postInfo.value
+    && ['PENDING', 'VIEWED', 'INVITED', 'INVITE_REJECTED'].includes(status))
+})
+
+// 只有求职者已接受面试邀请（面试中）才允许通知面试结果
 const canNotifyResult = computed(() => {
   const c = activeConv.value
-  return !!(c && c.myRole === 'hr' && c.peerId && c.thingId && String(c.thingId) !== '0')
+  return !!(c && c.myRole === 'hr' && postInfo.value && postInfo.value.status === 'INTERVIEWING')
+})
+
+// 求职者端：收到面试邀请且尚未回应时可以接受 / 拒绝
+const canRespondInvite = computed(() => {
+  const c = activeConv.value
+  return !!(c && c.myRole === 'user' && postInfo.value && postInfo.value.status === 'INVITED')
+})
+
+const interviewStateText = computed(() => {
+  const p = postInfo.value
+  if (!p) return ''
+  switch (String(p.status || '')) {
+    case 'INVITED': return '等待求职者确认'
+    case 'INTERVIEWING': return '求职者已接受面试邀请'
+    case 'INVITE_REJECTED': return '求职者已拒绝面试邀请'
+    case 'HIRED': return '已录用'
+    case 'REJECTED': return '面试未通过'
+    default: return ''
+  }
 })
 
 const resultModal = reactive({
@@ -186,6 +270,30 @@ const resultModal = reactive({
   remark: '',
   submitting: false,
 })
+
+const inviteModal = reactive({
+  open: false,
+  time: '',
+  mode: 'OFFLINE',
+  place: '',
+  remark: '',
+  submitting: false,
+})
+
+const loadPostInfo = async () => {
+  const c = activeConv.value
+  if (!c || !c.peerId || !c.thingId || String(c.thingId) === '0') {
+    postInfo.value = null
+    return
+  }
+  try {
+    const response: any = await getInterviewInfoApi({candidateId: c.peerId, thingId: c.thingId})
+    postInfo.value = response?.data || null
+  } catch (err: any) {
+    log.warn('加载投递面试信息失败 conversationId=%s : %s', c.id, err?.msg, err)
+    postInfo.value = null
+  }
+}
 
 onMounted(async () => {
   // 顶栏与本页共用 store 里的同一条长连接（重复调用是幂等的）
@@ -211,13 +319,19 @@ watch(() => route.query.conversationId, (nv) => {
   }
 })
 
-// 新消息到达后滚到底部
+// 新消息到达后滚到底部，并刷新投递面试状态（邀请/接受/拒绝都会改变按钮显示）
 watch(() => chatStore.messages.length, () => {
   nextTick(() => {
     if (bodyRef.value) {
       bodyRef.value.scrollTop = bodyRef.value.scrollHeight
     }
   })
+  loadPostInfo()
+})
+
+// 切换会话时重新加载该会话关联的投递记录
+watch(() => chatStore.activeId, () => {
+  loadPostInfo()
 })
 
 const isActive = (id: any) => String(id) === String(chatStore.activeId)
@@ -241,6 +355,7 @@ const openById = async (id: string) => {
   if (hit) {
     hit.unread = '0'
   }
+  await loadPostInfo()
   scrollToBottom()
 }
 
@@ -369,10 +484,88 @@ const openSharedAttachment = async (item: any) => {
   }
 }
 
+/** 打开面试邀请弹窗（重发时回填上次填写的内容） */
+const openInviteModal = () => {
+  if (!canInvite.value || !postInfo.value) {
+    message.warning('当前会话暂不支持发送面试邀请')
+    return
+  }
+  inviteModal.open = true
+  inviteModal.time = postInfo.value.interviewTime ? String(postInfo.value.interviewTime).replace(' ', 'T') : ''
+  inviteModal.mode = postInfo.value.interviewMode === 'ONLINE' ? 'ONLINE' : 'OFFLINE'
+  inviteModal.place = postInfo.value.interviewPlace || ''
+  inviteModal.remark = postInfo.value.interviewRemark || ''
+  inviteModal.submitting = false
+}
+
+const closeInviteModal = () => {
+  if (inviteModal.submitting) return
+  inviteModal.open = false
+}
+
+/** 发送面试邀请：投递状态变为待确认，同时往会话里发一条邀请卡片 */
+const submitInvite = async () => {
+  if (!postInfo.value || inviteModal.submitting) return
+  if (!inviteModal.time) {
+    message.warning('请选择面试时间')
+    return
+  }
+  if (!inviteModal.place.trim()) {
+    message.warning(inviteModal.mode === 'ONLINE' ? '请填写会议链接' : '请填写面试地点')
+    return
+  }
+  inviteModal.submitting = true
+  try {
+    const response: any = await inviteInterviewApi({
+      postId: postInfo.value.id,
+      interviewTime: inviteModal.time.replace('T', ' '),
+      interviewMode: inviteModal.mode,
+      interviewPlace: inviteModal.place.trim(),
+      interviewRemark: inviteModal.remark,
+    })
+    const notice = response?.data
+    if (notice && !chatStore.messages.some((item: any) => String(item.id) === String(notice.id))) {
+      chatStore.messages.push(notice)
+    }
+    if (notice) {
+      const hit = chatStore.conversations.find((c: any) => String(c.id) === String(activeConv.value?.id))
+      if (hit) {
+        hit.lastContent = notice.content
+        hit.lastTime = notice.createTime
+      }
+    }
+    inviteModal.open = false
+    message.success('面试邀请已发送')
+    await loadPostInfo()
+    scrollToBottom()
+  } catch (err: any) {
+    log.warn('发送面试邀请失败 postId=%s : %s', postInfo.value.id, err?.msg, err)
+    message.error(err?.msg || '面试邀请发送失败，请稍后重试')
+  } finally {
+    inviteModal.submitting = false
+  }
+}
+
+/** 求职者接受 / 拒绝面试邀请 */
+const respondInvite = async (accept: boolean) => {
+  if (!postInfo.value || respondLoading.value) return
+  respondLoading.value = true
+  try {
+    await respondInterviewApi({postId: postInfo.value.id, accept: accept ? '1' : '0'})
+    message.success(accept ? '已接受面试邀请' : '已拒绝面试邀请')
+    await loadPostInfo()
+  } catch (err: any) {
+    log.warn('回应面试邀请失败 postId=%s : %s', postInfo.value.id, err?.msg, err)
+    message.error(err?.msg || '操作失败，请稍后重试')
+  } finally {
+    respondLoading.value = false
+  }
+}
+
 /** 打开面试结果通知弹窗 */
 const openResultModal = (result: string) => {
   if (!canNotifyResult.value) {
-    message.warning('当前会话未关联具体岗位，无法发送面试结果通知')
+    message.warning('求职者尚未接受面试邀请，暂不能发送面试结果')
     return
   }
   resultModal.open = true
@@ -413,6 +606,7 @@ const confirmResult = async () => {
     }
     resultModal.open = false
     message.success(resultModal.result === 'PASS' ? '已通知求职者面试通过' : '已通知求职者面试未通过')
+    await loadPostInfo()
     scrollToBottom()
     log.info('聊天中发送面试结果通知 conversationId=%s result=%s', conv.id, resultModal.result)
   } catch (err: any) {
@@ -794,10 +988,27 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
       }
     }
 
+    &.invite {
+      color: var(--brand);
+      background: var(--brand-soft);
+      border-color: #bcd6ff;
+
+      &:hover:not(:disabled) {
+        background: #e6f0ff;
+      }
+    }
+
     &:disabled {
       opacity: .55;
       cursor: not-allowed;
     }
+  }
+
+  .status-hint {
+    flex: none;
+    font-size: 12px;
+    color: var(--text-3);
+    white-space: nowrap;
   }
 }
 
@@ -808,6 +1019,105 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
 
   b {
     color: var(--text-1);
+  }
+}
+
+// ==================== 面试邀请卡片 / 弹窗 ====================
+.interview-card {
+  min-width: 260px;
+  max-width: 420px;
+  padding: 12px 14px;
+  border: 1px solid #cfe0ff;
+  border-radius: 10px;
+  background: #f5f9ff;
+  color: var(--text-1);
+
+  .interview-card-title {
+    margin-bottom: 6px;
+    color: var(--brand);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .interview-card-content {
+    font-size: 13px;
+    line-height: 21px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .interview-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #d6e4ff;
+  }
+
+  .interview-card-state {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+}
+
+.interview-btn {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 15px;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.accept {
+    color: #fff;
+    background: var(--brand);
+  }
+
+  &.reject {
+    color: #d93025;
+    background: #fff;
+    border-color: #f6c9c6;
+  }
+
+  &:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+}
+
+.invite-form {
+  .invite-field {
+    margin-bottom: 14px;
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    .required {
+      color: #d93025;
+    }
+  }
+
+  .invite-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--text-1);
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+
+    &:focus {
+      border-color: var(--brand);
+    }
   }
 }
 
