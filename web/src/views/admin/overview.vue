@@ -93,7 +93,7 @@ const initCharts = () => {
       trigger: 'axis'
     },
     legend: {
-      data: ['IP', 'visit'],
+      data: ['独立IP(UV)', '接口请求量(PV)'],
       top: '90%',
       left: 'center'
     },
@@ -134,15 +134,13 @@ const initCharts = () => {
     },
     series: [
       {
-        name: 'IP',
+        name: '独立IP(UV)',
         type: 'line',
-        stack: 'Total',
         data: uvData
       },
       {
-        name: 'visit',
+        name: '接口请求量(PV)',
         type: 'line',
-        stack: 'Total',
         data: pvData
       }
     ]
@@ -162,11 +160,12 @@ const initBarChart = () => {
   barChart = echarts.init(barChartDiv.value)
   let option = {
     grid: {
-      // 让图表占满容器
-      top: '40px',
-      left: '40px',
-      right: '40px',
-      bottom: '40px'
+      // containLabel 保证坐标轴标签不会被容器裁掉
+      top: '50px',
+      left: '20px',
+      right: '20px',
+      bottom: '10px',
+      containLabel: true
     },
     title: {
       text: '热门岗位排名',
@@ -189,7 +188,11 @@ const initBarChart = () => {
       data: xData,
       type: 'category',
       axisLabel: {
-        rotate: 30, // 倾斜30度,
+        rotate: 30, // 倾斜30度
+        interval: 0,
+        margin: 12,
+        // 岗位名称过长时省略显示，完整名称在 tooltip 中查看
+        formatter: (value) => (value && value.length > 6 ? value.slice(0, 6) + '…' : value),
         textStyle: {
           color: '#2F4F4F'
         }
@@ -260,26 +263,29 @@ const initPieChart = () => {
       trigger: 'item'
     },
     legend: {
-      top: '90%',
+      type: 'scroll',
+      bottom: 0,
       left: 'center'
     },
     series: [
       {
         name: '分类',
         type: 'pie',
+        center: ['50%', '44%'],
         itemStyle: {
           normal: {
             color: function (params) {
-              const colorList = ['#70B0EA', '#B3A3DA', '#88DEE2', '#62C4C8', '#58A3A1']
+              const colorList = ['#70B0EA', '#B3A3DA', '#88DEE2', '#62C4C8', '#58A3A1',
+                '#F2B880', '#E58E8E', '#9BCB8C', '#8FA8E8', '#D9A7E0', '#7FC8D8']
               let index = params.dataIndex
               if (params.dataIndex >= colorList.length) {
-                index = params.dataIndex - colorList.length
+                index = params.dataIndex % colorList.length
               }
               return colorList[index]
             }
           }
         },
-        radius: ['40%', '70%'],
+        radius: ['38%', '64%'],
         avoidLabelOverlap: false,
         label: {
           show: false,

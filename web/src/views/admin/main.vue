@@ -14,10 +14,6 @@
             <database-outlined/>
             <span>岗位管理</span>
           </a-menu-item>
-          <a-menu-item key="resume">
-            <database-outlined/>
-            <span>简历管理</span>
-          </a-menu-item>
           <a-menu-item key="user">
             <user-outlined/>
             <span>用户管理</span>
@@ -135,7 +131,6 @@ const route = useRoute()
 
 const routeTitles: Record<string, string> = {
   thing: '岗位管理',
-  resume: '简历管理',
   user: '用户管理',
   classification: '分类管理',
   tag: '标签管理',

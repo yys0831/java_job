@@ -3,14 +3,17 @@
 <mapper namespace="com.gk.study.mapper.OverviewMapper">
 
     <select id="getPopularThing" resultType="java.util.HashMap">
-        select title, pv as count from b_thing order by pv desc limit 10;
+        select title, pv as count from b_thing
+        where audit_status = 'APPROVED'
+        order by cast(pv as signed) desc limit 10;
     </select>
 
     <select id="getPopularClassification" resultType="java.util.HashMap">
-        select B.title, count(B.title) as count
+        select B.title, count(*) as count
         from b_thing A join b_classification B on A.classification_id = B.id
-        group by B.title
-        order by count desc limit 5;
+        where A.audit_status = 'APPROVED'
+        group by B.id, B.title
+        order by count desc;
     </select>
 
     <select id="getWebVisitData" parameterType="java.lang.String" resultType="com.gk.study.entity.VisitData">
