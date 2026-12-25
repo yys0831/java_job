@@ -90,6 +90,20 @@ CREATE TABLE IF NOT EXISTS `b_message` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='聊天消息表';
 
 -- -----------------------------------------------------------------------------
+--  三、常用语表 b_quick_reply
+--  每个用户维护自己的快捷话术，聊天页点「常用语」即可填入输入框。
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `b_quick_reply` (
+  `id`          BIGINT       NOT NULL AUTO_INCREMENT,
+  `user_id`     VARCHAR(32)  NOT NULL COMMENT '所属用户ID',
+  `content`     VARCHAR(500) NOT NULL COMMENT '常用语内容',
+  `sort_order`  INT          NOT NULL DEFAULT 0 COMMENT '排序值，越小越靠前',
+  `create_time` VARCHAR(32)  NOT NULL DEFAULT '' COMMENT '创建时间(毫秒时间戳)',
+  PRIMARY KEY (`id`),
+  KEY `idx_quick_reply_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='聊天常用语表';
+
+-- -----------------------------------------------------------------------------
 --  三、演示数据
 --
 --  演示账号（见 sql/java_job.sql）：

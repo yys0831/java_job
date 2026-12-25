@@ -132,6 +132,33 @@
               <div class="foot-bar">
                 <span class="foot-tip">Enter 发送 · Shift + Enter 换行</span>
                 <div class="foot-actions">
+                  <a-popover v-model:visible="quickReplyOpen" trigger="click" placement="topRight"
+                             overlay-class-name="quick-reply-pop">
+                    <template #content>
+                      <div class="quick-panel">
+                        <div class="quick-panel-head">
+                          <span class="quick-panel-title">我的常用语</span>
+                          <span class="quick-panel-count">{{ quickReplies.length }}/20</span>
+                        </div>
+                        <div class="quick-list" v-if="quickReplies.length">
+                          <div class="quick-item" v-for="q in quickReplies" :key="q.id">
+                            <span class="quick-text" :title="q.content" @click="applyQuickReply(q)">{{ q.content }}</span>
+                            <button class="quick-del" type="button" title="删除" @click.stop="removeQuickReply(q)">
+                              <close-outlined />
+                            </button>
+                          </div>
+                        </div>
+                        <div class="quick-empty" v-else>还没有常用语，添加一条试试</div>
+                        <div class="quick-add">
+                          <input v-model="quickDraft" maxlength="200" placeholder="输入常用语，回车添加"
+                                 @keydown.enter.prevent="addQuickReply"/>
+                          <button type="button" :disabled="!quickDraft.trim() || quickSaving"
+                                  @click="addQuickReply">添加</button>
+                        </div>
+                      </div>
+                    </template>
+                    <button class="quick-send-btn" type="button"><comment-outlined /> 常用语</button>
+                  </a-popover>
                   <button v-if="activeConv && activeConv.myRole === 'user'" class="resume-send-btn"
                           :disabled="resumeShareLoading" @click="openResumeShare">
                     <paper-clip-outlined /> 发送简历
@@ -231,9 +258,10 @@ import {useChatStore, useUserStore} from '/@/store'
 import {BASE_URL, USER_ID} from '/@/store/constants'
 import {getFormatTime} from '/@/utils'
 import {createLogger} from '/@/utils/logger'
-import {CalendarOutlined, MessageOutlined, PaperClipOutlined} from '@ant-design/icons-vue'
+import {CalendarOutlined, CloseOutlined, CommentOutlined, MessageOutlined, PaperClipOutlined} from '@ant-design/icons-vue'
 import {detailApi, downloadAttachmentApi} from '/@/api/resume'
 import {shareResumeAttachmentApi} from '/@/api/chat'
+import {createQuickReplyApi, deleteQuickReplyApi, listQuickReplyApi} from '/@/api/quickReply'
 import {getInterviewInfoApi, inviteInterviewApi, respondInterviewApi, notifyInterviewResultApi} from '/@/api/post'
 
 const log = createLogger('chat-page')
@@ -245,6 +273,11 @@ const chatStore = useChatStore()
 
 const draft = ref('')
 const bodyRef = ref()
+// 常用语：每个登录用户自己维护，点击后填入输入框
+const quickReplyOpen = ref(false)
+const quickReplies = ref<any[]>([])
+const quickDraft = ref('')
+const quickSaving = ref(false)
 const resumeShareOpen = ref(false)
 const resumeShareLoading = ref(false)
 const resumeShareSending = ref(false)
@@ -363,9 +396,66 @@ const loadPostInfo = async () => {
   }
 }
 
+const loadQuickReplies = async () => {
+  try {
+    const res: any = await listQuickReplyApi()
+    quickReplies.value = res?.data || []
+  } catch (e) {
+    log.warn('加载常用语失败：%s', e)
+  }
+}
+
+const addQuickReply = async () => {
+  const content = quickDraft.value.trim()
+  if (!content || quickSaving.value) return
+  if (quickReplies.value.length >= 20) {
+    message.warning('常用语最多保存 20 条')
+    return
+  }
+  quickSaving.value = true
+  try {
+    const res: any = await createQuickReplyApi({content})
+    if (res?.code === 200) {
+      quickDraft.value = ''
+      await loadQuickReplies()
+      message.success('已添加常用语')
+    } else {
+      message.error(res?.msg || '添加失败')
+    }
+  } catch (e: any) {
+    message.error(e?.msg || '添加失败，请稍后重试')
+  } finally {
+    quickSaving.value = false
+  }
+}
+
+const removeQuickReply = async (q: any) => {
+  try {
+    const res: any = await deleteQuickReplyApi({id: q.id})
+    if (res?.code === 200) {
+      await loadQuickReplies()
+      message.success('已删除常用语')
+    } else {
+      message.error(res?.msg || '删除失败')
+    }
+  } catch (e: any) {
+    message.error(e?.msg || '删除失败，请稍后重试')
+  }
+}
+
+const applyQuickReply = (q: any) => {
+  draft.value = q.content || ''
+  quickReplyOpen.value = false
+  nextTick(() => {
+    const el = document.querySelector('.msg-foot textarea') as HTMLTextAreaElement | null
+    el?.focus()
+  })
+}
+
 onMounted(async () => {
   // 顶栏与本页共用 store 里的同一条长连接（重复调用是幂等的）
   chatStore.ensureConnected()
+  loadQuickReplies()
   await chatStore.loadConversations()
   log.info('聊天页进入，共 %s 个会话', chatStore.conversations.length)
 
@@ -1201,6 +1291,24 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
     }
   }
 
+  .quick-send-btn {
+    flex: none;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    background: #fff;
+    color: var(--text-2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+
+    &:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+  }
+
   .resume-send-btn {
     flex: none;
     height: 34px;
@@ -1626,6 +1734,140 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
 
   &.big {
     margin: auto;
+  }
+}
+</style>
+
+<style lang="less">
+/* 常用语浮层由 Popover 挂到 body 上，scoped 样式匹配不到，这里单独写全局样式 */
+.quick-reply-pop {
+  .ant-popover-inner {
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(15, 35, 55, .14);
+  }
+
+  .quick-panel {
+    width: 300px;
+  }
+
+  .quick-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .quick-panel-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-1);
+  }
+
+  .quick-panel-count {
+    font-size: 11px;
+    color: var(--text-3);
+  }
+
+  .quick-list {
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 0 -4px 8px;
+    padding: 0 4px;
+  }
+
+  .quick-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    transition: background .18s;
+
+    &:hover {
+      background: #f5f8fc;
+    }
+  }
+
+  .quick-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 19px;
+    color: var(--text-1);
+    cursor: pointer;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .quick-del {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #b0bac9;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      background: #ffecec;
+      color: #d93025;
+    }
+  }
+
+  .quick-empty {
+    padding: 18px 0;
+    text-align: center;
+    font-size: 12px;
+    color: #b0bac9;
+  }
+
+  .quick-add {
+    display: flex;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-1);
+      outline: none;
+      box-sizing: border-box;
+
+      &:focus {
+        border-color: var(--brand);
+      }
+    }
+
+    button {
+      flex: none;
+      height: 32px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:disabled {
+        background: #c8d6d6;
+        cursor: not-allowed;
+      }
+    }
   }
 }
 </style>
