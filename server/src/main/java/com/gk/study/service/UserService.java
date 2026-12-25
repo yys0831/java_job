@@ -12,7 +12,7 @@ public interface UserService {
      * <p>实现里刻意<b>不查询 password / token 两列</b>，避免密文与登录凭据
      * 在无必要的情况下离开数据库（最小权限原则）。</p>
      */
-    List<User> getUserList(String keyword);
+    List<User> getUserList(String keyword, String role);
 
     void createUser(User user);
     void deleteUser(String id);

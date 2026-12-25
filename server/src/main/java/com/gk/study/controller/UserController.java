@@ -10,6 +10,7 @@ import com.gk.study.security.AuthContext;
 import com.gk.study.security.JwtTokenProvider;
 import com.gk.study.security.LoginGuard;
 import com.gk.study.security.PasswordService;
+import com.gk.study.service.CompanyService;
 import com.gk.study.service.UserService;
 import com.gk.study.utils.IpUtils;
 import org.slf4j.Logger;
@@ -54,11 +55,18 @@ public class UserController {
     private static final int ROLE_HR = 2;
     private static final int ROLE_ADMIN = 3;
 
+    /** 系统内置默认管理员账号，受保护不允许修改角色/状态/删除 */
+    private static final String DEFAULT_ADMIN_USERNAME = "admin123";
+    private static final String DEFAULT_ADMIN_ID = "1";
+
     /** 允许上传的头像后缀 */
     private static final List<String> ALLOWED_AVATAR_EXT = Arrays.asList(".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp");
 
     @Autowired
     UserService userService;
+
+    @Autowired
+    CompanyService companyService;
 
     @Autowired
     PasswordService passwordService;
@@ -76,11 +84,18 @@ public class UserController {
 
     @Access(level = AccessLevel.SUPER)
     @RequestMapping(value = "/list", method = RequestMethod.GET)
-    public APIResponse list(String keyword) {
+    public APIResponse list(String keyword, String role) {
         if (!AuthContext.isPlatformAdmin()) {
             return new APIResponse(ResponeCode.FAIL, "只有平台管理员可以查看用户列表");
         }
-        List<User> list = userService.getUserList(keyword);
+        // 默认展示求职者；后台按角色分栏查看求职者 / 企业 HR / 管理员
+        String targetRole = StringUtils.isEmpty(role) ? String.valueOf(ROLE_USER) : role.trim();
+        if (!String.valueOf(ROLE_USER).equals(targetRole)
+                && !String.valueOf(ROLE_HR).equals(targetRole)
+                && !String.valueOf(ROLE_ADMIN).equals(targetRole)) {
+            return new APIResponse(ResponeCode.FAIL, "角色参数不合法");
+        }
+        List<User> list = userService.getUserList(keyword, targetRole);
         return new APIResponse(ResponeCode.SUCCESS, "查询成功", list);
     }
 
@@ -232,7 +247,7 @@ public class UserController {
         return new APIResponse(ResponeCode.SUCCESS, "注册成功，请登录");
     }
 
-    /** 后台新增用户（可指定角色，含企业 HR 账号） */
+    /** 后台新增用户（可创建求职者、企业 HR、平台管理员账号） */
     @Access(level = AccessLevel.SUPER)
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     @Transactional
@@ -254,9 +269,12 @@ public class UserController {
         user.setUsername(user.getUsername().trim());
         user.setPassword(passwordService.encode(user.getPassword()));
         user.setCreateTime(String.valueOf(System.currentTimeMillis()));
-        if (StringUtils.isEmpty(user.getRole())) {
-            user.setRole(String.valueOf(ROLE_USER));
+        String role = StringUtils.isEmpty(user.getRole()) ? String.valueOf(ROLE_USER) : user.getRole().trim();
+        if (!String.valueOf(ROLE_USER).equals(role) && !String.valueOf(ROLE_HR).equals(role)
+                && !String.valueOf(ROLE_ADMIN).equals(role)) {
+            return new APIResponse(ResponeCode.FAIL, "角色参数不合法");
         }
+        user.setRole(role);
         if (StringUtils.isEmpty(user.getStatus())) {
             user.setStatus("0");
         }
@@ -290,8 +308,13 @@ public class UserController {
                 return new APIResponse(ResponeCode.FAIL, "不能删除当前登录的账号");
             }
             User targetUser = userService.getUserDetail(target);
-            if (targetUser != null && String.valueOf(ROLE_ADMIN).equals(targetUser.getRole())) {
-                return new APIResponse(ResponeCode.FAIL, "不能删除超级管理员账号");
+            if (targetUser != null && isDefaultAdmin(targetUser)) {
+                return new APIResponse(ResponeCode.FAIL, "默认管理员账号不能删除");
+            }
+            if (targetUser != null && String.valueOf(ROLE_HR).equals(targetUser.getRole())
+                    && companyService.getUserCompanyList(target) != null
+                    && !companyService.getUserCompanyList(target).isEmpty()) {
+                return new APIResponse(ResponeCode.FAIL, "该 HR 账号已绑定企业，请先解除企业关联");
             }
             userService.deleteUser(target);
         }
@@ -313,16 +336,24 @@ public class UserController {
         if (dbUser == null) {
             return new APIResponse(ResponeCode.FAIL, "用户不存在");
         }
-        // 超级管理员（平台管理员）账号受保护：不允许修改角色与状态
-        if (String.valueOf(ROLE_ADMIN).equals(dbUser.getRole())) {
+        // 只有内置默认管理员受保护：不允许修改角色与状态，仅可维护基础资料
+        if (isDefaultAdmin(dbUser)) {
             if (!StringUtils.isEmpty(user.getRole()) && !dbUser.getRole().equals(user.getRole())) {
-                return new APIResponse(ResponeCode.FAIL, "超级管理员账号不允许修改角色");
+                return new APIResponse(ResponeCode.FAIL, "默认管理员账号不允许修改角色");
             }
             if (!StringUtils.isEmpty(user.getStatus()) && !dbUser.getStatus().equals(user.getStatus())) {
-                return new APIResponse(ResponeCode.FAIL, "超级管理员账号不允许修改状态");
+                return new APIResponse(ResponeCode.FAIL, "默认管理员账号不允许修改状态");
             }
             user.setRole(null);
             user.setStatus(null);
+        } else if (!StringUtils.isEmpty(user.getRole())) {
+            // 其余账号可在求职者 / 企业HR / 平台管理员之间自由调整角色
+            String newRole = user.getRole().trim();
+            if (!String.valueOf(ROLE_USER).equals(newRole) && !String.valueOf(ROLE_HR).equals(newRole)
+                    && !String.valueOf(ROLE_ADMIN).equals(newRole)) {
+                return new APIResponse(ResponeCode.FAIL, "角色参数不合法");
+            }
+            user.setRole(newRole);
         }
         user.setPassword(null);
         String avatar = saveAvatar(user);
@@ -405,6 +436,15 @@ public class UserController {
     }
 
     // ================================================================== 内部工具
+
+    /** 是否为系统内置默认管理员账号 */
+    private boolean isDefaultAdmin(User user) {
+        if (user == null) {
+            return false;
+        }
+        return DEFAULT_ADMIN_ID.equals(user.getId())
+                || DEFAULT_ADMIN_USERNAME.equalsIgnoreCase(user.getUsername());
+    }
 
     /** 是否有权操作目标用户的数据：本人，或平台管理员 */
     private boolean canOperateOn(String targetUserId) {

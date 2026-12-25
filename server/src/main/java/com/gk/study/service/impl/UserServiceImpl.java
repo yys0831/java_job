@@ -35,8 +35,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private boolean singleSession;
 
     @Override
-    public List<User> getUserList(String keyword) {
+    public List<User> getUserList(String keyword, String role) {
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        // 后台用户管理按角色分栏展示（求职者 / 企业 HR / 管理员）
+        if (StringUtils.isNotBlank(role)) {
+            queryWrapper.eq("role", role);
+        }
         if (StringUtils.isNotBlank(keyword)) {
             queryWrapper.like("username", keyword);
         }
