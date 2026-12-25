@@ -287,7 +287,9 @@ const loadPostInfo = async () => {
     return
   }
   try {
-    const response: any = await getInterviewInfoApi({candidateId: c.peerId, thingId: c.thingId})
+    // 会话的 userId 一侧固定是求职者（投递人），HR 在另一侧
+    const candidateId = c.userId || (c.myRole === 'user' ? myId.value : c.peerId)
+    const response: any = await getInterviewInfoApi({candidateId, thingId: c.thingId})
     postInfo.value = response?.data || null
   } catch (err: any) {
     log.warn('加载投递面试信息失败 conversationId=%s : %s', c.id, err?.msg, err)

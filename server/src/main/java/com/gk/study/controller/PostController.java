@@ -236,8 +236,8 @@ public class PostController {
     /**
      * 查询会话关联的投递记录（含面试状态与面试安排）。
      *
-     * <p>HR 传 {@code candidateId + thingId}，求职者只需传 {@code thingId}（后端固定取登录态本人）。
-     * 没有投递记录时返回 {@code data = null}。</p>
+     * <p>传 {@code candidateId + thingId} 定位投递记录（candidateId 为会话里的求职者一侧用户ID）；
+     * 不传 candidateId 时默认取登录态本人。没有投递记录时返回 {@code data = null}。</p>
      */
     @Access(level = AccessLevel.LOGIN)
     @RequestMapping(value = "/interviewInfo", method = RequestMethod.GET)
@@ -248,16 +248,14 @@ public class PostController {
             if (post == null) {
                 return new APIResponse(ResponeCode.SUCCESS, "查询成功", null);
             }
-            boolean self = AuthContext.userId() != null && AuthContext.userId().equals(post.getUserId());
-            if (!self && !ownsPost(post)) {
+            if (!isPostOwner(post) && !ownsPost(post)) {
                 return new APIResponse(ResponeCode.FAIL, "无权查看该投递记录");
             }
         } else {
             if (StringUtils.isEmpty(thingId)) {
                 return new APIResponse(ResponeCode.SUCCESS, "查询成功", null);
             }
-            String targetCandidate = AuthContext.role() == AuthContext.ROLE_USER || StringUtils.isEmpty(candidateId)
-                    ? AuthContext.userId() : candidateId.trim();
+            String targetCandidate = StringUtils.isEmpty(candidateId) ? AuthContext.userId() : candidateId.trim();
             if (StringUtils.isEmpty(targetCandidate)) {
                 return new APIResponse(ResponeCode.FAIL, "缺少用户标识");
             }
@@ -265,8 +263,7 @@ public class PostController {
             if (post == null) {
                 return new APIResponse(ResponeCode.SUCCESS, "查询成功", null);
             }
-            boolean self = targetCandidate.equals(AuthContext.userId());
-            if (!self && !ownsPost(post)) {
+            if (!isPostOwner(post) && !ownsPost(post)) {
                 return new APIResponse(ResponeCode.FAIL, "无权查看该投递记录");
             }
         }
@@ -344,9 +341,6 @@ public class PostController {
     @Access(level = AccessLevel.LOGIN)
     @RequestMapping(value = "/respondInterview", method = RequestMethod.POST)
     public APIResponse respondInterview(String postId, String accept) {
-        if (AuthContext.role() != AuthContext.ROLE_USER) {
-            return new APIResponse(ResponeCode.FAIL, "仅求职者可以回应面试邀请");
-        }
         if (StringUtils.isEmpty(postId)) {
             return new APIResponse(ResponeCode.FAIL, "缺少投递记录");
         }
@@ -354,9 +348,9 @@ public class PostController {
         if (post == null) {
             return new APIResponse(ResponeCode.FAIL, "投递记录不存在");
         }
-        if (!AuthContext.userId().equals(post.getUserId())) {
+        if (!isPostOwner(post)) {
             logger.warn("越权回应面试邀请被拒绝 userId={} postId={}", AuthContext.userId(), postId);
-            return new APIResponse(ResponeCode.FAIL, "无权操作该投递记录");
+            return new APIResponse(ResponeCode.FAIL, "仅投递人本人可以回应面试邀请");
         }
         if (!"INVITED".equals(post.getStatus())) {
             return new APIResponse(ResponeCode.FAIL, "当前没有待确认的面试邀请");
@@ -463,6 +457,12 @@ public class PostController {
             logger.warn("面试结果通知发送失败 candidateId={} thingId={}", candidate, targetThing, e);
             return new APIResponse(ResponeCode.FAIL, "通知发送失败，请稍后重试");
         }
+    }
+
+    /** 当前登录者是否为该投递记录的投递人本人 */
+    private boolean isPostOwner(Post post) {
+        return post != null && AuthContext.userId() != null
+                && AuthContext.userId().equals(post.getUserId());
     }
 
     /** 当前登录者是否有权操作该投递记录：平台管理员放行，HR 需为该投递所属企业的成员 */
