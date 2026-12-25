@@ -7,7 +7,7 @@
 | 包 | 职责 |
 |---|---|
 | `controller` | 接口层，统一返回 `Result` 结构 |
-| `service` / `service.impl` | 业务层。推荐相关：`RecommendService`（在线推荐）、`RecommendEvaluator`（离线评测） |
+| `service` / `service.impl` | 业务层。推荐相关：`RecommendService`（岗位推荐与热门榜） |
 | `mapper` | MyBatis-Plus Mapper 接口（XML 位于 `resources/mapper/`） |
 | `entity` / `entity.vo` | 实体对象与视图对象 |
 | `permission` | `@Access` 注解与 `AccessLevel` 权限级别定义 |

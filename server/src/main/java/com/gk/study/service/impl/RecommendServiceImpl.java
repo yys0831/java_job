@@ -60,7 +60,7 @@ import java.util.stream.Collectors;
  *   加权融合排序 → 生成推荐理由 → 返回
  * </pre>
  *
- * <p>全部为纯 Java 实现，不引入第三方算法依赖，便于论文复现与实验对比。</p>
+ * <p>全部为纯 Java 实现，不引入第三方算法依赖，便于维护与扩展。</p>
  */
 @Service
 public class RecommendServiceImpl implements RecommendService {
@@ -69,23 +69,11 @@ public class RecommendServiceImpl implements RecommendService {
 
     // ---------------- 召回权重 ----------------
     /**
-     * 三路召回融合权重。
+     * 三路召回融合权重：以内容召回为主、协同过滤为辅，热度不参与个性化排序。
      *
-     * <p>取值来自离线评测模块的<b>网格搜索</b>（{@code /recommend/evaluate?mode=grid}）：
-     * 搜索空间 CB∈[0,1]、HOT∈[0,0.3]、CF=1−CB−HOT，以 HitRate@5 为目标，
-     * 在 40 个合成用户、60 个岗位上调参集（seed=42）最优解为
-     * <b>CB 0.90 + CF 0.10 + HOT 0.00</b>（HitRate 0.300，为随机基线的 3.26 倍）。</p>
-     *
-     * <p>三个对比点（详见论文第 5 章 / 本文档第 13 章）：
-     * <ul>
-     *   <li>最初"拍脑袋"的 0.50/0.35/0.15 从未被验证过，实测 HitRate 仅 0.125，
-     *       甚至低于纯 CB（0.250）——属负向权重，故废弃；</li>
-     *   <li>纯 CB（1,0,0）已经很强（0.250），说明本项目的内容特征（技能标签 +
-     *       描述文本 + 岗位类别）刻画是有效的；</li>
-     *   <li>CF 在小样本下信号弱（0.125），只宜作为少量补充（0.10），权重再大反而
-     *       引入噪声；HOT 在"个性化命中"这一指标上始终劣于随机（0.050 &lt; 0.092），
-     *       故融合权重设为 0。</li>
-     * </ul></p>
+     * <p>求职意向（技能标签、期望城市、期望薪资、岗位类别）是最直接的匹配依据，
+     * 因此 CB 占主导；CF 作为行为层面的补充，权重不宜过高，避免小样本下引入噪声；
+     * 热度只用于冷启动和同分兜底。</p>
      *
      * <p><b>HOT 通道并未删除</b>：它仍承担两个职责——①冷启动（见 {@link #score} 的
      * {@code profile.coldStart} 分支）用"热度 + 新鲜度"兜底；②当 CB/CF 得分相同时
@@ -295,54 +283,6 @@ public class RecommendServiceImpl implements RecommendService {
     }
 
     // ==================================================================
-    //  离线评估入口（供 RecommendEvaluator 使用）
-    // ==================================================================
-
-    @Override
-    public Map<Long, double[]> scoreComponentsForEvaluation(Map<String, Map<Long, Double>> trainInteractions,
-                                                           Map<Long, Double> targetInteractions) {
-        ModelCache base = getModel();
-        if (base.items.isEmpty()) {
-            return Collections.emptyMap();
-        }
-
-        // 1. 用训练集重建共现矩阵（关键：防数据泄漏）
-        ModelCache model = copyWithCooccurrence(base, buildItemUsers(trainInteractions));
-
-        // 2. 用目标用户的训练画像（不含留出项）构建用户向量
-        UserProfile profile = buildProfileFromInteractions(targetInteractions, model);
-
-        // 3. 计算每个岗位的三路分量。
-        //    注意不过滤已交互岗位，由调用方按候选集过滤（留出项必须留在候选集里才可能被命中）
-        Map<Long, double[]> out = new LinkedHashMap<>();
-        for (Thing item : model.items) {
-            Components c = components(item, profile, model);
-            out.put(item.getId(), new double[]{c.cb, c.cf, c.hot});
-        }
-        return out;
-    }
-
-    /** 把"用户 → (岗位 → 权重)"的训练集，转置成"岗位 → 用户集合"，用于算共现 */
-    private Map<Long, Set<String>> buildItemUsers(Map<String, Map<Long, Double>> trainInteractions) {
-        Map<Long, Set<String>> itemUsers = new HashMap<>();
-        if (trainInteractions == null) {
-            return itemUsers;
-        }
-        for (Map.Entry<String, Map<Long, Double>> e : trainInteractions.entrySet()) {
-            if (e.getValue() == null) {
-                continue;
-            }
-            for (Long itemId : e.getValue().keySet()) {
-                if (itemId == null) {
-                    continue;
-                }
-                itemUsers.computeIfAbsent(itemId, k -> new LinkedHashSet<>()).add(e.getKey());
-            }
-        }
-        return itemUsers;
-    }
-
-    // ==================================================================
     //  用户画像
     // ==================================================================
 
@@ -488,10 +428,6 @@ public class RecommendServiceImpl implements RecommendService {
 
     /**
      * 由已经填好 {@code interactions} 的画像，反哺出标签 / 类别 / 文本画像，并归一化。
-     *
-     * <p>抽成独立方法是为了让"线上读库"和"离线评测喂训练集"两条路径
-     * <b>共用同一套画像构建逻辑</b>，避免评测代码与线上代码实现不一致
-     * （那样测出来的结果说明不了线上的效果）。</p>
      */
     private UserProfile finishProfile(UserProfile p, ModelCache model) {
         // ---------- 由行为反哺标签与类别画像 ----------
@@ -531,25 +467,6 @@ public class RecommendServiceImpl implements RecommendService {
         p.coldStart = p.tagVec.isEmpty() && p.textVec.isEmpty() && p.classWeights.isEmpty()
                 && p.interactions.isEmpty() && p.expectCity == null && p.salaryMin < 0;
         return p;
-    }
-
-    /**
-     * <b>离线评测专用</b>：直接用给定的交互集合构建用户画像，不读数据库。
-     *
-     * <p>留一法评测要求"留出的那一条不得参与训练"，而
-     * {@link #buildProfile} 会把库里该用户的全部行为读进来 —— 那样留出项又会
-     * 通过行为反哺标签/文本画像泄回模型，导致指标虚高。所以评测必须走这条路径。</p>
-     */
-    private UserProfile buildProfileFromInteractions(Map<Long, Double> interactions, ModelCache model) {
-        UserProfile p = new UserProfile();
-        if (interactions != null) {
-            for (Map.Entry<Long, Double> e : interactions.entrySet()) {
-                if (e.getKey() != null && e.getValue() != null) {
-                    p.interactions.put(e.getKey(), e.getValue());
-                }
-            }
-        }
-        return finishProfile(p, model);
     }
 
     /** 汇总三类行为，同一岗位取最大行为权重（避免重复计数） */
@@ -630,13 +547,7 @@ public class RecommendServiceImpl implements RecommendService {
     /**
      * 对单个岗位计算融合得分。
      *
-     * <p>权重做成参数是为了支撑<b>消融对比实验</b>：把三路召回的权重设为
-     * (1,0,0) 就是"纯 CB"，(0,1,0) 就是"纯 CF"，(0,0,1) 就是"纯热度"基线。
-     * 这样对比实验复用的是同一套特征与同一套打分代码，只有权重不同，
-     * 结论才有说服力 —— 不存在"两个算法实现细节不同所以没法比"的问题。</p>
-     *
-     * @param explain 是否生成推荐理由。离线评测会遍历全部岗位打分，
-     *                理由字符串用不上，跳过可以省掉大量无意义的字符串拼接。
+     * @param explain 是否生成推荐理由；不需要理由时跳过字符串拼接
      */
     private Scored score(Thing item, UserProfile profile, ModelCache model,
                          double wCb, double wCf, double wHot, boolean explain) {
@@ -658,8 +569,8 @@ public class RecommendServiceImpl implements RecommendService {
     }
 
     /**
-     * 三路召回的原始分量。单独算出来是为了让"打分"与"融合"解耦：
-     * 融合权重可以随时调整（甚至做网格搜索调参），而特征计算只需做一次。
+     * 三路召回的原始分量。单独算出来是为了让"打分"与"融合"解耦，
+     * 融合权重可以随时调整，而特征计算只需做一次。
      */
     private static class Components {
         /** CB 基于内容的融合得分 */
@@ -945,7 +856,9 @@ public class RecommendServiceImpl implements RecommendService {
         }
 
         // ---------- 2. 在架岗位 ----------
-        m.items = thingMapper.selectList(new QueryWrapper<Thing>().eq("status", "1"));
+        m.items = thingMapper.selectList(new QueryWrapper<Thing>()
+                .eq("status", "1")
+                .eq("audit_status", "APPROVED"));
         for (Thing t : m.items) {
             m.itemIndex.put(t.getId(), t);
         }
@@ -1021,9 +934,7 @@ public class RecommendServiceImpl implements RecommendService {
      * 由"岗位 → 交互过的用户集合"计算 item-item 共现余弦相似度。
      *
      * <p>相似度 = 共同用户数 / sqrt(岗位A的用户数 × 岗位B的用户数)，
-     * 即把每个岗位表示成"用户集合向量"后求余弦。抽成独立方法后，
-     * 线上路径（全量行为）与离线评测（训练集）可以共用同一套计算，
-     * 评测时只需把 {@code itemUsers} 换成训练集构建的那一份。</p>
+     * 即把每个岗位表示成"用户集合向量"后求余弦。</p>
      */
     private Map<Long, Map<Long, Double>> cooccurrence(Map<Long, Set<String>> itemUsers) {
         Map<Long, Map<Long, Double>> sim = new HashMap<>();
@@ -1047,33 +958,6 @@ public class RecommendServiceImpl implements RecommendService {
             sim.put(a.getKey(), sims);
         }
         return sim;
-    }
-
-    /**
-     * 复制一份模型用于离线评测：静态特征（标签 / 文本 / 热度 / 类别）直接复用，
-     * <b>只替换 item-item 共现矩阵</b>为训练集算出来的那一份。
-     *
-     * <p>静态特征与用户行为无关，可以安全共享；共现矩阵依赖用户行为，
-     * 必须用训练集重算 —— 否则就是数据泄漏。这个复制的开销极小（只新建一个对象、
-     * 复用十几个 Map 引用），却换来了实验的可信度。</p>
-     */
-    private ModelCache copyWithCooccurrence(ModelCache base, Map<Long, Set<String>> itemUsers) {
-        ModelCache m = new ModelCache();
-        m.buildTime = base.buildTime;
-        m.items = base.items;
-        m.itemIndex = base.itemIndex;
-        m.itemTags = base.itemTags;
-        m.itemTagVectors = base.itemTagVectors;
-        m.itemVectors = base.itemVectors;
-        m.termIdf = base.termIdf;
-        m.tagNames = base.tagNames;
-        m.classNames = base.classNames;
-        m.companyNames = base.companyNames;
-        m.hotRaw = base.hotRaw;
-        m.maxHot = base.maxHot;
-        m.itemUsers = itemUsers;
-        m.itemItemSim = cooccurrence(itemUsers);
-        return m;
     }
 
     private <T> void collectUserItem(ModelCache m, List<T> rows,
