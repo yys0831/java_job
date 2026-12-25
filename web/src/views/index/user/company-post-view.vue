@@ -29,6 +29,8 @@
             <span class="num">{{item.name}}</span>
             <span class="open" @click="handleChat(item)">联系求职者</span>
             <span class="open" @click="handleResume(item)">在线简历</span>
+            <span class="open result-pass" @click="openResultModal(item, 'PASS')">面试通过</span>
+            <span class="open result-fail" @click="openResultModal(item, 'FAIL')">面试不通过</span>
             <span class="text">投递时间</span>
             <span class="money">{{item.createTime}}</span>
           </div>
@@ -42,12 +44,22 @@
 
     <!-- 在线简历弹窗（Boss 风格）：点「在线简历」打开 -->
     <resume-preview v-model:open="previewOpen" :resume-id="previewResumeId"/>
+
+    <!-- 面试结果通知确认弹窗 -->
+    <a-modal :visible="resultModal.open" :title="resultModal.title" :confirm-loading="resultModal.submitting"
+             ok-text="发送通知" cancel-text="取消" @cancel="resultModal.open = false" @ok="confirmResult">
+      <p class="result-modal-tip">
+        将向 <b>{{ resultModal.name }}</b> 发送一条站内通知消息，求职者可在消息中心查看。
+      </p>
+      <a-textarea v-model:value="resultModal.remark" :rows="3" :maxlength="200" show-count
+                  placeholder="可选：补充面试评价或后续安排" />
+    </a-modal>
   </div>
 </template>
 
 <script setup>
 import {message} from "ant-design-vue";
-import {listCompanyPostApi} from '/@/api/post'
+import {listCompanyPostApi, notifyInterviewResultApi} from '/@/api/post'
 import {listUserCompanyApi} from '/@/api/company'
 import {useChatStore, useUserStore} from "/@/store";
 import {getFormatTime} from "/@/utils";
@@ -70,6 +82,17 @@ const orderStatus = ref('')
 const previewOpen = ref(false)
 const previewResumeId = ref('')
 const companyMissing = ref(false)
+
+// 面试结果通知弹窗
+const resultModal = reactive({
+  open: false,
+  postId: null,
+  name: '',
+  result: '',
+  title: '',
+  remark: '',
+  submitting: false,
+})
 
 onMounted(()=>{
   getList()
@@ -140,6 +163,47 @@ const handleDetail =(thingId) =>{
  * user_id 记为对方，所以和求职者点「立即沟通」调用的是同一个接口。
  * 一并把 thingId 带过去，会话里就能显示对方投的是哪个岗位。
  */
+/**
+ * 打开面试结果通知弹窗。
+ * @param item 投递记录
+ * @param result PASS 面试通过 / FAIL 面试不通过
+ */
+const openResultModal = (item, result) => {
+  if (!item || !item.id) {
+    message.warn('缺少投递记录信息')
+    return
+  }
+  resultModal.open = true
+  resultModal.postId = item.id
+  resultModal.name = item.name || '求职者'
+  resultModal.result = result
+  resultModal.title = result === 'PASS' ? '通知面试通过' : '通知面试不通过'
+  resultModal.remark = ''
+  resultModal.submitting = false
+}
+
+const confirmResult = async () => {
+  if (!resultModal.postId || resultModal.submitting) {
+    return
+  }
+  resultModal.submitting = true
+  try {
+    const res = await notifyInterviewResultApi({
+      postId: resultModal.postId,
+      result: resultModal.result,
+      remark: resultModal.remark,
+    })
+    message.success(resultModal.result === 'PASS' ? '已通知求职者面试通过' : '已通知求职者面试未通过')
+    log.info('面试结果通知已发送 postId=%s result=%s', resultModal.postId, resultModal.result)
+    resultModal.open = false
+  } catch (err) {
+    log.warn('面试结果通知发送失败 postId=%s : %s', resultModal.postId, err && err.msg)
+    message.error(err?.msg || '通知发送失败，请稍后重试')
+  } finally {
+    resultModal.submitting = false
+  }
+}
+
 const handleChat = async (item) => {
   const peerId = item.userId
   if (!peerId) {
@@ -411,6 +475,24 @@ const handleChat = async (item) => {
 
 .order-item-view:first-child {
   margin-top: 16px;
+}
+
+.result-pass {
+  color: #1f9d55 !important;
+}
+
+.result-fail {
+  color: #d93025 !important;
+}
+
+.result-modal-tip {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #56616d;
+
+  b {
+    color: #17212b;
+  }
 }
 
 </style>

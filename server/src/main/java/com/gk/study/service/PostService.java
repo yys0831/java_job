@@ -18,4 +18,7 @@ public interface PostService {
 
     /** 是否已投递过该岗位（用于阻止重复投递） */
     boolean hasPosted(String userId, String thingId);
+
+    /** 按主键查询投递记录 */
+    Post getPostById(String postId);
 }

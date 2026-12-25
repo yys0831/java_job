@@ -82,6 +82,13 @@
                     :disabled="resumeShareLoading" @click="openResumeShare">
               <paper-clip-outlined /> 发送简历
             </button>
+            <!-- HR 端：直接在当前会话通知面试结果 -->
+            <template v-if="canNotifyResult">
+              <button class="result-send-btn pass" :disabled="resultModal.submitting"
+                      @click="openResultModal('PASS')">面试通过</button>
+              <button class="result-send-btn fail" :disabled="resultModal.submitting"
+                      @click="openResultModal('FAIL')">面试不通过</button>
+            </template>
             <button class="send-btn" :disabled="!draft.trim()" @click="doSend">发送</button>
           </footer>
         </template>
@@ -109,6 +116,16 @@
       <p v-if="shareableAttachments.length" class="resume-share-tip">每次发送一份附件；对方只能查看你主动发送的文件。</p>
     </a-modal>
 
+    <!-- HR 端：面试结果通知确认弹窗 -->
+    <a-modal :visible="resultModal.open" :title="resultModal.title" :confirm-loading="resultModal.submitting"
+             ok-text="发送通知" cancel-text="取消" @cancel="closeResultModal" @ok="confirmResult">
+      <p class="result-modal-tip">
+        将向 <b>{{ activePeerName }}</b> 发送站内面试结果通知，求职者会收到未读消息提醒。
+      </p>
+      <a-textarea v-model:value="resultModal.remark" :rows="3" :maxlength="200" show-count
+                  placeholder="可选：补充面试评价或后续安排"/>
+    </a-modal>
+
     <Footer/>
   </div>
 </template>
@@ -124,6 +141,7 @@ import {createLogger} from '/@/utils/logger'
 import {PaperClipOutlined} from '@ant-design/icons-vue'
 import {detailApi, downloadAttachmentApi} from '/@/api/resume'
 import {shareResumeAttachmentApi} from '/@/api/chat'
+import {notifyInterviewResultApi} from '/@/api/post'
 
 const log = createLogger('chat-page')
 
@@ -154,6 +172,20 @@ const activePeerName = computed(() => {
   return c.peerName || ('用户' + c.peerId)
 })
 const activeThing = computed(() => (activeConv.value ? activeConv.value.thingTitle : ''))
+
+// HR 端且会话关联了具体岗位时，才允许直接通知面试结果
+const canNotifyResult = computed(() => {
+  const c = activeConv.value
+  return !!(c && c.myRole === 'hr' && c.peerId && c.thingId && String(c.thingId) !== '0')
+})
+
+const resultModal = reactive({
+  open: false,
+  result: '',
+  title: '',
+  remark: '',
+  submitting: false,
+})
 
 onMounted(async () => {
   // 顶栏与本页共用 store 里的同一条长连接（重复调用是幂等的）
@@ -334,6 +366,60 @@ const openSharedAttachment = async (item: any) => {
     previewWindow?.close()
     log.warn('打开聊天中的简历附件失败 conversationId=%s : %s', item.conversationId, err?.msg, err)
     message.error(err?.msg || '打开简历附件失败')
+  }
+}
+
+/** 打开面试结果通知弹窗 */
+const openResultModal = (result: string) => {
+  if (!canNotifyResult.value) {
+    message.warning('当前会话未关联具体岗位，无法发送面试结果通知')
+    return
+  }
+  resultModal.open = true
+  resultModal.result = result
+  resultModal.title = result === 'PASS' ? '通知面试通过' : '通知面试不通过'
+  resultModal.remark = ''
+  resultModal.submitting = false
+}
+
+const closeResultModal = () => {
+  if (resultModal.submitting) return
+  resultModal.open = false
+}
+
+/** 发送面试结果通知：接口会把通知消息写入当前会话，同时推送双方实时刷新 */
+const confirmResult = async () => {
+  const conv = activeConv.value
+  if (!conv || !canNotifyResult.value || resultModal.submitting) return
+  resultModal.submitting = true
+  try {
+    const response: any = await notifyInterviewResultApi({
+      candidateId: conv.peerId,
+      thingId: conv.thingId,
+      result: resultModal.result,
+      remark: resultModal.remark,
+    })
+    const notice = response?.data
+    // WebSocket 推送与接口返回可能先后到达，按消息 id 去重
+    if (notice && !chatStore.messages.some((item: any) => String(item.id) === String(notice.id))) {
+      chatStore.messages.push(notice)
+    }
+    if (notice) {
+      const hit = chatStore.conversations.find((c: any) => String(c.id) === String(conv.id))
+      if (hit) {
+        hit.lastContent = notice.content
+        hit.lastTime = notice.createTime
+      }
+    }
+    resultModal.open = false
+    message.success(resultModal.result === 'PASS' ? '已通知求职者面试通过' : '已通知求职者面试未通过')
+    scrollToBottom()
+    log.info('聊天中发送面试结果通知 conversationId=%s result=%s', conv.id, resultModal.result)
+  } catch (err: any) {
+    log.warn('聊天中发送面试结果通知失败 conversationId=%s : %s', conv.id, err?.msg, err)
+    message.error(err?.msg || '通知发送失败，请稍后重试')
+  } finally {
+    resultModal.submitting = false
   }
 }
 
@@ -674,6 +760,54 @@ const fullTime = (ts: any) => (ts ? getFormatTime(ts, true) : '')
       opacity: .55;
       cursor: not-allowed;
     }
+  }
+
+  .result-send-btn {
+    flex: none;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 18px;
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .2s, border-color .2s;
+
+    &.pass {
+      color: #1f9d55;
+      background: #e9f8ef;
+      border-color: #bfe8cf;
+
+      &:hover:not(:disabled) {
+        background: #d9f3e3;
+      }
+    }
+
+    &.fail {
+      color: #d93025;
+      background: #ffecec;
+      border-color: #f6c9c6;
+
+      &:hover:not(:disabled) {
+        background: #ffdada;
+      }
+    }
+
+    &:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.result-modal-tip {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-2);
+
+  b {
+    color: var(--text-1);
   }
 }
 

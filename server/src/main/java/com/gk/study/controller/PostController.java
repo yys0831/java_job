@@ -232,5 +232,89 @@ public class PostController {
         return new APIResponse(ResponeCode.SUCCESS, "查询成功", list);
     }
 
-
+    /**
+     * 面试结果通知（轻量版）：HR 在投递管理或聊天界面点击「面试通过 / 面试不通过」，
+     * 由系统给求职者发送一条站内通知消息。
+     *
+     * <p>支持两种定位方式：</p>
+     * <ul>
+     *   <li>投递管理：传 {@code postId}，校验该投递属于当前 HR 的企业；</li>
+     *   <li>聊天界面：传 {@code candidateId + thingId}，校验该岗位由当前 HR 发布。</li>
+     * </ul>
+     * <p>通知发送走 {@link ChatService#notifyInterviewResult}，会话不存在会自动创建，
+     * 求职者侧未读 +1 并实时推送。</p>
+     *
+     * @param postId      投递记录ID（投递管理场景）
+     * @param result      PASS 面试通过 / FAIL 面试不通过
+     * @param remark      可选补充说明
+     * @param candidateId 求职者用户ID（聊天场景）
+     * @param thingId     岗位ID（聊天场景）
+     */
+    @Access(level = AccessLevel.LOGIN)
+    @RequestMapping(value = "/notifyInterviewResult", method = RequestMethod.POST)
+    public APIResponse notifyInterviewResult(String postId, String result, String remark,
+                                             String candidateId, String thingId) {
+        if (!"PASS".equals(result) && !"FAIL".equals(result)) {
+            return new APIResponse(ResponeCode.FAIL, "面试结果参数不合法");
+        }
+        String candidate;
+        String targetThing;
+        if (!StringUtils.isEmpty(postId)) {
+            Post post = service.getPostById(postId.trim());
+            if (post == null) {
+                return new APIResponse(ResponeCode.FAIL, "投递记录不存在");
+            }
+            if (!AuthContext.isPlatformAdmin()) {
+                if (AuthContext.role() != AuthContext.ROLE_HR) {
+                    return new APIResponse(ResponeCode.FAIL, "仅招聘方可以通知面试结果");
+                }
+                String companyId = post.getCompanyId() == null ? "" : post.getCompanyId().trim();
+                boolean ownCompany = companyService.getUserCompanyList(AuthContext.userId()).stream()
+                        .anyMatch(company -> company.getId() != null
+                                && String.valueOf(company.getId()).equals(companyId));
+                if (!ownCompany) {
+                    logger.warn("越权发送面试结果通知被拒绝 userId={} postId={}",
+                            AuthContext.userId(), postId);
+                    return new APIResponse(ResponeCode.FAIL, "无权操作该投递记录");
+                }
+            }
+            candidate = post.getUserId();
+            targetThing = post.getThingId();
+        } else {
+            if (StringUtils.isEmpty(candidateId) || StringUtils.isEmpty(thingId)) {
+                return new APIResponse(ResponeCode.FAIL, "缺少通知对象");
+            }
+            candidate = candidateId.trim();
+            targetThing = thingId.trim();
+            if (!AuthContext.isPlatformAdmin()) {
+                if (AuthContext.role() != AuthContext.ROLE_HR) {
+                    return new APIResponse(ResponeCode.FAIL, "仅招聘方可以通知面试结果");
+                }
+                com.gk.study.entity.Thing thing = thingService.getThingById(targetThing);
+                if (thing == null || !AuthContext.userId().equals(thing.getUserId())) {
+                    logger.warn("越权在聊天中发送面试结果通知 userId={} candidateId={} thingId={}",
+                            AuthContext.userId(), candidate, targetThing);
+                    return new APIResponse(ResponeCode.FAIL, "无权在该会话发送面试结果");
+                }
+            }
+        }
+        if (StringUtils.isEmpty(candidate)) {
+            return new APIResponse(ResponeCode.FAIL, "缺少求职者信息");
+        }
+        boolean passed = "PASS".equals(result);
+        try {
+            Message notice = chatService.notifyInterviewResult(AuthContext.userId(), candidate,
+                    targetThing, passed, remark);
+            if (notice != null) {
+                chatPusher.broadcastMessage(notice);
+            }
+            logger.info("面试结果通知发送成功 candidateId={} thingId={} passed={}",
+                    candidate, targetThing, passed);
+            return new APIResponse(ResponeCode.SUCCESS,
+                    passed ? "已通知求职者面试通过" : "已通知求职者面试未通过", notice);
+        } catch (Exception e) {
+            logger.warn("面试结果通知发送失败 candidateId={} thingId={}", candidate, targetThing, e);
+            return new APIResponse(ResponeCode.FAIL, "通知发送失败，请稍后重试");
+        }
+    }
 }

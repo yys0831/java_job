@@ -349,6 +349,38 @@ public class ChatServiceImpl implements ChatService {
         return send(jobSeekerId, String.valueOf(conv.getId()), "我已投递《" + title + "》的简历，请查收。");
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Message notifyInterviewResult(String hrId, String candidateId, String thingId,
+                                         boolean passed, String remark) {
+        if (isBlank(hrId) || isBlank(candidateId)) {
+            throw new BizException("缺少通知对象");
+        }
+        if (hrId.equals(candidateId)) {
+            throw new BizException("不能给自己发送面试结果通知");
+        }
+        Conversation conv = openConversation(hrId, AuthContext.ROLE_HR, candidateId, thingId);
+        String title = thingTitle(thingId);
+        StringBuilder text = new StringBuilder("【面试结果通知】您好，您应聘的《")
+                .append(title)
+                .append("》");
+        if (passed) {
+            text.append("面试已通过，恭喜您！后续录用事宜我们会尽快与您联系。");
+        } else {
+            text.append("面试未通过，感谢您的关注与参与，祝您求职顺利。");
+        }
+        if (!isBlank(remark)) {
+            String note = remark.trim();
+            if (note.length() > 200) {
+                note = note.substring(0, 200);
+            }
+            text.append(" 备注：").append(note);
+        }
+        logger.info("发送面试结果通知 hrId={} candidateId={} thingId={} passed={}",
+                hrId, candidateId, thingId, passed);
+        return send(hrId, String.valueOf(conv.getId()), text.toString());
+    }
+
     /** 取岗位标题，岗位不存在或无关联岗位时返回兜底文案 */
     private String thingTitle(String thingId) {
         Thing thing = selectThing(thingId);

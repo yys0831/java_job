@@ -58,4 +58,12 @@ public class PostServiceImpl extends ServiceImpl<PostMapper, Post> implements Po
         // selectCount 走 count(*) 不取全表，比 selectList().isEmpty() 省资源
         return mapper.selectCount(queryWrapper) > 0;
     }
+
+    @Override
+    public Post getPostById(String postId) {
+        if (postId == null || !postId.trim().matches("\\d+")) {
+            return null;
+        }
+        return mapper.selectById(postId.trim());
+    }
 }

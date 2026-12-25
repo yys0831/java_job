@@ -26,7 +26,12 @@
           <div class="brand-logo">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
               <rect x="4.9" y="9.4" width="14.2" height="9.4" rx="2.6" stroke="#fff" stroke-width="1.5" />
-              <path d="M9 9.4V7.5a1.9 1.9 0 0 1 1.9-1.9h2.2A1.9 1.9 0 0 1 15 7.5v1.9" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
+              <path
+                d="M9 9.4V7.5a1.9 1.9 0 0 1 1.9-1.9h2.2A1.9 1.9 0 0 1 15 7.5v1.9"
+                stroke="#fff"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
               <path d="M18.4 3c.2 1.5 1.1 2.4 2.6 2.6-1.5.2-2.4 1.1-2.6 2.6-.2-1.5-1.1-2.4-2.6-2.6 1.5-.2 2.4-1.1 2.6-2.6Z" fill="#fff" />
             </svg>
           </div>

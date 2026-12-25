@@ -102,4 +102,19 @@ public interface ChatService {
      * @return 落库后的消息；岗位不存在 / 没发布者 / 投自己的岗位时返回 {@code null}
      */
     Message notifyApply(String jobSeekerId, String thingId);
+
+    /**
+     * 面试结果通知：招聘方点击「面试通过 / 面试不通过」后，向求职者发送一条站内通知消息。
+     *
+     * <p>会话不存在时自动创建（复用 {@link #openConversation} 的"同一岗位同一对用户只有一条会话"
+     * 规则），消息由招聘方发出，求职者侧未读 +1 并实时推送。</p>
+     *
+     * @param hrId        招聘方用户ID（取登录态）
+     * @param candidateId 求职者用户ID（取投递记录里的投递人）
+     * @param thingId     岗位ID
+     * @param passed      true 面试通过 / false 面试未通过
+     * @param remark      可选的补充说明
+     * @return 落库后的通知消息
+     */
+    Message notifyInterviewResult(String hrId, String candidateId, String thingId, boolean passed, String remark);
 }
