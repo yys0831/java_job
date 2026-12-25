@@ -189,17 +189,18 @@ public class ThingController {
         if (existing == null) {
             return new APIResponse(ResponeCode.FAIL, "岗位不存在");
         }
-        if (!AuthContext.isPlatformAdmin()
-                && !AuthContext.userId().equals(existing.getUserId())) {
+        // 编辑岗位仅限岗位所属企业的 HR；平台管理员只做审核与下架处理
+        if (AuthContext.isPlatformAdmin()) {
+            return new APIResponse(ResponeCode.FAIL, "管理员无权编辑岗位，仅岗位所属企业 HR 可以编辑");
+        }
+        if (!AuthContext.userId().equals(existing.getUserId())) {
             return new APIResponse(ResponeCode.FAIL, "只能修改本人发布的岗位");
         }
-        if (!AuthContext.isPlatformAdmin()) {
-            thing.setUserId(AuthContext.userId());
-            if (StringUtils.isEmpty(thing.getCompanyId())) {
-                thing.setCompanyId(existing.getCompanyId());
-            } else if (!ownsCompany(thing.getCompanyId())) {
-                return new APIResponse(ResponeCode.FAIL, "只能使用本人所属企业");
-            }
+        thing.setUserId(AuthContext.userId());
+        if (StringUtils.isEmpty(thing.getCompanyId())) {
+            thing.setCompanyId(existing.getCompanyId());
+        } else if (!ownsCompany(thing.getCompanyId())) {
+            return new APIResponse(ResponeCode.FAIL, "只能使用本人所属企业");
         }
         String imageErr = validateImageFile(thing.getImageFile());
         if (imageErr != null) {
@@ -208,12 +209,6 @@ public class ThingController {
         String url = saveThing(thing);
         if(!StringUtils.isEmpty(url)) {
             thing.cover = url;
-        }
-        if (AuthContext.isPlatformAdmin()) {
-            // 管理员编辑不改变审核状态，审核动作统一走 /thing/audit
-            thing.setAuditStatus(existing.getAuditStatus());
-            service.updateThing(thing);
-            return new APIResponse(ResponeCode.SUCCESS, "更新成功");
         }
         // HR 修改岗位后需要重新审核
         thing.setAuditStatus("PENDING");

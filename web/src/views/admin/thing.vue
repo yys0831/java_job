@@ -55,8 +55,6 @@
               <template v-if="record.auditStatus !== 'REJECTED'">
                 <a-divider type="vertical" />
               </template>
-              <a @click="handleEdit(record)">编辑</a>
-              <a-divider type="vertical" />
               <a-popconfirm title="确定删除?" ok-text="是" cancel-text="否" @confirm="confirmDelete(record)">
                 <a href="#">删除</a>
               </a-popconfirm>
@@ -215,6 +213,13 @@ const columns = reactive([
     key: 'title'
   },
   {
+    title: '审核状态',
+    dataIndex: 'auditStatus',
+    key: 'audit',
+    align: 'center',
+    width: 90
+  },
+  {
     title: '图片',
     dataIndex: 'cover',
     key: 'cover',
@@ -235,6 +240,8 @@ const columns = reactive([
     title: '岗位描述',
     dataIndex: 'description',
     key: 'description',
+    width: 150,
+    ellipsis: true,
     customRender:  ({ text, record, index, column }) => text ? text.substring(0, 10) + '...' : '--'
   },
   {
@@ -253,19 +260,12 @@ const columns = reactive([
     key: 'location'
   },
   {
-    title: '审核状态',
-    dataIndex: 'auditStatus',
-    key: 'audit',
-    align: 'center',
-    width: 100
-  },
-  {
     title: '操作',
     dataIndex: 'action',
     key: 'operation',
     align: 'center',
     fixed: 'right',
-    width: 240,
+    width: 160,
   },
 ]);
 const beforeUpload = (file: File) => {
